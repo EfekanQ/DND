@@ -100,11 +100,12 @@ function kartHTML(k) {
     <header class="dm-kart-ust">
       ${typeof portreHTML === 'function' ? portreHTML(ch) : ''}<div class="dm-kart-ad"><h3>${esc(ch.ad || 'İsimsiz')}</h3><div class="dm-alt">${esc(s.alt.ad || s.irk.ad)} ${esc(sinifYazi(s))}${ch.oyuncu ? ' · <i>' + esc(ch.oyuncu) + '</i>' : ''}${kuralUyar(ch) ? '' : ` <span class="dm-rozet uymaz" title="${esc(kuralHataMetni(ch, dmKural()))}">⚠ ${kuralAdi(K24(ch) ? '2024' : '2014')} karakteri</span>`}</div></div>
       <div class="dm-kart-dugmeler">
-        <button class="dugme kucuk" data-eylem="sayfa" data-id="${k.id}" title="Karakter sayfasını aç">📄</button>
-        <button class="dugme kucuk" data-eylem="indir" data-id="${k.id}" title="Karakterin güncel hâlini dosya olarak indir">💾</button>
-        <button class="dugme kucuk" data-eylem="kisaK" data-id="${k.id}" title="Kısa dinlenme">☕</button>
-        <button class="dugme kucuk" data-eylem="uzunK" data-id="${k.id}" title="Uzun dinlenme">🌙</button>
-        <button class="dugme kucuk" data-eylem="kaldir" data-id="${k.id}" title="Panelden kaldır">✕</button>
+        <details class="acilir uc-nokta sagda"><summary class="dugme kucuk" title="Sayfa, dinlenme, dosya…" aria-label="${esc(ch.ad || 'Oyuncu')} için diğer işlemler">⋯</summary><div class="acilir-ic">
+          <button type="button" data-eylem="sayfa" data-id="${k.id}">📄 Karakter sayfasını aç</button>
+          <button type="button" data-eylem="kisaK" data-id="${k.id}">☕ Kısa dinlenme</button>
+          <button type="button" data-eylem="uzunK" data-id="${k.id}">🌙 Uzun dinlenme</button>
+          <button type="button" data-eylem="indir" data-id="${k.id}">💾 Dosya olarak indir<small>Karakterin güncel hâli</small></button>
+          <button type="button" data-eylem="kaldir" data-id="${k.id}">✕ Panelden kaldır</button></div></details>
       </div>
     </header>
     <div class="dm-tp">TP <b>${xp}</b>${s.sonrakiTP ? ` / ${s.sonrakiTP}` : ''}${s.seviyeAtlayabilir ? ' <span class="dm-rozet" title="Oyuncu Karakter Oluşturucu\'da \'Seviye atla\' ile yükseltir, çevrimiçiyse yeni hâli kendiliğinden gelir.">⬆ Seviye atlayabilir</span>' : ''}</div>
@@ -147,18 +148,20 @@ function grupHTML() {
   if (!dm.karakterler.length && typeof sadeDmBasla === 'function') return sadeDmBasla();
   const kartlar = dm.karakterler.map(kartHTML).join('');
   return `<section class="dm-arac">
-      <button class="dugme" data-eylem="ice" title="Oyuncunun 'Dosyaya kaydet' ile verdiği dosyalar">📂 Dosyadan karakter ekle</button>
-      <button class="dugme" data-eylem="ktListe" title="Bu tarayıcıda Karakter Oluşturucu'da kayıtlı karakterler">📚 Kayıtlı karakterlerden ekle</button>
-      <button class="dugme" data-eylem="grupIni">⚔ Grup inisiyatifi at</button>
-      <span class="dm-arac-grup">Herkese: <select id="grup-beceri">${TUM_BECERILER.map(b => `<option value="${b}"${b === 'perception' ? ' selected' : ''}>${BECERILER[b].ad}</option>`).join('')}${YETENEKLER.map(y => `<option value="kurtarma:${y}">${YETENEK_AD[y]} kurtarması</option>`).join('')}</select>
-        <button class="dugme" data-eylem="grupZar" title="Zarları oyuncuların yerine siz atarsınız">🎲 At</button></span>
-      <button class="dugme" data-zi="ac" title="Oyuncunun ekranına zar isteği gönder; zarı kendisi atar, sonucu size gelir">📨 Oyuncudan zar iste</button>
-      <button class="dugme" data-eylem="grupKisa">☕ Herkese kısa dinlenme</button>
-      <button class="dugme" data-eylem="grupUzun">🌙 Herkese uzun dinlenme</button>
-      <button class="dugme" data-eylem="hepsiniIndir">💾 Tümünü indir</button>
+      <details class="acilir"><summary class="dugme ana">＋ Karakter ekle</summary><div class="acilir-ic">
+        <button type="button" data-eylem="ktListe">📚 Kayıtlı karakterlerden<small>Bu tarayıcıda oluşturulanlar</small></button>
+        <button type="button" data-eylem="ice">📂 Dosyadan<small>Oyuncunun “Dosyaya kaydet” ile verdiği</small></button></div></details>
+      <button type="button" class="dugme" data-zi="ac" title="Oyuncunun ekranına zar isteği gönder; zarı kendisi atar, sonucu size gelir">🎲 Zar iste</button>
+      <details class="acilir"><summary class="dugme">🌙 Dinlenme</summary><div class="acilir-ic">
+        <button type="button" data-eylem="grupKisa">☕ Herkese kısa dinlenme<small>Kısa dinlenmede yenilenen yetenekler gelir</small></button>
+        <button type="button" data-eylem="grupUzun">🌙 Herkese uzun dinlenme<small>Can ve büyü yuvaları da dolar</small></button></div></details>
+      <details class="acilir uc-nokta"><summary class="dugme" title="Diğer işlemler" aria-label="Diğer işlemler">⋯</summary><div class="acilir-ic">
+      <span class="dm-arac-grup"><b>Zarları siz atın</b> <select id="grup-beceri">${TUM_BECERILER.map(b => `<option value="${b}"${b === 'perception' ? ' selected' : ''}>${BECERILER[b].ad}</option>`).join('')}${YETENEKLER.map(y => `<option value="kurtarma:${y}">${YETENEK_AD[y]} kurtarması</option>`).join('')}</select>
+        <button type="button" data-eylem="grupZar">🎲 Bütün grup için at</button></span>
+      <button type="button" data-eylem="hepsiniIndir">💾 Bütün karakterleri indir<small>Her biri ayrı dosya olarak iner</small></button></div></details>
     </section>
-    ${dm.karakterler.length ? `<div class="dm-kartlar">${kartlar}</div>` : `<div class="dm-bos"><h3>Henüz oyuncu yok</h3><p>Oyuncularınızdan Karakter Oluşturucu'daki <b>"Dosyaya kaydet"</b> dosyalarını isteyin ve <b>"Dosyadan karakter ekle"</b> ile ekleyin (birden çok dosya seçebilir ya da bu sayfaya sürükleyip bırakabilirsiniz).</p>
-      <p>Oyun sonunda her kartın 💾 düğmesiyle güncel hâli (CP, harcanan yuvalar, eşyalar) indirilip oyuncuya geri verilebilir.</p></div>`}`;
+    ${dm.karakterler.length ? `<div class="dm-kartlar">${kartlar}</div>` : `<div class="dm-bos"><h3>Henüz oyuncu yok</h3><p>Oyuncularınızdan Karakter Oluşturucu'daki <b>"Dosyaya kaydet"</b> dosyalarını isteyin ve <b>＋ Karakter ekle → Dosyadan</b> ile ekleyin (birden çok dosya seçebilir ya da bu sayfaya sürükleyip bırakabilirsiniz).</p>
+      <p>Oyun sonunda her kartın <b>⋯</b> menüsünden güncel hâli (CP, harcanan yuvalar, eşyalar) indirilip oyuncuya geri verilebilir.</p></div>`}`;
 }
 
 /* ------------------------------------------------------------ İNİSİYATİF */
@@ -405,14 +408,14 @@ function iniHTML() {
       <td><button class="dugme kucuk" data-eylem="iniSil" data-i="${i}">✕</button></td></tr>`;
   }).join('');
   const oyuncuYok = dm.karakterler.length && !L.some(x => x.kid), T = savasListesi(), r = karsilasmaHesapla(T), n = dm.karakterler.length;
-  const npc = `<details class="ks-kat" data-katlanir="npc"${(dm.katlar || {}).npc ? ' open' : ''}><summary>＋ Savaşa sonradan biri katılsın</summary>
+  const npc = `<details class="ks-kat" data-katlanir="npc"${(dm.katlar || {}).npc ? ' open' : ''}><summary>${savasBaslar() ? '＋ Listede olmayan birini ekle' : '＋ Savaşa sonradan biri katılsın'}</summary>
       <div class="ks-npc"><label>Ad <input id="m-ad" placeholder="Ad (ör. Goblin)"></label> <label>CP <input id="m-hp" placeholder="7 veya 2d6"></label> <label title="Zırh Sınıfı">ZS <input id="m-zs" type="number"></label> <label title="İnisiyatif bonusu">İnis. <input id="m-bonus" type="number" value="0"></label> <label>Adet <input id="m-adet" type="number" value="1" min="1" max="20"></label>
       <button class="dugme ana" data-eylem="canavarEkle">Ekle</button></div>
       <p class="bilgi">Yaratık seçerseniz değerler dolar. Listede olmayan biri için adını ve CP'sini kendiniz yazın.</p></details>`;
-  if (!L.length) return `<div class="ks-bos"><p><b>Savaşta kimse yok.</b></p><p>Önce yaratıkları hazırlayın, sonra <b>⚔ Savaşa sok</b> deyin.</p>
-      <p><button type="button" class="dugme ana" data-kars-sekme="hazirla">📋 Yaratık hazırla</button> ${n ? '<button class="dugme" data-eylem="grupIni">⚔ Yalnızca oyuncuların inisiyatifini at</button>' : ''}</p></div>${npc}`;
+  if (!L.length) return `<div class="ks-bos"><p><b>Savaşta kimse yok.</b></p><p>${(hrDm().bekleyen || []).length ? `Haritada <b>${hrDm().bekleyen.length} yaratık</b> bekliyor. Oyuncular onları görünce savaşı başlatın.` : '<b>1 · Hazırla</b> sekmesinden yaratık seçip haritaya koyun, sonra savaşı başlatın.'}</p>
+      <p>${(hrDm().bekleyen || []).length || n ? '<button type="button" class="dugme ana" data-eylem="savasBaslat">⚔ Savaşı başlat</button>' : '<button type="button" class="dugme ana" data-kars-sekme="hazirla">📋 Yaratık hazırla</button>'}</p></div>${npc}`;
   return `<div class="ks-tur"><button class="dugme" data-eylem="iniOnceki" title="Önceki sıra">◀</button> <span class="dm-tur">Tur <b>${dm.ini.tur}</b> · Sıra: <b>${L[dm.ini.sira] ? esc(L[dm.ini.sira].ad) : '—'}</b></span> <button class="dugme ana" data-eylem="iniSonraki">Sıradaki ▶</button></div>
-    ${oyuncuYok ? '<div class="ks-uyari">Oyuncular henüz listede değil. <button class="dugme ana kucuk" data-eylem="grupIni">⚔ Oyuncuların inisiyatifini at</button></div>' : ''}
+    ${oyuncuYok ? '<div class="ks-uyari">Oyuncular henüz listede değil. <button class="dugme ana kucuk" data-eylem="savasBaslat">⚔ Savaşı başlat</button></div>' : ''}
     ${!dm._spGizle ? `<section class="dm-arac sp">${siradakiPanel()}</section>` : ''}
     <div class="ks-tablo"><table class="ini-tablo"><thead><tr><th></th><th>İnis.</th><th>Ad</th><th>ZS</th><th>CP</th><th>Hasar</th><th>Not</th><th></th></tr></thead><tbody>${satirlar}</tbody></table></div>
     ${npc}
@@ -529,9 +532,9 @@ function yaratikHTML() {
     </section>
     <section class="y-sag">
       <div class="dm-arac">
-        <b>İnisiyatife ekle:</b> <input id="y-adet" type="number" min="1" max="20" value="1" title="Adet"> adet
+        <b>Haritaya koy:</b> <input id="y-adet" type="number" min="1" max="20" value="1" title="Adet"> adet
         <select id="y-hpmod"><option value="ort">CP: ortalama (${y.hp})</option><option value="zar"${y.hpZar ? '' : ' disabled'}>CP: zarla (${esc(y.hpZar || '—')})</option></select>
-        <button class="dugme ana" data-eylem="yIniEkle">⚔ Ekle ve inisiyatif at</button>
+        <button class="dugme ana" data-eylem="yIniEkle" title="Savaş Masası'ndaki haritada bekler; savaş ⚔ Savaşı başlat ile başlar">🗺 Haritaya koy</button>
         ${oz ? '<button class="dugme" data-eylem="yOzelSil">Bu yaratığı sil</button>' : ''}
       </div>
       ${statBlokHTML(y)}
@@ -718,7 +721,7 @@ function karsilasmaHTML() {
     ${K.otoNot ? `<div class="k-oto-not">${K.otoNot}</div>` : ''}
     ${satir ? `<ul class="ks-liste">${satir}</ul>` : '<p class="ks-bos">Henüz yaratık seçmediniz.</p>'}
     <div class="ks-alt"><span class="ks-zor">${K.liste.length ? `<span class="k-zorluk z-${r.sinif}">${r.zorluk}</span> ` : ''}<small>${grup}</small></span>
-      ${K.liste.length ? '<button class="dugme" data-eylem="kTemizle">Listeyi boşalt</button>' : ''}<button class="dugme ana" data-eylem="kIniyeEkle"${K.liste.length ? '' : ' disabled'} title="Yaratıkların inisiyatifini atar ve savaşa ekler">⚔ Savaşa sok</button></div>
+      ${K.liste.length ? '<button class="dugme" data-eylem="kTemizle">Listeyi boşalt</button>' : ''}<button class="dugme ana" data-eylem="kIniyeEkle"${K.liste.length ? '' : ' disabled'} title="Yaratıkları haritaya koyar; savaş siz ⚔ Savaşı başlat deyince başlar">🗺 Haritaya koy</button></div>
     ${K.liste.length ? `<details class="ks-kat" data-katlanir="zorluk"${(dm.katlar || {}).zorluk ? ' open' : ''}><summary>Zorluk nasıl hesaplandı?</summary>
       <p class="bilgi">${r.k24 ? `${r.adet} yaratığın toplamı <b>${r.ham} TP</b>. Çizgiler, grubunuz için o zorlukta harcanabilecek en çok TP'yi gösterir.` : `${r.adet} yaratığın toplamı <b>${r.ham} TP</b>, kalabalık çarpanı <b>×${r.carpan}</b>, sonuç <b>${r.duz}</b>. Çizgiler grubunuzun eşikleridir. Oyunculara verilen TP çarpansız toplamdır.`}</p>${bar}</details>` : ''}`;
 }
@@ -816,13 +819,19 @@ function grupIni() {
 }
 /* tek düğme: oyuncular ve oyuncuların gördüğü bekleyen yaratıklar (sis kapalıysa bekleyenlerin hepsi) sıraya girer */
 const savasBaslar = () => !dm.ini.liste.length || (dm.karakterler.length > 0 && !dm.ini.liste.some(x => x.kid));
+/* yaratıkları haritaya bekleyen olarak koyar; savaşı yalnızca ⚔ Savaşı başlat açar */
+function haritayaKoy(y, adet, cp) {
+  const B = bkListe(), ayni = dm.ini.liste.concat(B).filter(z => z.yad === y.ad).length;
+  for (let n = 1; n <= adet; n++) { const hp = cp ? cp() : y.hp; B.push({ ad: adet > 1 || ayni ? `${y.ad} ${ayni + n}` : y.ad, bonus: yIni(y), hp, maxhp: hp, zs: y.zs, not: '', yad: y.ad, durumlar: [] }); }
+}
+const koyBilgi = n => setTimeout(() => gaBilgi(`🗺 ${n} yaratık haritada bekliyor · ${savasBaslar() ? '⚔ Savaşı başlat ile savaş başlar' : 'soldaki ⚔ düğmesiyle savaşa girer'}`), 30);
 function savasBaslat() {
   const G = bkGorunen(), B = bkListe(); let L = B.filter(x => !G || G.has(x.ad)).map(x => x.ad);
   if (!L.length && B.length && !dm.ini.liste.length) { if (!confirm(`Oyuncular bekleyen yaratıkların hiçbirini görmüyor.\n${B.map(x => x.ad).join(', ')}\n\nYine de hepsi savaşa girsin mi?`)) return; L = B.map(x => x.ad); }
   if (!L.length && !dm.ini.liste.length && !dm.karakterler.length) { gaBilgi('Önce 📋 Karşılaşma penceresinden yaratık seçin.'); if (dm.masaPop !== 'hazir') masaPopAc('hazir'); return; }
   if (dm.karakterler.length && !dm.ini.liste.some(x => x.kid)) grupIni();
   if (L.length) bkSok(L);
-  dm.ini.sira = 0; dm.ini.tur = 1;
+  dm.karsSekme = ''; dm.ini.sira = 0; dm.ini.tur = 1;
 }
 function buyuDetayGoster(ad) {
   // açık karakter sayfasındaki büyü o karakterin sürümüyle, geri kalanı (yaratıklar) 2014 metniyle gösterilir
@@ -869,18 +878,11 @@ document.addEventListener('click', e => {
     case 'kTemizle': dm.karsilasma.liste = []; dm.karsilasma.otoNot = ''; break;
     case 'kOto': if (dm.karsilasma.liste.length && !dm.karsilasma.otoNot && !confirm('Seçtiğiniz yaratıkların yerine yenileri konsun mu?')) return; otoKarsilasma(); break;
     case 'kIniyeEkle': {
-      const sirada = dm.ini.liste[dm.ini.sira];
-      dm.karsilasma.liste.forEach(x => {
-        const y = yaratikBul(x.yad); if (!y) return;
-        const ayni = dm.ini.liste.filter(z => z.yad === y.ad).length + (hrDm().bekleyen || []).filter(z => z.yad === y.ad).length, bonus = yIni(y);
-        for (let n = 1; n <= x.adet; n++) {
-          const isim = x.adet > 1 || ayni ? `${y.ad} ${ayni + n}` : y.ad;
-          dm.ini.liste.push({ ad: isim, deger: d20At(bonus, isim, 'İnisiyatif', 'normal'), bonus, hp: y.hp, maxhp: y.hp, zs: y.zs, not: '', yad: y.ad });
-        }
-      });
-      iniSirala(); if (sirada) dm.ini.sira = dm.ini.liste.indexOf(sirada);
-      dm.karsilasma.liste = []; dm.karsilasma.otoNot = ''; dm.karsSekme = 'savas'; // listede kalırsa ikinci basışta iki kez girerlerdi
-      if (dm.sekme !== 'masa') dm.sekme = 'inisiyatif';
+      const n0 = bkListe().length;
+      dm.karsilasma.liste.forEach(x => { const y = yaratikBul(x.yad); if (y) haritayaKoy(y, x.adet); });
+      const n = bkListe().length - n0; if (!n) return;
+      kayitEkle({ kim: 'DM', ne: `🗺 ${n} yaratık haritaya kondu`, detay: bkListe().slice(n0).map(x => x.ad).join(', '), toplam: '⏸' });
+      dm.karsilasma.liste = []; dm.karsilasma.otoNot = ''; dm.karsSekme = ''; dm.masaPop = ''; dm.sekme = 'masa'; koyBilgi(n); // listede kalırsa ikinci basışta iki kez girerlerdi
       break;
     }
     case 'tpElle': {
@@ -895,18 +897,8 @@ document.addEventListener('click', e => {
       const y = yaratikBul(dm.secYaratik); if (!y) return;
       const adet = Math.max(1, Math.min(20, parseInt(document.getElementById('y-adet').value) || 1));
       const zarla = document.getElementById('y-hpmod').value === 'zar';
-      const ayni = dm.ini.liste.filter(x => x.yad === y.ad).length + (hrDm().bekleyen || []).filter(z => z.yad === y.ad).length;
-      const bonus = yIni(y);
-      const sirada = dm.ini.liste[dm.ini.sira];
-      for (let n = 1; n <= adet; n++) {
-        const r = zarla && y.hpZar ? ifadeAt(y.hpZar) : null;
-        const hp = r ? Math.max(1, r.toplam) : y.hp;
-        const isim = adet > 1 || ayni ? `${y.ad} ${ayni + n}` : y.ad;
-        const deger = d20At(bonus, isim, 'İnisiyatif', 'normal');
-        dm.ini.liste.push({ ad: isim, deger, bonus, hp, maxhp: hp, zs: y.zs, not: '', yad: y.ad });
-      }
-      iniSirala(); if (sirada) dm.ini.sira = dm.ini.liste.indexOf(sirada);
-      kayitEkle({ kim: 'DM', ne: `${adet} × ${y.ad} inisiyatife eklendi`, detay: zarla ? 'CP zarla atıldı' : 'ortalama CP', toplam: '✓' });
+      haritayaKoy(y, adet, zarla && y.hpZar ? () => Math.max(1, ifadeAt(y.hpZar).toplam) : null);
+      kayitEkle({ kim: 'DM', ne: `${adet} × ${y.ad} haritaya kondu`, detay: zarla ? 'CP zarla atıldı' : 'ortalama CP', toplam: '✓' });
       break;
     }
     case 'yOzelKaydet': {
@@ -973,14 +965,14 @@ document.addEventListener('click', e => {
       const bonus = parseInt(document.getElementById('m-bonus').value) || 0;
       const hpIf = document.getElementById('m-hp').value.trim();
       const zs = document.getElementById('m-zs').value;
-      const adet = Math.max(1, Math.min(20, parseInt(document.getElementById('m-adet').value) || 1));
+      const adet = Math.max(1, Math.min(20, parseInt(document.getElementById('m-adet').value) || 1)), bekler = savasBaslar(); if (bekler) koyBilgi(adet);
       const yy = yaratikBul(ad); const ayni = yy ? dm.ini.liste.filter(z => z.yad === yy.ad).length + (hrDm().bekleyen || []).filter(z => z.yad === yy.ad).length : 0;
       for (let n = 1; n <= adet; n++) {
         const hpR = hpIf ? ifadeAt(hpIf) : null;
         const hp = hpR ? Math.max(1, hpR.toplam) : null;
         const isim = adet > 1 || ayni ? `${ad} ${ayni + n}` : ad;
-        const deger = d20At(bonus, isim, 'İnisiyatif', 'normal');
-        dm.ini.liste.push(Object.assign({ ad: isim, deger, bonus, hp, maxhp: hp, zs: zs === '' ? '' : +zs, not: '' }, yy ? { yad: yy.ad } : {}));
+        const x = Object.assign({ ad: isim, bonus, hp, maxhp: hp, zs: zs === '' ? '' : +zs, not: '', durumlar: [] }, yy ? { yad: yy.ad } : {});
+        if (bekler) bkListe().push(x); else dm.ini.liste.push(Object.assign(x, { deger: d20At(bonus, isim, 'İnisiyatif', 'normal') }));
       }
       const sirada = dm.ini.liste[dm.ini.sira];
       iniSirala(); if (sirada) dm.ini.sira = dm.ini.liste.indexOf(sirada);
@@ -1207,8 +1199,8 @@ function masaHTML() {
     <aside class="masa-sol">
       <section class="masa-kutu">
         <div class="masa-ust"><b>⚔ Tur ${dm.ini.tur || 1}</b><span><button class="dugme kucuk" data-eylem="iniOnceki" title="Önceki sıra">◀</button> <button class="dugme ana kucuk" data-eylem="iniSonraki">Sıradaki ▶</button></span></div>
-        ${L.length ? `<ol class="masa-ini">${satir}</ol>` : `<p class="bilgi">${(hrDm().bekleyen || []).length ? 'Savaş başlamadı. Yaratıklar haritada bekliyor; oyuncular onları görünce <b>⚔ Savaşı başlat</b> deyin: herkes inisiyatif atar, sıra kurulur.' : 'Savaş başlamadı. Haritanın üstündeki <b>📋 Karşılaşma</b> düğmesinden yaratık seçin.'}</p>`}
-        <div class="masa-alt">${savasBaslar() ? '<button class="dugme ana masa-basla" data-eylem="savasBaslat" title="Oyuncular ve gördükleri yaratıklar inisiyatif atar, sıraya girer">⚔ Savaşı başlat</button>' : dm.karakterler.length ? '<button class="dugme kucuk" data-eylem="grupIni" title="Oyuncuların inisiyatifi yeniden atılır, tur 1\'e döner">🎲 Oyuncu inisiyatifini yeniden at</button>' : ''} <button class="dugme kucuk" data-masa-pop="hazir" title="Yaratık hazırla, savaş listesini düzenle, TP paylaştır">📋 Karşılaşma</button></div>
+        ${L.length ? `<ol class="masa-ini">${satir}</ol>` : `<p class="bilgi">${(hrDm().bekleyen || []).length ? 'Savaş başlamadı. Yaratıklar haritada bekliyor; oyuncular onları görünce savaşı başlatın: herkes inisiyatif atar, sıra kurulur.' : 'Savaş başlamadı. Haritanın üstündeki <b>📋 Karşılaşma</b> düğmesinden yaratık seçin.'}</p>`}
+        <div class="masa-alt">${savasBaslar() ? '<button class="dugme ana masa-basla" data-eylem="savasBaslat" title="Oyuncular ve gördükleri yaratıklar inisiyatif atar, sıraya girer">⚔ Savaşı başlat</button>' : dm.karakterler.length ? '<button class="dugme kucuk" data-eylem="grupIni" title="Oyuncuların inisiyatifi yeniden atılır, tur 1\'e döner">🎲 Oyuncu inisiyatifini yeniden at</button>' : ''}</div>
       </section>
       ${L.length ? `<section class="dm-arac sp masa-sp">${siradakiPanel()}</section>` : ''}
     </aside>
@@ -1230,16 +1222,16 @@ document.addEventListener('click', e => {
 }; }
 /* Savaş Masası: harita önde; panel ve araçlar üstteki düğmelerden açılan pencerelerde */
 const MASA_POP = {
-  hazir: ['📋', 'Karşılaşma', 'Yaratık seç, zorluğu gör, savaşı başlat ve bitir'],
+  hazir: ['📋', 'Karşılaşma', 'Yaratık seç, zorluğu gör, haritaya koy; savaşı bitir'],
   jeton: ['👥', 'Jetonlar', 'Jeton boyutu, gizleme, görsel ve kalıcı alanlar'],
-  harita: ['🗺', 'Harita', 'Harita resmi, ızgara, işaretler, sahneler, rastgele zindan'],
+  harita: ['🗺', 'Harita', 'Harita resmi, ızgara, işaretler, rastgele zindan'],
   yardim: ['❓', 'Yardım', 'Adım adım tur, konular ve öğretici']
 };
 function masaYardimHTML() {
   return `<ol class="masa-adim">
-    <li><b>Karşılaşmayı hazırlayın.</b> <button type="button" class="dugme kucuk" data-masa-pop="hazir">📋 Karşılaşma</button> penceresinde yaratık arayıp seçin ya da <b>🎲 Benim için seç</b> deyin, sonra <b>⚔ Savaşa sok</b>.</li>
+    <li><b>Karşılaşmayı hazırlayın.</b> <button type="button" class="dugme kucuk" data-masa-pop="hazir">📋 Karşılaşma</button> penceresinde yaratık arayıp seçin ya da <b>🎲 Benim için seç</b> deyin, sonra <b>🗺 Haritaya koy</b>.</li>
     <li><b>Haritayı kurun.</b> <button type="button" class="dugme kucuk" data-masa-pop="harita">🗺 Harita</button> ile resim yükleyin, ızgarayı ayarlayın ya da rastgele zindan üretin. Jetonları haritada sürükleyin.</li>
-    <li><b>Oynayın.</b> Soldaki listede <b>Sıradaki ▶</b> ile tur ilerletin; jetona ya da listedeki ada tıklayınca hedef seçilir. Haritanın solundaki dikey çubukta çizim, ölçü, sis ve duvar araçları vardır (üzerine gelince adı yazar).</li>
+    <li><b>Oynayın.</b> Oyuncular yaratıkları görünce soldaki <b>⚔ Savaşı başlat</b> düğmesine basın. Sonra <b>Sıradaki ▶</b> ile tur ilerletin; jetona ya da listedeki ada tıklayınca hedef seçilir. Haritanın solundaki dikey çubukta çizim, ölçü, sis ve duvar araçları vardır (üzerine gelince adı yazar).</li>
     <li><b>Oyuncuları bağlayın.</b> Üstteki <b>🌐 Çevrimiçi oturum</b> ile oda açın; oyuncular haritayı kendi ekranlarında görür.</li>
   </ol><p class="es-not">Ayrıntılı anlatım için sağ üstteki <b>❓ Kılavuz</b>.</p>`;
 }

@@ -358,6 +358,7 @@ function gaGeriAl() {
 function gaBilgi(m) {
   const k = HR.dmKok; const o = k && k.querySelector('.hr-olcu'); if (!o) return;
   o.hidden = false; o.classList.remove('asim'); o.style.left = '8px'; o.style.top = '8px'; o.textContent = m;
+  const s = document.querySelector('.masa-sol'), r = s && s.getBoundingClientRect(), q = o.getBoundingClientRect(); if (r && r.width && r.right > q.left && r.top < q.bottom && r.left < q.right) o.style.left = 8 + (r.right - q.left) / (q.width / o.offsetWidth || 1) + 'px'; // soldaki savaş kutusunun altında kalmasın
   clearTimeout(gaBilgi.z); gaBilgi.z = setTimeout(() => { o.hidden = true; }, 2200);
 }
 document.addEventListener('keydown', e => {

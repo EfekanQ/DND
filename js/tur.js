@@ -11,9 +11,9 @@ const TUR_BOLUM = [
     { b: 'Zar ve zar kaydı', m: 'Zarlarınızı <b>🎲 Zar at</b> ile atın. Üstünden avantaj ya da dezavantaj seçilir; <b>Gizli atış</b> açıkken sonucu yalnızca siz görürsünüz. Oyuncuların attıkları da bu listeye düşer. Panel Savaş Masası dışında kapalı durur; sağ kenardaki <b>‹ 🎲 Zar kaydı</b> ile açılır.', h: '#zar-kaydi', sag: true }
   ]],
   ['👥', 'Grubu yönetmek', [
-    { b: 'Oyuncu eklemek', m: 'Çevrimiçi oynarken bir şey yapmanız gerekmez. İnternetsiz oynuyorsanız oyuncunun verdiği dosyayı ya da bu tarayıcıda kayıtlı bir karakteri buradan ekleyin.', s: 'grup', h: '[data-eylem="ice"], [data-eylem="ktListe"]' },
-    { b: 'Oyuncu kartı', m: 'Her oyuncunun bir kartı olur. Miktarı yazıp <b>Hasar</b> ya da <b>İyileş</b> deyin. <b>＋ Durum</b> ile Zehirlenmiş, Yerde gibi durumları verin. Büyü yuvaları, ilham ve yalnızca sizin gördüğünüz not da karttadır.', s: 'grup', h: ['.dm-kart', '.sd-basla'], bos: 'Henüz oyuncu yok; ilk oyuncu gelince kartı burada açılır.' },
-    { b: 'Herkese birden', m: 'Bütün grup için tek seferde beceri ya da kurtarma zarı atın, zarı oyuncunun kendisinden isteyin veya kısa / uzun dinlenme verin.', s: 'grup', h: ['.dm-arac', '.sd-basla'], bos: 'Bu düğmeler ilk oyuncu gelince görünür.' }
+    { b: 'Oyuncu eklemek', m: 'Çevrimiçi oynarken bir şey yapmanız gerekmez. İnternetsiz oynuyorsanız oyuncunun verdiği dosyayı ya da bu tarayıcıda kayıtlı bir karakteri buradan ekleyin.', s: 'grup', h: ['.dm-arac > .acilir:first-child > summary', '.sd-basla'] },
+    { b: 'Oyuncu kartı', m: 'Her oyuncunun bir kartı olur. Miktarı yazıp <b>Hasar</b> ya da <b>İyileş</b> deyin. <b>＋ Durum</b> ile Zehirlenmiş, Yerde gibi durumları verin. Büyü yuvaları, ilham ve yalnızca sizin gördüğünüz not da karttadır; karakter sayfası ve dinlenme sağ üstündeki <b>⋯</b> menüsündedir.', s: 'grup', h: ['.dm-kart', '.sd-basla'], bos: 'Henüz oyuncu yok; ilk oyuncu gelince kartı burada açılır.' },
+    { b: 'Herkese birden', m: '<b>🎲 Zar iste</b> ile zarı oyunculardan isteyin, <b>🌙 Dinlenme</b> ile herkese kısa ya da uzun dinlenme verin. Bütün grubun zarını siz atacaksanız <b>⋯</b> menüsüne bakın.', s: 'grup', h: ['.dm-arac', '.sd-basla'], bos: 'Bu düğmeler ilk oyuncu gelince görünür.' }
   ]],
   ['🗺', 'Haritayı hazırlamak', [
     { b: 'Harita koymak', m: '<b>🖼 Harita resmi yükle</b> ile kendi resminizi koyun ya da <b>🏰 Rastgele zindan</b> ile hazır bir zindan ürettirin; duvarları ve kapıları da gelir.', s: 'masa', p: 'harita', h: '.masa-pop-harita' },
@@ -25,7 +25,7 @@ const TUR_BOLUM = [
     { b: 'Taşımak, çizmek, ölçmek', m: '<b>✋ Taşı</b> açıkken jetonları sürükleyin; boş yerden tutunca harita kayar. <b>✏ Çiz</b> kalemdir. <b>📏 Ölç</b> ile uzaklığa, küre ve koni gibi alanlara bakarsınız.', s: 'masa', h: '.hx-arac [data-mod=""], [data-hxg="ciz"], [data-hxg="olc"]' }
   ]],
   ['⚔', 'Savaşı oynatmak', [
-    { b: 'Yaratıkları seçmek', m: '<b>1 · Hazırla</b> sekmesinde yaratığı arayıp tıklayın, sayısını <b>− / +</b> ile ayarlayın. Altta gruba ne kadar zor geleceği yazar. Uğraşmak istemezseniz <b>🎲 Benim için seç</b>. Hazır olunca <b>⚔ Savaşa sok</b>: jetonlar haritaya, adlar sıra listesine gelir.', s: 'masa', p: 'hazir', k: 'hazirla', h: '.masa-pop-hazir' },
+    { b: 'Yaratıkları seçmek', m: '<b>1 · Hazırla</b> sekmesinde yaratığı arayıp tıklayın, sayısını <b>− / +</b> ile ayarlayın. Altta gruba ne kadar zor geleceği yazar. Uğraşmak istemezseniz <b>🎲 Benim için seç</b>. Hazır olunca <b>🗺 Haritaya koy</b>: jetonlar haritada bekler, savaş siz başlatınca başlar.', s: 'masa', p: 'hazir', k: 'hazirla', h: '.masa-pop-hazir' },
     { b: 'Sıra listesi', m: '<b>⚔ Savaşı başlat</b> deyince oyuncular ve gördükleri yaratıklar inisiyatif atıp sıraya girer. Bir ada basınca o kişi hedef seçilir; haritadaki jetonuna basmak da aynı işi görür.', s: 'masa', h: '.masa-sol .masa-kutu' },
     { b: 'Turu ilerletmek', m: 'Sırası gelenin işi bitince <b>Sıradaki ▶</b> deyin. Oyuncular kendi ekranında sıranın onlara geldiğini görür. Yanlış bastıysanız <b>◀</b> geri götürür.', s: 'masa', h: '.masa-ust [data-eylem]' },
     { b: 'Yaratıkla saldırmak', m: 'Sıra yaratıktayken hedefi seçip saldırı düğmesine basın; isabet ederse hasar kendiliğinden düşer. Büyü için adını yazıp <b>✨ Yap</b> deyin. Oyuncular saldırılarını kendi ekranından atar.', s: 'masa', h: ['.masa-sp', '.masa-sol', '.masa-sol .masa-kutu'], bos: 'Saldırı düğmeleri savaş başlayınca burada, sıra listesinin altında çıkar.' },
@@ -41,7 +41,7 @@ const TUR_BOLUM = [
     { b: 'Yaratık kitabı', m: 'Soldan arayıp seçin; özellikleri ve saldırıları sağda açılır, düğmelerinden zar atılır. Listede yoksa en alttaki <b>➕ Kendi yaratığını ekle</b> ile yenisini yapın.', s: 'yaratik', h: ['.y-sol', '#uygulama main'] },
     { b: 'Araçlar', m: 'Ne yapmak istediğinizi seçin, o araç açılır. Ganimet, NPC ve isim üretin; <b>📺 Oyunculara göster</b> ile mektup ya da resim açın; yolculukta rastgele karşılaşma atın. Oturum günlüğü de bu sekmededir.', s: 'araclar', h: '.dm-duzen > :first-child' },
     { b: 'Kampanya defteri', m: 'Yerleri, kişileri, görevleri ve sırları burada tutun. Paylaştığınız kayıtların oyunculara yazdığınız kısmı onlarda da görünür; DM notunuz hiç gitmez.', s: 'defter', h: '.dm-duzen > :first-child' },
-    { b: 'Yedek almayı unutmayın', m: 'Her şey bu tarayıcıda saklanır. Arada bir Grup sekmesinde bu düğmeye basıp <b>💾 Tüm verileri yedekle</b> deyin: karakterler, sahneler ve notlar tek dosyaya iner.', s: 'grup', h: '[data-eylem="ktListe"]' }
+    { b: 'Yedek almayı unutmayın', m: 'Her şey bu tarayıcıda saklanır. Arada bir Grup sekmesinde <b>＋ Karakter ekle → Kayıtlı karakterlerden</b> deyip <b>💾 Tüm verileri yedekle</b> deyin: karakterler, sahneler ve notlar tek dosyaya iner.', s: 'grup', h: ['.dm-arac > .acilir:first-child > summary', '.sd-basla'] }
   ]]
 ];
 const TUR_ADIM = TUR_BOLUM.flatMap(([ik, ad, L], b) => L.map(a => ({ ...a, bol: b, bolAd: `${ik} ${ad}` })));

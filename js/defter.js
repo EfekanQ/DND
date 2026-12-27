@@ -27,6 +27,7 @@ function dfGeriBaglar(x) {
   return dfListe().filter(y => y !== x && new RegExp('\\[\\[' + ad.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\]\\]', 'i').test((y.metin || '') + ' ' + (y.acik || '')));
 }
 
+const DF_KART = [['yer', 'Köy, han, zindan…'], ['npc', 'Hancı, muhtar, düşman…'], ['gorev', 'Oyuncuların peşinde olduğu iş'], ['esya', 'Büyülü ya da önemli eşya'], ['fraksiyon', 'Lonca, tarikat, krallık…'], ['not', 'Aklınızda kalsın istediğiniz her şey']];
 function defterHTML() {
   const d = dm.defterGorunum = dm.defterGorunum || { tur: '', ara: '', sec: '' };
   const L = dfListe();
@@ -55,17 +56,20 @@ function defterHTML() {
         ${geri.length ? `<h4>Bu kayda bağlananlar</h4><div>${geri.map(y => `<button type="button" class="df-link" data-df-ac="${y.id}">${esc(y.ad)}</button>`).join(' ')}</div>` : ''}</div>
     </div>`;
   }
+  if (!L.length) return `<div class="df-izgara df-ilk"><section class="df-bos"><h2>📖 Ne eklemek istiyorsunuz?</h2>
+      <div class="ar-kartlar">${DF_KART.map(([k, alt]) => { const [ik, ad] = DEFTER_TUR[k].split(' '); return `<button type="button" class="ar-kart" data-df-ilk="${k}"><i aria-hidden="true">${ik}</i><span><b>${ad}</b><small>${alt}</small></span></button>`; }).join('')}</div>
+      <p class="bilgi">Her kaydın yalnızca sizin gördüğünüz bir notu, bir de isterseniz oyuncularla paylaşacağınız metni olur.</p></section></div>`;
   return `<section class="dm-arac">
       <b>📖 Kampanya defteri</b>
-      ${['', ...Object.keys(DEFTER_TUR)].map(t => `<button class="dugme kucuk${d.tur === t ? ' ana' : ''}" data-df-tur="${t}">${t ? DEFTER_TUR[t] + ` (${sayi(t)})` : `Hepsi (${L.length})`}</button>`).join('')}
+      ${['', ...Object.keys(DEFTER_TUR).filter(t => sayi(t) || d.tur === t)].map(t => `<button class="dugme kucuk${d.tur === t ? ' ana' : ''}" data-df-tur="${t}">${t ? DEFTER_TUR[t] + ` (${sayi(t)})` : `Hepsi (${L.length})`}</button>`).join('')}
       <input id="df-ara" placeholder="Ara…" value="${esc(d.ara || '')}">
-      <button class="dugme" data-df-eylem="yeni">+ Yeni kayıt</button>
+      <button class="dugme ana" data-df-eylem="yeni">+ Yeni kayıt</button>
       <button class="dugme" data-df-eylem="indir" title="Defteri metin dosyası olarak indir">⬇ .txt</button>
     </section>
     <div class="df-izgara"><ul class="df-liste">${liste || '<li class="bos"><small>Kayıt yok.</small></li>'}</ul>${duzen}</div>`;
 }
 function dfListeYenile() {
-  const ul = document.querySelector('.df-liste'); if (!ul) return;
+  const ul = document.querySelector('.df-liste'); if (!ul || !dfListe().length) return;
   const tmp = document.createElement('div'); tmp.innerHTML = defterHTML();
   ul.replaceWith(tmp.querySelector('.df-liste'));
 }
@@ -83,10 +87,10 @@ document.addEventListener('click', e => {
   if (ac) { dm.defterGorunum = dm.defterGorunum || {}; dm.defterGorunum.sec = ac.dataset.dfAc; dm.sekme = 'defter'; ciz(); return; }
   const ol = t.closest('[data-df-olustur]');
   if (ol) { const x = dfYeni('not', ol.dataset.dfOlustur); dm.defterGorunum.sec = x.id; ciz(); return; }
-  const ey = t.closest('[data-df-eylem]');
+  const ey = t.closest('[data-df-eylem], [data-df-ilk]');
   if (!ey) return;
   const g = dm.defterGorunum = dm.defterGorunum || {};
-  if (ey.dataset.dfEylem === 'yeni') { const x = dfYeni(g.tur || 'not'); g.sec = x.id; ciz(); setTimeout(() => { const i = document.querySelector('[data-df="ad"]'); if (i) { i.focus(); i.select(); } }, 0); }
+  if (ey.dataset.dfIlk || ey.dataset.dfEylem === 'yeni') { const x = dfYeni(ey.dataset.dfIlk || g.tur || 'not'); if (ey.dataset.dfIlk) { g.tur = ''; g.ara = ''; } g.sec = x.id; ciz(); setTimeout(() => { const i = document.querySelector('[data-df="ad"]'); if (i) { i.focus(); i.select(); } }, 0); }
   if (ey.dataset.dfEylem === 'gorsel') { const x = dfBul(g.sec); if (x && typeof grSec === 'function') { const kare = x.tur === 'npc'; grSec(kare ? 320 : 900, kare).then(v => { if (!v) return; const id = grEkle(v); if (id) { x.gorsel = id; x.guncel = Date.now(); dmKaydet(); grTemizle(); ciz(); } }); } return; }
   if (ey.dataset.dfEylem === 'gorselSil') { const x = dfBul(g.sec); if (x && confirm('Görsel kaldırılsın mı?')) { delete x.gorsel; dmKaydet(); grTemizle(); ciz(); } return; }
   if (ey.dataset.dfEylem === 'sil') { const x = dfBul(g.sec); if (x && confirm(`"${x.ad}" silinsin mi?`)) { dm.defter = dfListe().filter(y => y !== x); g.sec = ''; ciz(); } }

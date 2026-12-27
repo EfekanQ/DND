@@ -336,7 +336,8 @@ if (!E5_DM && typeof ozSerbestHTML === 'function') {
   const _sh7 = ozSerbestHTML;
   ozSerbestHTML = function () {
     const h = _sh7.apply(this, arguments); const c = cAl(); if (!c) return h;
-    return h + `<div class="zd">${liste(c).map((z, i) => { const b = e5Say(z.b, -20, 30, 0), t = ZD_TUR[z.t] ? z.t : 'zar', zr = zdZar(z.z) || ''; return `<button type="button" class="zp-chip" ${t === 'zar' ? `data-zd-at="${i}"` : `data-r="${b}" data-r-ad="${esc(z.ad)}" data-r-tur="${t}"${t === 'saldiri' ? ` data-r-sald="${z.m ? 'ranged' : 'melee'}"${zr ? ` data-r-hasar="${esc(zr)}"` : ''}` : ''}`} title="${esc(`${t === 'zar' ? '' : 'd20 ' + isaret(b)}${zr && t !== 'kontrol' ? (t === 'zar' ? '' : ' · ') + zr : ''}`)}">${{ saldiri: '⚔', kontrol: '🎯', zar: '🎲' }[t]} ${esc(z.ad)}</button>`; }).join('')}<button type="button" class="zp-chip zd-ek" data-zd="ac" title="Sık attığınız zarları düğme yapın">${liste(c).length ? '✎ Düzenle' : '＋ Kendi zar düğmem'}</button></div>`;
+    const zd = `<div class="zd">${liste(c).map((z, i) => { const b = e5Say(z.b, -20, 30, 0), t = ZD_TUR[z.t] ? z.t : 'zar', zr = zdZar(z.z) || ''; return `<button type="button" class="zp-chip" ${t === 'zar' ? `data-zd-at="${i}"` : `data-r="${b}" data-r-ad="${esc(z.ad)}" data-r-tur="${t}"${t === 'saldiri' ? ` data-r-sald="${z.m ? 'ranged' : 'melee'}"${zr ? ` data-r-hasar="${esc(zr)}"` : ''}` : ''}`} title="${esc(`${t === 'zar' ? '' : 'd20 ' + isaret(b)}${zr && t !== 'kontrol' ? (t === 'zar' ? '' : ' · ') + zr : ''}`)}">${{ saldiri: '⚔', kontrol: '🎯', zar: '🎲' }[t]} ${esc(z.ad)}</button>`; }).join('')}<button type="button" class="zp-chip zd-ek" data-zd="ac" title="Sık attığınız zarları düğme yapın">${liste(c).length ? '✎ Düzenle' : '＋ Kendi zar düğmem'}</button></div>`;
+    return h.replace('<!--zd-->', () => zd);
   };
   const pencere = d => {
     const c = cAl(); if (!c) return; const L = liste(c); const z = d != null ? L[d] : null;

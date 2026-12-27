@@ -77,7 +77,7 @@ function zrSec(v) {
 }
 {
   const _zd = zgAyarDugmeleri;
-  zgAyarDugmeleri = function () { const r = _zd.apply(this, arguments); document.querySelectorAll('.zg-ayar').forEach(b => { if (!b.parentNode.querySelector('[data-zr-ac]')) b.insertAdjacentHTML('afterend', '<button type="button" class="dugme kucuk zr-ac" data-zr-ac title="Zar rengi">🎨</button>'); }); return r; };
+  zgAyarDugmeleri = function () { const r = _zd.apply(this, arguments); document.querySelectorAll('.zg-ayar').forEach(b => { if (!b.parentNode.querySelector('[data-zr-ac]')) b.insertAdjacentHTML('afterend', b.closest('.acilir-ic') ? '<button type="button" class="zr-ac" data-zr-ac>🎨 Zar rengi</button>' : '<button type="button" class="dugme kucuk zr-ac" data-zr-ac title="Zar rengi">🎨</button>'); }); return r; };
 }
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-zr-ac],[data-zr]');

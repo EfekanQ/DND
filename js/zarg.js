@@ -61,7 +61,7 @@ function zgKap() {
     d.addEventListener('click', e => {
       const a = e.target.closest('[data-zg]');
       if (a && a.dataset.zg === 'kapat') { d.innerHTML = ''; return; }
-      if (a && a.dataset.zg === 'sustur') { ZG.ayar.kapali = true; zgAyarKaydet(); d.innerHTML = ''; zgAyarDugmeleri(); alert('Zar animasyonu kapatıldı. Zar kaydının / zar panelinin üstündeki 🎲 düğmesiyle yeniden açabilirsiniz.'); return; }
+      if (a && a.dataset.zg === 'sustur') { ZG.ayar.kapali = true; zgAyarKaydet(); d.innerHTML = ''; zgAyarDugmeleri(); alert('Zar animasyonu kapatıldı. Yeniden açmak için: oyuncuysanız zar panelindeki ⋯ menüsü, DM iseniz zar kaydının üstündeki 🎲 düğmesi.'); return; }
       const k = e.target.closest('.zg-kart'); if (k) k.remove();
     });
   }
@@ -135,11 +135,12 @@ function zgKartlar(G, uc) {
 }
 
 /* ---------- ayar düğmesi (DM zar kaydı başlığı, oyuncu zar paneli) */
-function zgAyarDugme() { return `<button type="button" class="dugme kucuk zg-ayar${ZG.ayar.kapali ? '' : ' ana'}" data-zg-ayar title="Zar animasyonu: ${ZG.ayar.kapali ? 'kapalı' : 'açık'}${ZG.ayar.uzakKapali ? ' (yalnızca kendi atışlarım)' : ''}. Tıkla: değiştir">🎲${ZG.ayar.kapali ? '✕' : ''}</button>`; }
+const zgDurum = () => ZG.ayar.kapali ? 'kapalı' : ZG.ayar.uzakKapali ? 'yalnız kendi atışlarım' : 'açık';
+function zgAyarDugme(menu) { return menu ? `<button type="button" class="zg-ayar" data-zg-ayar>🎲 Zar animasyonu: ${zgDurum()}<small>Tıkladıkça değişir</small></button>` : `<button type="button" class="dugme kucuk zg-ayar${ZG.ayar.kapali ? '' : ' ana'}" data-zg-ayar title="Zar animasyonu: ${ZG.ayar.kapali ? 'kapalı' : 'açık'}${ZG.ayar.uzakKapali ? ' (yalnızca kendi atışlarım)' : ''}. Tıkla: değiştir">🎲${ZG.ayar.kapali ? '✕' : ''}</button>`; }
 function zgAyarDugmeleri() {
   const t = document.querySelector('[data-eylem="kayitTemizle"]'); if (t && !t.parentNode.querySelector('.zg-ayar')) t.insertAdjacentHTML('beforebegin', zgAyarDugme());
-  const p = document.querySelector('#zar-panel .zp-mod'); if (p && !p.querySelector('.zg-ayar')) p.insertAdjacentHTML('beforeend', zgAyarDugme());
-  document.querySelectorAll('.zg-ayar').forEach(b => { const y = document.createElement('div'); y.innerHTML = zgAyarDugme(); b.replaceWith(y.firstChild); });
+  const p = document.querySelector('#zar-panel .zp-men .acilir-ic'); if (p && !p.querySelector('.zg-ayar')) p.insertAdjacentHTML('afterbegin', zgAyarDugme(true));
+  document.querySelectorAll('.zg-ayar').forEach(b => { const y = document.createElement('div'); y.innerHTML = zgAyarDugme(!!b.closest('.acilir-ic')); b.replaceWith(y.firstChild); });
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-zg-ayar]'); if (!b) return;

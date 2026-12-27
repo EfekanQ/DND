@@ -91,7 +91,7 @@ function svSiraCiz() {
   let el = document.getElementById('sv-sira');
   const I = typeof ES !== 'undefined' && ES.ini;
   const goster = svAcik() && document.body.classList.contains('onizleme') && I && Array.isArray(I.liste) && I.liste.length;
-  if (!goster) { if (el) el.remove(); return; }
+  if (!goster) { if (el) el.remove(); document.documentElement.style.setProperty('--sv-sira-h', '0px'); return; }
   if (!el) { el = document.createElement('div'); el.id = 'sv-sira'; const a = document.getElementById('onizleme-araclar'); (a || document.body.firstChild).after(el); }
   const benId = typeof ch !== 'undefined' && ch && ch.esId;
   const hed = typeof OZ !== 'undefined' ? OZ.hedefler : [];
@@ -104,12 +104,14 @@ function svSiraCiz() {
   el.innerHTML = `<div class="sv-sira-bas${benim ? ' sende' : ''}"><b>${benim ? '🔔 Sıra sende' : '⚔ Sıra: ' + esc(sira.ad || '—')}</b><small>Tur ${+I.tur || 1}</small><small>Hedef için karta tıkla</small></div><div class="sv-sira-kartlar">${kartlar}</div>`;
   const s = el.querySelector('.sv-kart.sirada'); const k = el.querySelector('.sv-sira-kartlar');
   if (s && k) k.scrollLeft = Math.max(0, s.offsetLeft - k.offsetLeft - 40);
+  document.documentElement.style.setProperty('--sv-sira-h', el.offsetHeight + 'px'); // büyük harita şeridin altından başlar
   svGrupYanKonum(); // şerit yeni çıktıysa grup kutusu altına insin
 }
 function svGrup(c, s) {
   if (typeof ES === 'undefined' || ES.durum !== 'acik' || !(ES.grup || []).length) return '';
   const o = c.ch.oyun || {}; const mx = s.hp || 0;
-  return ES.grup.map(u => {
+  const sirada = u => ((ES.ini || {}).liste || []).some(x => u.esId && x.esId ? x.esId === u.esId : x.ad === u.ad); // savaştaki kişinin canı ve durumu üstteki sırada zaten yazar
+  return ES.grup.filter(u => !sirada(u)).map(u => {
     const ben = (u.esId && u.esId === c.ch.esId) || u.ad === c.ch.ad;
     const can = ben ? [o.hp === '' || o.hp == null ? mx : +o.hp, mx, +o.gecici || 0] : u.can;
     const dz = ben ? (o.durumlar || []) : u.durumlar;
@@ -438,7 +440,7 @@ function svMasa(p) {
   d.innerHTML = `<summary>🎲 Masa kaydı <small>(${(ES.masa || []).length}) · herkesin atışları</small></summary><ul class="es-masa">${svMasaListe()}</ul>`;
 }
 if (typeof esArayuz === 'function') { const _ea = esArayuz; esArayuz = function () { const r = _ea.apply(this, arguments); svMasa(); return r; }; }
-if (typeof esIniYan === 'function') { const _ey = esIniYan; esIniYan = function () { const r = _ey.apply(this, arguments); svSiraCiz(); svHarita(); return r; }; }
+if (typeof esIniYan === 'function') { const _ey = esIniYan; esIniYan = function () { const r = _ey.apply(this, arguments); svSiraCiz(); const n = ((ES.ini || {}).liste || []).length; if (n !== SV.siraN) { SV.siraN = n; svPlanla(); } svHarita(); return r; }; }
 /* alt çubuk yalnızca geniş ekranda var; dar ekranda ve telefonda aynı eylemler zar panelinde durur */
 function svPanelEylem(p) {
   if (!p || typeof dm !== 'undefined' || !(typeof tpBaglam === 'function' && tpBaglam())) return;
@@ -460,8 +462,64 @@ document.addEventListener('wheel', e => {
 }, { passive: false });
 window.addEventListener('resize', () => { svHarita(); if (svAcik()) { const b = document.getElementById('savas-bar'); if (b) document.documentElement.style.setProperty('--sv-bar-h', b.offsetHeight + 'px'); } });
 
+/* ---------- zar paneli ve alt çubuk gizlenebilir. Panel gizliyken atılan zar köşede kısa süre görünür (hasar düğmesi varsa daha uzun) */
+const SVG = { zar: false, bar: false, yan: true, imza: '', saat: 0 };
+try { Object.assign(SVG, JSON.parse(localStorage.getItem('dnd_gizli') || '{}')); } catch (e) { /* yok */ }
+function svGizliUygula() {
+  if (typeof dm !== 'undefined') return; const ogr = typeof OG !== 'undefined' && OG.acik, z = SVG.zar && !ogr, b = SVG.bar && !ogr, B = document.body;
+  B.classList.toggle('zp-gizli', z); B.classList.toggle('sv-gizli', b); B.classList.toggle('yan-acik', !SVG.yan); if (!z) B.classList.remove('zp-son');
+  [['zp-kapat', z, '🎲 Zarlar', 'Zar panelini', ['‹', '›']], ['sv-kapat', b, '⚔ Savaş çubuğu', 'Alt çubuğu', ['▴', '▾']], ['yan-kapat', SVG.yan, '👤 Karakter', 'Karakter bölümlerini', ['›', '‹']]].forEach(([id, k, ad, ne, ok]) => {
+    let d = document.getElementById(id); if (!d) { d = document.createElement('button'); d.type = 'button'; d.id = id; d.dataset.svGizle = { 'zp-kapat': 'zar', 'sv-kapat': 'bar', 'yan-kapat': 'yan' }[id]; B.appendChild(d); }
+    d.innerHTML = k ? `${ok[0]} <span>${ad}</span>` : ok[1]; d.title = `${ne} ${k ? 'aç' : 'gizle'}`; d.setAttribute('aria-label', d.title); d.setAttribute('aria-expanded', !k);
+  });
+  const bar = document.getElementById('savas-bar'); if (bar) document.documentElement.style.setProperty('--sv-bar-h', bar.offsetHeight + 'px');
+  svGrupYanKonum(); if (typeof hrOyYenile === 'function' && HR.oyKok) { HR.oyKok._g = null; hrOyYenile(); }
+}
+function svSonZar() {
+  const g = OZ.gecmis[0], im = g ? [g.gid, g.ad, g.toplam, g.detay].join('|') : ''; const ilk = !SVG.hazir; SVG.hazir = true; if (im === SVG.imza) return; SVG.imza = im;
+  if (!im || ilk || !document.body.classList.contains('zp-gizli')) return;
+  const p = document.getElementById('zar-panel'), dug = p && p.querySelector('.zp-satir.yeni button'); clearTimeout(SVG.saat);
+  if (!dug && !ZG.ayar.kapali) { document.body.classList.remove('zp-son'); return; } // sonuç zaten zar animasyonunda yazar
+  document.body.classList.add('zp-son');
+  const kapat = () => { if (p && p.matches(':hover')) { SVG.saat = setTimeout(kapat, 2000); return; } document.body.classList.remove('zp-son'); };
+  SVG.saat = setTimeout(kapat, dug ? 30000 : 8000);
+}
+if (typeof dm === 'undefined') {
+  const _op = ozPanel; ozPanel = function () { const p = _op.apply(this, arguments); svSonZar(); return p; };
+  document.addEventListener('click', e => {
+    const t = e.target.closest && e.target.closest('[data-sv-gizle]'); if (!t) return; const k = t.dataset.svGizle; SVG[k] = !SVG[k]; if (SVG.yan) svYanAc('');
+    try { localStorage.setItem('dnd_gizli', JSON.stringify({ zar: SVG.zar, bar: SVG.bar, yan: SVG.yan })); } catch (h) { /* yok */ } svGizliUygula();
+  });
+}
+
+/* ---------- büyük harita: sayfanın bölümleri haritanın solunda açılır (sayfanın kendisi oraya gelir, düğmeleri aynı çalışır) */
+const SVY = { bolum: '', once: 'tum' };
+const svBuyukHarita = () => { const p = document.getElementById('hr-oy'); return !!p && !p.hidden && !p.classList.contains('mini') && svHaritaOlmali(); };
+function svYanAc(k) {
+  const s = document.getElementById('sayfa'); if (!s || typeof sadeBolumAc !== 'function') return; if (k && !svBuyukHarita()) k = '';
+  if (k && !SVY.bolum) SVY.once = s.dataset.bolum || 'tum'; if (!k && !SVY.bolum) return;
+  sadeBolumAc(k === 'can' ? 'beceri' : k || SVY.once); s.dataset.yan = k; /* 'can': yalnız can, zırh ve hız kutuları */ SVY.bolum = k; document.body.classList.toggle('sv-yan', !!k); s.scrollTop = 0; svYanDugme();
+}
+function svYanDugme() { document.querySelectorAll('[data-sv-yan]').forEach(b => { const a = b.dataset.svYan === SVY.bolum; b.classList.toggle('aktif', a); b.setAttribute('aria-pressed', a); });
+}
+/* solda alt alta duran bölüm düğmeleri; seçilen bölüm şeride yapışık açılır */
+const SVY_DUGME = [['can', '❤', 'Can, zırh'], ['beceri', '🎯', 'Beceri'], ['saldiri', '⚔', 'Saldırı, büyü'], ['esya', '🎒', 'Eşya'], ['ozellik', '📜', 'Özellik'], ['yoldas', '🐾', 'Yoldaş'], ['not', '📝', 'Notlar']];
+function svYanSerit() {
+  if (document.getElementById('yan-serit')) return; const n = document.createElement('nav'); n.id = 'yan-serit'; n.setAttribute('aria-label', 'Karakter sayfasının bölümleri');
+  n.innerHTML = SVY_DUGME.map(([k, i, a]) => `<button type="button" data-sv-yan="${k}" aria-pressed="false"><i>${i}</i><span>${a}</span></button>`).join('');
+  document.body.appendChild(n);
+}
+if (typeof dm === 'undefined') {
+  const _hb = svHaritaBoyut; svHaritaBoyut = function () {
+    const r = _hb.apply(this, arguments); svYanSerit();
+    if (!svBuyukHarita()) svYanAc(''); svYanDugme(); requestAnimationFrame(svGrupYanKonum); return r;
+  };
+  const _sh = svHarita; svHarita = function () { const r = _sh.apply(this, arguments); if (SVY.bolum && !svBuyukHarita()) svYanAc(''); return r; };
+  document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-sv-yan]'); if (t) svYanAc(SVY.bolum === t.dataset.svYan ? '' : t.dataset.svYan); });
+}
+
 (function svKur() {
   // ayrı bir "savaş görünümü" düğmesi yok: geniş ekranda (1200 px+) oyun sayfası hep bu düzende açılır
   try { localStorage.removeItem(SV.anahtar); } catch (e) { /* yok */ }
-  svAyarla(true);
+  svAyarla(true); svGizliUygula();
 })();

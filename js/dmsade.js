@@ -50,6 +50,7 @@ document.addEventListener('click', e => { const b = e.target.closest && e.target
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#sekmeler [data-sekme="araclar"]') && dm.sekme === 'araclar' && AR.acik) arAc(''); }, true);
 /* kapalı aracın ya da menünün içindeki düğme aranınca önce onu açan düğme döner (öğretici işaretleri) */
 function dsAcan(e) {
+  const d = e.closest('details.acilir:not([open])'); if (d && !e.matches('summary')) return d.querySelector('summary');
   const k = e.closest('.ar-kutu[hidden]'); if (k) return document.querySelector(`[data-ar-ac="${k.dataset.arKutu}"]`);
   const m = e.closest('.jt-diger[hidden]'); return m ? m.previousElementSibling : null;
 }

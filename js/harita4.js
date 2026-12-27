@@ -191,7 +191,6 @@ if (typeof haritaDmHTML === 'function') {
     const ayri = shAyriYazi();
     if (ayri) h = `<div class="sh-serit"><span>🪜 Grup ayrı katlarda — ${ayri}. Herkes kendi katını görür.</span><button type="button" class="dugme kucuk" data-sh="buGoster" title="Ayrılığı bitirir: bütün oyuncular açık olan bu haritaya geçer">📺 Herkesi bu haritaya getir</button></div>` + h;
     else if (Y) h = `<div class="sh-serit"><span>📺 Oyuncular <b>${esc(Y.ad)}</b> haritasını görüyor; siz <b>${esc(A ? A.ad : 'kaydedilmemiş bir harita')}</b> üzerinde çalışıyorsunuz (oyuncular bunu görmez).</span><button type="button" class="dugme ana kucuk" data-sh="buGoster">📺 Bu haritayı oyunculara göster</button></div>` + h;
-    h = h.replace('<div class="hr-arac">', `<div class="hr-arac"><button type="button" class="dugme ana" data-sh-ac title="Birden çok harita kaydedin, aralarında geçiş yapın">🗺 Sahneler${A ? `: <b>${esc(A.ad)}</b>` : ''}</button>`);
     h = h.replace('🧽 Sil</button>', `🧽 Sil</button>
       <button type="button" class="dugme kucuk${HR.arac === 'goster' ? ' ana' : ''}" data-hr="arac" data-arac="goster" title="Sürüklediğiniz alandaki gizli işaretleri (tuzak, gizli kapı...) oyunculara gösterir; görünürse yeniden gizler">👁 Göster / gizle</button>`);
     if (HR.arac === 'goster') h = h.replace('Haritada kareleri sürükleyerek boyayın.', 'Gizli işaretin (tuzak, gizli kapı) üstünü sürükleyin: oyuncular bulduğunda görünür olur.');
@@ -528,6 +527,7 @@ document.addEventListener('input', e => { if (e.target.matches && e.target.match
 function osPopKapat() { const p = document.getElementById('os-pop'); if (p) p.remove(); }
 /* küçük pencereyi düğmenin yanına koyar: altta yer yoksa üstüne, hep ekranın içinde; ekran büyütmesi hesaba katılır */
 function popYerles(p, b, orta) {
+  if (!b.offsetWidth || (b.checkVisibility && !b.checkVisibility())) b = (b.closest('details') || b).querySelector('summary') || b; // menüdeki düğme basılınca menü kapanır
   const r = b.getBoundingClientRect(), q = p.getBoundingClientRect(), o = q.width / (p.offsetWidth || 1) || 1;
   const x = Math.max(6, Math.min(innerWidth - q.width - 6, orta ? r.left + r.width / 2 - q.width / 2 : r.left));
   const y = r.bottom + 6 + q.height <= innerHeight - 6 ? r.bottom + 6 : Math.max(6, r.top - q.height - 6);

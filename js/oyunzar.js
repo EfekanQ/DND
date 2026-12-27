@@ -259,14 +259,21 @@ function ozPanel() {
     p.id = 'zar-panel';
     document.body.appendChild(p);
   }
-  p.innerHTML = `${typeof tpEtkiHTML === 'function' ? tpEtkiHTML() : ''}${typeof ekoPanelHTML === 'function' ? ekoPanelHTML() : ''}${typeof ykPanelHTML === 'function' ? ykPanelHTML() : ''}<div class="zp-mod">${['normal', 'avantaj', 'dezavantaj'].map(m => `<button type="button" data-oz-mod="${m}" class="${OZ.mod === m ? 'aktif' : ''}" title="Yalnızca sıradaki d20 atışı; sonra Normal'e döner">${m === 'normal' ? 'Normal' : m === 'avantaj' ? 'Avantaj' : 'Dezavantaj'}</button>`).join('')}<button type="button" data-oz-kapat title="Zar geçmişini temizle" aria-label="Zar geçmişini temizle">🧹</button></div>
+  p.innerHTML = `${typeof tpEtkiHTML === 'function' ? tpEtkiHTML() : ''}${typeof ekoPanelHTML === 'function' ? ekoPanelHTML() : ''}${typeof ykPanelHTML === 'function' ? ykPanelHTML() : ''}<div class="zp-mod">${['normal', 'avantaj', 'dezavantaj'].map(m => `<button type="button" data-oz-mod="${m}" class="${OZ.mod === m ? 'aktif' : ''}" title="Yalnızca sıradaki d20 atışı; sonra Normal'e döner">${m === 'normal' ? 'Normal' : m === 'avantaj' ? 'Avantaj' : 'Dezavantaj'}</button>`).join('')}<details class="acilir uc-nokta sagda zp-men"><summary title="Zar ayarları" aria-label="Zar ayarları">⋯</summary><div class="acilir-ic"><button type="button" data-oz-kapat>🧹 Zar geçmişini temizle</button></div></details></div>
     ${(() => { const c = OZ.baglam && OZ.baglam(); return c ? ozEkPanelHTML(c) : ''; })()}
     ${ozSerbestHTML()}
     <div class="zp-liste">${OZ.gecmis.length ? OZ.gecmis.map((g, i) => `<div class="zp-satir${i === 0 ? ' yeni' : ''}${g.sinif ? ' ' + g.sinif : ''}"><div class="zp-ust"><b>${typeof kaLinkle === 'function' ? kaLinkle(g.ad) : esc(g.ad)}</b>${g.toplam !== undefined ? `<span class="zp-toplam">${esc(g.toplam)}</span>` : ''}</div>${g.detay ? `<div class="zp-detay">${g.detay}</div>` : ''}</div>`).join('') : '<div class="zp-ipucu">Yetenek, kurtarma, beceri, inisiyatif veya saldırı satırına tıklayın. Büyülerin yanındaki ⚡ ile büyü yapılır.</div>'}</div>`;
   return p;
 }
+/* serbest zar bölümü kapalı başlar; kendi zar düğmesi olan oyuncuda açık gelir, elle açıp kapatılan hâli hatırlanır */
+function ozSerbestAcik() {
+  if (OZ.serbestAcik === undefined) { let v = null; try { v = localStorage.getItem('dnd_serbest'); } catch (e) { /* yok */ } OZ.serbestAcik = v === null ? null : v === '1'; }
+  if (OZ.serbestAcik !== null) return OZ.serbestAcik;
+  const c = OZ.baglam && OZ.baglam(); return !!(c && Array.isArray(c.ch.zarDugme) && c.ch.zarDugme.length);
+}
+document.addEventListener('click', e => { const s = e.target.closest && e.target.closest('.zp-sk > summary'); if (!s) return; OZ.serbestAcik = !s.parentElement.open; try { localStorage.setItem('dnd_serbest', OZ.serbestAcik ? '1' : ''); } catch (h) { /* yok */ } });
 function ozSerbestHTML() {
-  return `<div class="zp-serbest">${['d4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100'].map(d => `<button type="button" data-oz-serbest="${d}">${d}</button>`).join('')}<input id="zp-ifade" placeholder="2d6+3" value="${esc(OZ.serbestIfade || '')}" aria-label="Zar ifadesi"><button type="button" data-oz-serbest="ifade" title="Yazılan ifadeyi at">At</button></div>${OZ.hedefler.length ? `<div class="zp-hedef">🎯 Hedef: <b>${OZ.hedefler.map(esc).join(', ')}</b> <button type="button" data-oz-hedef-temizle title="Hedefi kaldır">×</button></div>` : ''}`;
+  return `<details class="zp-sk"${ozSerbestAcik() ? ' open' : ''}><summary>🎲 Serbest zar</summary><div class="zp-serbest">${['d4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100'].map(d => `<button type="button" data-oz-serbest="${d}">${d}</button>`).join('')}<input id="zp-ifade" placeholder="2d6+3" value="${esc(OZ.serbestIfade || '')}" aria-label="Zar ifadesi"><button type="button" data-oz-serbest="ifade" title="Yazılan ifadeyi at">At</button></div><!--zd--></details>${OZ.hedefler.length ? `<div class="zp-hedef">🎯 Hedef: <b>${OZ.hedefler.map(esc).join(', ')}</b> <button type="button" data-oz-hedef-temizle title="Hedefi kaldır">×</button></div>` : ''}`;
 }
 function ozEkle(g) {
   OZ.gecmis.unshift(g); OZ.gecmis = OZ.gecmis.filter((x, i) => i < 5 || (i < 14 && (OZ.krT || {})[x.gid])); ozPanel();

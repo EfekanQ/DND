@@ -305,7 +305,7 @@ function haritaDmHTML() {
   const bagli = typeof ES !== 'undefined' && ES.durum === 'acik';
   return `<div class="hr-arac">
       <label class="dugme ana">🖼 Harita resmi yükle<input type="file" accept="image/*" data-hr="resim" hidden></label>
-      ${typeof znAc === 'function' ? '<button type="button" class="dugme ana" data-zn-ac title="Odalar, koridorlar ve kapılarla rastgele zindan haritası üretir">🏰 Rastgele zindan</button>' : ''}
+      ${typeof znAc === 'function' ? '<button type="button" class="dugme" data-zn-ac title="Odalar, koridorlar ve kapılarla rastgele zindan haritası üretir">🏰 Rastgele zindan</button>' : ''}
       ${sayi('hucre', 'Kare (px)', 10, 400)} ${sayi('ox', 'Kaydır X', -400, 400)} ${sayi('oy', 'Y', -400, 400)}
       <label><input type="checkbox" data-hr-ayar="izgara"${H.izgara !== false ? ' checked' : ''}> Izgara</label>
       <label><input type="checkbox" data-hr-ayar="paylas"${H.paylas !== false ? ' checked' : ''}> Oyunculara göster</label>

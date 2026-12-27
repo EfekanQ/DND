@@ -265,13 +265,15 @@ function formOlustur(s) {
   /* 8. Kişilik */
   h.push(`<section class="kart"><h2><span>${s.buyu && !s.buyu.sadeceIrk ? 8 : 7}</span> Kişilik ve Görünüm</h2><div class="izgara">
     </div>
-    <p class="bilgi">${esc(s.ap.ad)} arka planına göre örnek tablolar: <b>🎲</b> ile zar atın ya da listeden bir maddeye tıklayın (kişilik özelliği için genelde 2, diğerleri için 1 seçilir). Metni dilediğiniz gibi düzenleyebilirsiniz.</p>
+    ${kisilikDoldurHTML(s)}
     ${typeof gorselAlaniHTML === 'function' ? gorselAlaniHTML() : ''}
-    <div class="kisilik-izgara">${KISILIK_ALANLARI.map(a => kisilikAlani(a, s)).join('')}</div>
-    <div class="izgara">
+    <div class="kisilik-izgara">${KISILIK_ALANLARI.map(kisilikAlani).join('')}</div>
+    <details class="ks-ornek"><summary>Örnek listelerden kendim seçeyim</summary><p class="bilgi">${esc(s.ap.ad)} arka planının örnekleri. Kişilik özelliğinde genelde 2, diğerlerinde 1 madde seçilir.</p><div class="kisilik-izgara">${KISILIK_ALANLARI.map(kisilikListe).join('')}</div></details>
+    <details class="ks-ornek"><summary>Görünüm ayrıntıları (yaş, boy, saç…)</summary><div class="izgara">
     ${alan('Yaş', metin('yas'))}${alan('Boy', metin('boy'))}${alan('Kilo', metin('kilo'))}
     ${alan('Gözler', metin('gozler'))}${alan('Ten', metin('ten'))}${alan('Saç', metin('sac'))}
-    ${alan('Görünüm', uzunMetin('gorunum'))}${alan('Geçmiş / Hikâye', uzunMetin('hikaye', '', 4))}
+    ${alan('Görünüm', uzunMetin('gorunum'))}</div></details>
+    <div class="izgara">${alan('Geçmiş / Hikâye', uzunMetin('hikaye', '', 4))}
     ${alan('Notlar', uzunMetin('notlar'))}
   </div></section>`);
   return h.join('');
@@ -373,14 +375,25 @@ function yukBilgi(s) {
     <label class="kutu"><input type="checkbox" data-k="yukVaryant"${ch.yukVaryant ? ' checked' : ''}> Ayrıntılı yük kuralı (isteğe bağlı kural)</label></div>`;
 }
 
-function kisilikAlani([tablo, k, baslik, zar], s) {
-  const t = (KISILIK_TABLOLARI[ch.arkaplan] || KISILIK_TABLOLARI.custom)[tablo];
+const kisilikTablo = tablo => (KISILIK_TABLOLARI[ch.arkaplan] || KISILIK_TABLOLARI.custom)[tablo];
+function kisilikAlani([, k, baslik]) {
+  return `<div class="kisilik-alan"><div class="kisilik-baslik"><span class="etiket">${baslik}</span></div>${uzunMetin(k, '', 3)}</div>`;
+}
+function kisilikListe([tablo, k, baslik]) {
   const mevcut = (ch[k] || '');
-  return `<div class="kisilik-alan">
-    <div class="kisilik-baslik"><span class="etiket">${baslik}</span><button type="button" class="dugme kucuk" data-zar="${tablo}">🎲 d${zar} at</button></div>
-    ${uzunMetin(k, '', 3)}
-    <details><summary>Tablodan seç (d${zar})</summary><ol class="kisilik-liste">${t.map((m, i) => `<li><button type="button" class="secenek${mevcut.includes(m) ? ' secili' : ''}" data-kisilik="${tablo}" data-i="${i}"><b>${i + 1}.</b> ${esc(m)}</button></li>`).join('')}</ol></details>
-  </div>`;
+  return `<div class="kisilik-alan"><span class="etiket">${baslik}</span><ol class="kisilik-liste">${kisilikTablo(tablo).map((m, i) => `<li><button type="button" class="secenek${mevcut.includes(m) ? ' secili' : ''}" data-kisilik="${tablo}" data-i="${i}"><b>${i + 1}.</b> ${esc(m)}</button></li>`).join('')}</ol></div>`;
+}
+/* boş kutular dolar; hepsi doluysa yalnızca tablodan gelmiş metinler yenilenir, elle yazılana dokunulmaz */
+function kisilikHedef() {
+  const satir = k => (ch[k] || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean), bos = KISILIK_ALANLARI.filter(a => !satir(a[1]).length);
+  return { bos: bos.length > 0, L: bos.length ? bos : KISILIK_ALANLARI.filter(a => satir(a[1]).every(x => kisilikTablo(a[0]).includes(x))) };
+}
+function kisilikDoldurHTML(s) {
+  const h = kisilikHedef();
+  return `<div class="ks-doldur">${h.L.length ? `<button type="button" class="dugme" data-kisilik-doldur>🎲 ${h.bos ? 'Benim için doldur' : 'Başkasını dene'}</button>` : ''}<small>${h.L.length ? `${esc(s.ap.ad)} arka planına uygun örneklerle ${h.bos ? 'boş kutuları doldurur' : 'yeniden doldurur; kendi yazdıklarına dokunmaz'}. Bu bölüm isteğe bağlıdır.` : 'Bu bölüm isteğe bağlıdır.'}</small></div>`;
+}
+function kisilikDoldur() {
+  kisilikHedef().L.forEach(([tablo, k]) => { const T = kisilikTablo(tablo), once = ch[k] || '', aday = T.filter(m => !once.includes(m)), H = (aday.length ? aday : T).slice(), n = tablo === 'ozellik' ? 2 : 1, S = []; while (S.length < n && H.length) S.push(H.splice(Math.floor(Math.random() * H.length), 1)[0]); ch[k] = S.join('\n'); });
 }
 
 function kisilikEkle(tablo, i) {
@@ -608,7 +621,7 @@ function seviyeAtlaUygula() {
   document.getElementById('modal-icerik').innerHTML = `<div class="sa"><h3>🎉 ${esc(ch.ad || 'Karakter')} artık ${sY.toplamSeviye}. seviye!</h3>
     <p>${sY.siniflar.map(c => `${esc(c.sinif.ad)} ${c.sv}`).join(' / ')} · Maksimum CP <b>${sY.hp}</b> · Yeterlilik ${isaret(sY.pb)}${sY.buyu ? ` · Büyü KZ ${sY.buyu.dc}` : ''}</p>
     ${sY.uyarilar.length ? `<p><b>Formda tamamlanacaklar:</b></p><ul class="sa-liste">${sY.uyarilar.map(u => `<li>${esc(u)}</li>`).join('')}</ul>` : '<p class="tamam">✔ Her şey tamam görünüyor.</p>'}
-    <p class="bilgi">Çevrimiçi oturumdaysan DM yeni hâlini kendiliğinden görür; değilsen "📁 Dosya → Dosyaya kaydet" ile verebilirsin.</p>
+    <p class="bilgi">Çevrimiçi oturumdaysan DM yeni hâlini kendiliğinden görür; değilsen "📚 Karakterler → Dosyaya kaydet" ile verebilirsin.</p>
     <div class="sa-dugmeler"><button type="button" class="dugme ana" data-eylem="kapat">Tamam</button></div></div>`;
 }
 
@@ -750,19 +763,7 @@ function olaylariBagla() {
     if (detay) { e.preventDefault(); buyuDetayGoster(detay.dataset.detay); return; }
     const m = document.getElementById('modal');
     if (!m.hidden && (e.target === m || e.target.closest('[data-eylem="kapat"]'))) { m.hidden = true; return; }
-    const z = e.target.closest('[data-zar]');
-    if (z) {
-      const tablo = z.dataset.zar;
-      const t = (KISILIK_TABLOLARI[ch.arkaplan] || KISILIK_TABLOLARI.custom)[tablo];
-      const k = KISILIK_ALANLARI.find(a => a[0] === tablo)[1];
-      const satirlar = (ch[k] || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
-      let i, deneme = 0;
-      do { i = Math.floor(Math.random() * t.length); deneme++; } while (tablo === 'ozellik' && satirlar.includes(t[i]) && deneme < 20);
-      if (tablo !== 'ozellik') ch[k] = '';
-      kisilikEkle(tablo, i);
-      ciz(true);
-      return;
-    }
+    if (e.target.closest('[data-kisilik-doldur]')) { kisilikDoldur(); ciz(true); return; }
     const sk = e.target.closest('[data-kisilik]');
     if (sk) { kisilikEkle(sk.dataset.kisilik, +sk.dataset.i); ciz(true); }
   });

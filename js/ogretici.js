@@ -17,7 +17,7 @@ function ogBasla() {
   if (OG.acik) return;
   if (ES.durum === 'acik' || ES.durum === 'baglaniyor' || esAyarOku().aktif) { alert('Şu an bir oyuna bağlısın. Öğretici için önce oturumdan ayrıl.'); return; }
   OG.yedek = { ch, aktifId, kayitKapali, oyun: document.body.classList.contains('onizleme'), y: window.scrollY, on: { liste: ON.liste, sec: ON.sec, ara: ON.ara, filtre: ON.filtre }, oz: { gecmis: OZ.gecmis, hedefler: OZ.hedefler, bekleyen: OZ.bekleyen, mod: OZ.mod }, tp: TP.kartlar, es: { ozm: ES.ozm, eller: ES.eller, defter: ES.defter, masa: ES.masa, oyO: ES.oyO }, hr: { resim: HR.resim, id: HR.resimId } };
-  OG.acik = true; OG.adim = -1; document.getElementById('modal').hidden = true; const p = document.getElementById('es-panel'); if (p) p.hidden = true;
+  OG.acik = true; OG.adim = -1; document.getElementById('modal').hidden = true; const p = document.getElementById('es-panel'); if (p) p.hidden = true; svGizliUygula();
   const f = OG.cerceve = document.createElement('iframe'); f.id = 'og-dm'; f.tabIndex = -1; f.title = 'Deneme masası'; f.setAttribute('aria-hidden', 'true'); f.src = 'dm.html#oyuncu-macera'; document.body.appendChild(f);
   OG.bekle = setTimeout(() => { if (OG.adim < 0) { ogBitir(); alert('Öğretici açılamadı. Sayfayı yenileyip yeniden dene.'); } }, 30000);
   OG.saat = setInterval(ogTik, 250); ogCiz();
@@ -32,7 +32,7 @@ function ogHazir(v) {
 /* sayfa yenilenirse kendi karakterinin formu eskisi gibi açılsın */
 function ogOyunSayfasi() { setTimeout(() => { try { sessionStorage.setItem('dnd_oyunsayfasi', OG.acik && OG.yedek && !OG.yedek.oyun ? '' : document.body.classList.contains('onizleme') ? '1' : ''); } catch (e) { /* yok */ } }, 50); }
 function ogBitir() {
-  if (!OG.acik) return; const Y = OG.yedek; OG.acik = false; clearInterval(OG.saat); clearTimeout(OG.bekle); if (OG.cerceve) OG.cerceve.remove(); OG.cerceve = null;
+  if (!OG.acik) return; const Y = OG.yedek; OG.acik = false; clearInterval(OG.saat); clearTimeout(OG.bekle); if (OG.cerceve) OG.cerceve.remove(); OG.cerceve = null; svGizliUygula();
   ['dn-kart', 'dn-isaret', 'es-elden'].forEach(id => { const e = document.getElementById(id); if (e) e.remove(); }); document.querySelectorAll('.dn-kilavuz').forEach(e => e.remove()); ES.elAcik = null;
   const p = document.getElementById('es-panel'); if (p) { p.hidden = true; p.classList.remove('on-panel'); } ES.panelNot = ES.panelDefter = false; document.getElementById('modal').hidden = true;
   if (OG.adim >= 0) {

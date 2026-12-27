@@ -6,7 +6,7 @@ EN KOLAYI: İNTERNETTEN AÇIN (indirme/kurulum yok, hep son sürüm)
   DM Paneli:           https://efekank.github.io/DND/dm.html
   Masaüstüne eklemek için tarayıcı menüsünde "Uygulama olarak yükle" / "Kısayol oluştur" seçin.
   Karakterler yalnızca sizin tarayıcınızda saklanır. Bu klasördeki sürümden siteye geçerken
-  karakterleri "Dosya > Dosyaya kaydet" ile kaydedip sitede "Dosya > Dosyadan yükle" ile yükleyin.
+  karakterleri "Karakterler > Dosyaya kaydet" ile kaydedip sitede "Dosya > Dosyadan yükle" ile yükleyin.
 
 AÇMAK (bu klasörden, internetsiz)
   İnternet ve kurulum gerekmez; her şey bu klasörde çalışır. Klasörü (zip'ten çıkarıp)
@@ -36,7 +36,7 @@ AÇMAK (bu klasörden, internetsiz)
   * Kırmızı "Sayfa yüklenemedi" kutusu çıkarsa ekran görüntüsünü geliştiriciye gönderin; kutuda
     sorunun sebebi ve tarayıcı sürümü yazar.
   Klasörü taşırsanız kısayolları yeniden oluşturun.
-  Kayıtlar tarayıcıda tutulur; karakteri başka bilgisayara "Dosya > Dosyaya kaydet" ile taşıyın.
+  Kayıtlar tarayıcıda tutulur; karakteri başka bilgisayara "Karakterler > Dosyaya kaydet" ile taşıyın.
   EKRAN BOYUTU: Site bilgisayarda %80 boyutla açılır. Küçük/büyük gelirse üst şeritteki "🔍"
   seçicisinden boyutu elle seçin (seçim kaydedilir). "Otomatik", ekran çözünürlüğüne göre
   büyütür (2K/4K ekranlar için). Oyun sayfasında üst çubuktaki − / + aynı ayardır. Ctrl + / Ctrl - de çalışır.
@@ -57,7 +57,7 @@ BÜYÜ AÇIKLAMALARI
 
 KİŞİLİK TABLOLARI
   Kişilik bölümünde her arka plan için özellik (d8), ideal, bağ ve kusur (d6) tabloları var.
-  "🎲 at" ile zar atın ya da "Tablodan seç" listesinden maddeye tıklayın; metin kutusunda
+  "🎲 Benim için doldur" boş kutuları doldurur; "Örnek listelerden kendim seçeyim" ile tek tek seçin, metin kutusunda
   düzenleyebilirsiniz. Bu maddeler bu program için yazılmış özgün örneklerdir.
 
 HÜNERLER (FEAT) ZAR PANELİNDE
@@ -323,7 +323,9 @@ OYUN SAYFASI (OYUN SIRASINDA)
       kendiliğinden eklenir; Gelişmiş İlahi Darbe (paladin 11) her zaman eklenir. Saldırı
       sonucunun altındaki "İsabet ettiyse" düğmeleri tek seferlik ekleri atar: Sinsi Saldırı ve
       yuva seviyesine göre İlahi Darbe (seçilen yuvayı kendisi harcar).
-    * SERBEST ZAR: zar panelindeki d4…d100 düğmeleri ya da kutuya "2d6+3", "8d6" yazıp "At"
+    * PANELLERİ GİZLEMEK: sağdaki zar paneli (›) ve alttaki savaş çubuğu (▾) gizlenip geri açılır.
+    * BÜYÜK HARİTA: inisiyatif sırası üstte kalır; Beceriler, Saldırı, Eşya… düğmeleri o bölümü solda açar.
+    * SERBEST ZAR: zar panelinde "🎲 Serbest zar" altındaki d4…d100 düğmeleri ya da kutuya "2d6+3", "8d6" yazıp "At"
       (Enter). Kurallarda olmayan durumlar, büyü hasarları (ör. Fireball 8d6) vb. için.
     * SARF MALZEMESİ: ekipman satırlarındaki "−1" adedi bir azaltır (ör. "Meşale (10)");
       iyileşme iksirlerinde "🧪 İç" iksirin zarını atar, CP'nize ekler ve adedi düşer.
@@ -499,22 +501,22 @@ TELEFONDA KULLANIM
 
 DM PANELİ
   Üstteki "🛡 DM Paneli" bağlantısı (veya dm.html) ile açılır.
-  * Oyuncular "Dosya > Dosyaya kaydet" dosyalarını size verir; "Dosyadan karakter ekle" ile
+  * Oyuncular "Karakterler > Dosyaya kaydet" dosyalarını size verir; "Karakter ekle > Dosyadan" ile
     (birden çok dosya seçerek ya da sürükleyip bırakarak) panele eklersiniz. Panel kendini saklar.
-    Aynı bilgisayarda oluşturulan karakterler "📚 Kayıtlı karakterlerden ekle" ile doğrudan eklenir.
-  * 📄 ile açılan karakter sayfasında da tıkla-zar at ve ⚡ büyü yapma çalışır; atışlar zar kaydına düşer.
+    Aynı bilgisayarda oluşturulan karakterler "Karakter ekle > Kayıtlı karakterlerden" ile doğrudan eklenir.
+  * Karttaki ⋯ menüsünden açılan karakter sayfasında da tıkla-zar at ve ⚡ büyü yapma çalışır; atışlar zar kaydına düşer.
   * Grup sekmesi: her karakter için ZS, inisiyatif, hız, pasif algı/sezgi/araştırma, CP çubuğu
     (hasar/iyileş/geçici CP, 0 CP'de ölüm kurtarmaları), durumlar (Kör, Zehirlenmiş... üzerine
     gelince açıklama), yorgunluk, konsantrasyon, büyü KZ/saldırı ve tıklanabilir büyü yuvaları.
     Kurtarma, yetenek, saldırı (hasar zarıyla) ve beceri düğmelerine basınca zar atılır.
-    📄 tam karakter sayfasını açar, 💾 güncel hâlini dosya olarak oyuncuya geri vermek için indirir,
-    ☕ kısa, 🌙 uzun dinlenme yaptırır (uzun dinlenme CP'yi, yuvaları ve ölüm dairelerini
+    Kartın ⋯ menüsü tam karakter sayfasını açar, güncel hâlini dosya olarak oyuncuya geri vermek için
+    indirir, kısa ya da uzun dinlenme yaptırır (uzun dinlenme CP'yi, yuvaları ve ölüm dairelerini
     sıfırlar, Yerde / Bilinçsiz durumlarını kaldırır; süreli durumlar DM'de kalır). Kartta sınıf kaynakları ve TP görünür; TP yeten oyuncuda
     "⬆ Seviye atlayabilir" rozeti çıkar (seviyeyi oyuncu kendi programında atlar).
-  * Üst araçlar: grup inisiyatifi, herkese aynı beceri/kurtarma zarı (ör. Algı), herkese kısa/uzun
-    dinlenme, tümünü indir.
+  * Üst araçlar: Karakter ekle, Zar iste (oyuncunun ekranına gider), Dinlenme (herkese kısa/uzun).
+    ⋯ menüsü: bütün grubun zarını siz atın, bütün karakterleri indirin.
   * Savaş Masası > "📋 Karşılaşma" penceresi iki sekmedir. "1 · Hazırla": yaratıkları seçin, zorluğu
-    görün, "Savaşa sok". "2 · Savaş": sıralı liste, "Sıradaki" ile tur takibi, canavar CP'si, not alanı,
+    görün, "Haritaya koy" (haritada beklerler; savaşı "Savaşı başlat" açar). "2 · Savaş": sıralı liste, "Sıradaki" ile tur takibi, canavar CP'si, not alanı,
     sonradan katılan canavar/NPC (CP "2d6" gibi zar olabilir) ve "Savaşı bitir".
     ✨ BÜYÜ: sıradaki yaratığın panelinde büyü adı (İngilizce, listeden), seviye, KZ ve saldırı
     bonusu girip "✨ Yap". Bağlı oyuncuya gelen büyüde oyuncuya seçenek kartı gider (kurtarma,
@@ -574,7 +576,7 @@ DM PANELİ
     hedefe işlenir; o kadar tur sonra, başladığı yaratığın sırası gelince kendiliğinden kalkar
     ve kayda yazılır. Etkin durumlar listede kalan turlarıyla görünür.
   * Karşılaşma > 1 · Hazırla: yaratığı arayıp tıklayın, sayısını − / + ile seçin; grubun seviyesine göre
-    zorluk (Kolay / Orta / Zor / Ölümcül) altta yazar. "Savaşa sok" ile savaş başlar. Bitince "Savaşı
+    zorluk (Kolay / Orta / Zor / Ölümcül) altta yazar. "Haritaya koy" deyin, sonra "Savaşı başlat". Bitince "Savaşı
     bitir" özeti, TP'yi ve ganimeti gösterir. Görev ödülü için 2 · Savaş > Diğer > "Elle TP ver".
     🎲 Benim için seç: zorluk ve tür (karışık, goblinoidler, haydutlar, ölümsüzler,
     vahşi hayvanlar, ork-gnoll, canavarlar, devler, ejderhalar, iblis/elemental/yapılar, kendi
@@ -589,8 +591,8 @@ DM PANELİ
     hidra, golem, genç ve yetişkin ejderhalara kadar (zorluk 0–15). Efsanevi yaratıklarda
     efsanevi direnç ve eylemler özellikler arasında yazılıdır.
     Arama/filtre, yetenek ve kurtarma zarları, saldırı düğmesi (isabet + hasar), büyü adlarına
-    tıklayınca açıklama. "Ekle ve inisiyatif at" ile istenen adette (CP ortalama ya da zarla)
-    inisiyatife eklenir; inisiyatif listesinde yaratık adına tıklayınca bloğu açılır.
+    tıklayınca açıklama. "Haritaya koy" ile istenen adette (CP ortalama ya da zarla)
+    haritaya bekleyen olarak konur; inisiyatif listesinde yaratık adına tıklayınca bloğu açılır.
     "Kendi yaratığını ekle" ile özel yaratık kaydedebilirsiniz.
     Büyü bilen yaratıkların (Rahip Yamağı, Büyücü, Başbüyücü, Oni, Mumya Lordu, Fırtına
     Devi) bloğunda "✨ Büyüler" bölümü vardır: seviyeye göre büyüler, kısa açıklama, KZ ve
@@ -660,7 +662,7 @@ KAYDETME, KARAKTERLERİM VE YEDEK
   Seçimler tarayıcıda otomatik saklanır. "📚 Karakterlerim" penceresinde istediğiniz kadar
   karakter tutulur: Aç (geçiş), Kopyala, Sil, Yeni, Örnek, Dosyadan ekle. "Yeni" ve
   "Yeni karakter" mevcut karakteri silmez, listeye yeni karakter ekler.
-  Tek karakteri başkasına vermek için "Dosya > Dosyaya kaydet", almak için "Dosya > Dosyadan yükle".
+  Tek karakteri başkasına vermek için "Karakterler > Dosyaya kaydet", almak için "Dosya > Dosyadan yükle".
   TAM YEDEK: Karakterlerim penceresinde (DM Panelinde "📚 Kayıtlı karakterlerden ekle"
   penceresinde) "💾 Tüm verileri yedekle" bütün karakterleri ve DM verilerini tek .json
   dosyasına kaydeder; "📂 Yedekten geri yükle" bu dosyayı geri yükler (o tarayıcıdaki mevcut
