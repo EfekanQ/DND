@@ -190,6 +190,7 @@ input.dm-kalan[type] { width: 58px; padding: 1px 4px; }
 .ar-sonuc p { margin: 4px 0; }
 .ar-esya { margin: 4px 0; padding-left: 18px; }
 .ar-esya li { margin: 3px 0; }
+.ns-kutu { margin-top: 10px; } .ns-kutu > summary { cursor: pointer; font-weight: 600; padding: 4px 0; } .ns-kutu .stat-blok, .ns-ust { margin-top: 8px; }
 .ar-npc-ad b { font-size: 17px; }
 .ar-isimler { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .ar-isimler span { background: hsl(265 14% 88.4%); border-radius: 10px; padding: 2px 8px; font-size: 13px; }

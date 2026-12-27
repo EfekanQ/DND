@@ -27,7 +27,7 @@ document.addEventListener('click', e => {
 /* ------------------------------------------------------------ ARAÇLAR: önce ne yapılacağı seçilir, yalnızca o araç açılır */
 const AR = { acik: '' };
 const AR_KART = [
-  ['npc', '🧑', 'NPC ya da isim üret', 'Ad, görünüş, istek ve sır; isim listesi, han adı', 'NPC üretici'],
+  ['npc', '🧑', 'NPC ya da isim üret', 'Kişilik, sır ve karakter sayfası; isim listesi, han adı', 'NPC üretici'],
   ['ganimet', '🎁', 'Ganimet üret', 'Para ve eşya; gruba buradan dağıtırsınız', 'Ganimet üretici'],
   ['goster', '📺', 'Oyunculara bir şey göster', 'Mektup, resim ya da ipucu ekranlarında açılır', 'Oyunculara göster'],
   ['yolculuk', '🧭', 'Yolculuk yaptır', 'Saat ilerler, hava değişir, karşılaşma çıkabilir', 'Yolculuk'],

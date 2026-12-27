@@ -43,11 +43,11 @@ const NPC_TABLO = {
 };
 const HAN_ON = ['Altın', 'Gümüş', 'Kızıl', 'Kara', 'Yaşlı', 'Sarhoş', 'Uyuyan', 'Dans Eden', 'Kırık', 'Neşeli', 'Gülen', 'Paslı', 'Yalnız', 'Mavi'];
 const HAN_SON = ['Ejder', 'Grifon', 'Domuz', 'Kazan', 'Fıçı', 'Kılıç', 'Midilli', 'Baykuş', 'Kurt', 'Ay', 'Çapa', 'Tilki', 'Mızrak', 'Kuzgun'];
-function npcUret(irk, cins) {
+function npcUret(irk, cins, meslek) {
   const irkK = irk && irk !== 'rastgele' ? irk : rastSec(['insan', 'insan', 'insan', 'elf', 'cuce', 'bucukluk', 'gnom', 'yarimork', 'tiefling', 'ejder']);
   const c = cins && cins !== 'rastgele' ? cins : rastSec(['e', 'k']);
   const T = NPC_TABLO;
-  return { ad: isimUret(irkK, c), irk: NPC_IRKLAR[irkK].ad, cins: c === 'k' ? 'kadın' : 'erkek', yas: rastSec(T.yas), meslek: rastSec(T.meslek), gorunus: rastSec(T.gorunus), kisilik: rastSec(T.kisilik), konusma: rastSec(T.konusma), istek: rastSec(T.istek), sir: rastSec(T.sir), tavir: rastSec(T.tavir) };
+  return { ad: isimUret(irkK, c), irk: NPC_IRKLAR[irkK].ad, cins: c === 'k' ? 'kadın' : 'erkek', yas: rastSec(T.yas), meslek: T.meslek.includes(meslek) ? meslek : rastSec(T.meslek), gorunus: rastSec(T.gorunus), kisilik: rastSec(T.kisilik), konusma: rastSec(T.konusma), istek: rastSec(T.istek), sir: rastSec(T.sir), tavir: rastSec(T.tavir) };
 }
 const npcMetin = n => `${n.ad} — ${n.yas} ${n.irk} ${n.cins}, ${n.meslek}. ${n.gorunus[0].toUpperCase() + n.gorunus.slice(1)}; ${n.kisilik}, ${n.konusma}. İsteği: ${n.istek}. Sırrı: ${n.sir}. Gruba karşı ${n.tavir}.`;
 
@@ -121,7 +121,7 @@ function araclarHTML() {
       <p class="ar-npc-ad"><b>${esc(n.ad)}</b> <small>${esc(n.yas)} ${esc(n.irk)} ${esc(n.cins)} · ${esc(n.meslek)}</small></p>
       <p><b>Görünüş:</b> ${esc(n.gorunus)}</p><p><b>Kişilik:</b> ${esc(n.kisilik)}; ${esc(n.konusma)}</p>
       <p><b>İsteği:</b> ${esc(n.istek)}</p><p><b>Sırrı:</b> ${esc(n.sir)}</p><p><b>Tavrı:</b> ${esc(n.tavir)}</p>
-      <button class="dugme kucuk" data-arac="npcGunluk">📜 Günlüğe ekle</button> <button class="dugme kucuk" data-arac="npcDefter">📖 Deftere kaydet</button></div>` : '';
+      <button class="dugme kucuk" data-arac="npcGunluk">📜 Günlüğe ekle</button> <button class="dugme kucuk" data-arac="npcDefter">📖 Deftere kaydet</button>${typeof npcStatHTML === 'function' ? npcStatHTML(n) : ''}</div>` : '';
   const isimH = a.isimler ? `<div class="ar-isimler">${a.isimler.map(x => `<span>${esc(x)}</span>`).join('')}</div>` : '';
   const gun = dm.gunluk || [];
   const gunH = gun.map((x, i) => `<li class="gn-${x.tur}"><div class="gn-ust"><span>Oturum ${x.oturum} · ${esc(x.zaman)}</span><button class="sp-sil" data-arac="gunlukSil" data-i="${i}" title="Sil">✕</button></div><div>${esc(x.metin).replace(/\n/g, '<br>')}</div></li>`).join('');
@@ -141,6 +141,7 @@ function araclarHTML() {
       <div class="ar-satir">
         <select id="n-irk"><option value="rastgele">Rastgele ırk</option>${Object.entries(NPC_IRKLAR).map(([k, r]) => `<option value="${k}"${a.irk === k ? ' selected' : ''}>${r.ad}</option>`).join('')}</select>
         <select id="n-cins"><option value="rastgele">Rastgele</option><option value="e"${a.cins === 'e' ? ' selected' : ''}>Erkek</option><option value="k"${a.cins === 'k' ? ' selected' : ''}>Kadın</option></select>
+        <select id="n-meslek" aria-label="Meslek"><option value="">Rastgele meslek</option>${NPC_TABLO.meslek.slice().sort((x, y) => x.localeCompare(y, 'tr')).map(m => `<option${a.meslek === m ? ' selected' : ''}>${m}</option>`).join('')}</select>
         <button class="dugme ana" data-arac="npc">🎲 NPC</button>
         <button class="dugme" data-arac="isimler">10 isim</button>
         <button class="dugme" data-arac="han">🍺 Han adı</button>
@@ -192,10 +193,10 @@ document.addEventListener('click', e => {
       break;
     }
     case 'ganimetGunluk': if (a.ganimet) gunlukEkle(ganimetMetin(a.ganimet), 'ganimet'); break;
-    case 'npc': a.irk = deger('n-irk'); a.cins = deger('n-cins'); a.npc = npcUret(a.irk, a.cins); break;
+    case 'npc': a.irk = deger('n-irk'); a.cins = deger('n-cins'); a.meslek = deger('n-meslek'); a.npc = npcUret(a.irk, a.cins, a.meslek); break;
     case 'isimler': { a.irk = deger('n-irk'); a.cins = deger('n-cins'); a.isimler = Array.from({ length: 10 }, () => { const n = npcUret(a.irk, a.cins); return `${n.ad} (${n.irk})`; }); break; }
     case 'han': a.han = `${rastSec(HAN_ON)} ${rastSec(HAN_SON)} Hanı`; break;
-    case 'npcDefter': if (a.npc && typeof dfYeni === 'function') { const n = a.npc; const x = dfYeni('npc', n.ad, `${n.yas} ${n.irk} ${n.cins}, ${n.meslek}.\nGörünüş: ${n.gorunus}\nKişilik: ${n.kisilik}; ${n.konusma}\nİsteği: ${n.istek}\nSırrı: ${n.sir}\nTavrı: ${n.tavir}`); x.acik = `${n.yas} ${n.irk} ${n.meslek}; ${n.gorunus}.`; dm.defterGorunum = Object.assign(dm.defterGorunum || {}, { sec: x.id }); kayitEkle({ kim: 'DM', ne: 'Deftere eklendi', detay: n.ad, toplam: '📖' }); } break;
+    case 'npcDefter': if (a.npc && typeof dfYeni === 'function') { const n = a.npc; npcStatSakla(npcStatBul(n.ad) || n.stat); const x = dfYeni('npc', n.ad, `${n.yas} ${n.irk} ${n.cins}, ${n.meslek}.\nGörünüş: ${n.gorunus}\nKişilik: ${n.kisilik}; ${n.konusma}\nİsteği: ${n.istek}\nSırrı: ${n.sir}\nTavrı: ${n.tavir}`); x.acik = `${n.yas} ${n.irk} ${n.meslek}; ${n.gorunus}.`; dm.defterGorunum = Object.assign(dm.defterGorunum || {}, { sec: x.id }); kayitEkle({ kim: 'DM', ne: 'Deftere eklendi', detay: n.ad, toplam: '📖' }); } break;
     case 'npcGunluk': if (a.npc) gunlukEkle('NPC: ' + npcMetin(a.npc), 'npc'); break;
     case 'gunlukYaz': { const v = (deger('gn-metin') || '').trim(); if (!v) return; gunlukEkle(v, 'not'); break; }
     case 'oturumYeni': dm.oturum = (dm.oturum || 1) + 1; gunlukEkle(`— Oturum ${dm.oturum} başladı —`, 'oturum'); break;

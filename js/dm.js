@@ -454,7 +454,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && e.target.c
 /* ------------------------------------------------------------ YARATIKLAR */
 const yMod = p => Math.floor((p - 10) / 2);
 const tumYaratiklar = () => [...YARATIKLAR, ...(dm.ozelYaratiklar || [])];
-const yaratikBul = ad => (dm.ozelYaratiklar || []).find(y => y.ad === ad) || YARATIK_BUL[ad];
+const yaratikBul = ad => (dm.ozelYaratiklar || []).find(y => y.ad === ad) || YARATIK_BUL[ad] || (((dm.araclar || {}).npc || {}).stat || {}).ad === ad && dm.araclar.npc.stat || undefined;
 const KD_SAYI = kd => (kd.includes('/') ? 1 / +kd.split('/')[1] : +kd);
 function yKurtarma(y, k) {
   const i = YETENEKLER.indexOf(k);
@@ -622,7 +622,7 @@ const ZORLUK_AD14 = ['Kolay', 'Orta', 'Zor', 'Ölümcül'];
 const zorlukAd = () => dm24() ? ['Düşük', 'Orta', 'Yüksek'] : ZORLUK_AD14;
 function otoAdaylar(tur) {
   const t = OTO_TURLER[tur] || OTO_TURLER.karisik;
-  if (t[1] === 'ozel') return (dm.ozelYaratiklar || []).filter(y => y.xp > 0);
+  if (t[1] === 'ozel') return (dm.ozelYaratiklar || []).filter(y => y.xp > 0 && !y.npc);
   const adlar = t[1] ? t[1].concat(dm24() ? OTO_EK24[tur] || [] : []) : [...new Set([...Object.values(OTO_TURLER).flatMap(x => Array.isArray(x[1]) ? x[1] : []), ...(dm24() ? Object.values(OTO_EK24).flat() : [])])];
   return adlar.map(yaratikBul).filter(y => y && y.xp > 0);
 }
@@ -903,6 +903,7 @@ document.addEventListener('click', e => {
     }
     case 'yOzelKaydet': {
       const y = ozelYaratikOku(); if (!y) return;
+      const eski = dm.ozelYaratiklar.find(x => x.ad === y.ad); if (eski) ['npc', 'guc', 'not', 'zsNot', 'direnc', 'kurtarma', 'buyuler'].forEach(a => { if (eski[a] !== undefined && !y[a]) y[a] = eski[a]; }); // formda olmayan alanlar
       dm.ozelYaratiklar = dm.ozelYaratiklar.filter(x => x.ad !== y.ad); dm.ozelYaratiklar.push(y); dm.secYaratik = y.ad; break;
     }
     case 'yOzelSil': if (confirm(dm.secYaratik + ' silinsin mi?')) { dm.ozelYaratiklar = dm.ozelYaratiklar.filter(x => x.ad !== dm.secYaratik); dm.secYaratik = 'Kurt'; } break;

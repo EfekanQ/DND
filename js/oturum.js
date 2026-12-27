@@ -302,7 +302,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-npcj]'); if (!b) return;
   if (b.dataset.npcj === 'yeni') { const i = document.querySelector('[data-npcj-ad]'); const v = i && i.value.trim(); if (!v) { if (i) i.focus(); return; } if (npcJetonKoy(v)) i.value = ''; return; }
   if (b.dataset.npcj === 'df') { const x = dfBul(b.dataset.id); if (x) npcJetonKoy(x.ad); return; }
-  if (b.dataset.npcj === 'uretici') { const n = dm.araclar && dm.araclar.npc; if (!n) return; if (typeof dfYeni === 'function' && !dfAdBul(n.ad)) { const x = dfYeni('npc', n.ad, `${n.yas} ${n.irk} ${n.cins}, ${n.meslek}.\nGörünüş: ${n.gorunus}\nKişilik: ${n.kisilik}; ${n.konusma}\nİsteği: ${n.istek}\nSırrı: ${n.sir}\nTavrı: ${n.tavir}`); x.acik = `${n.yas} ${n.irk} ${n.meslek}`; } npcJetonKoy(n.ad); }
+  if (b.dataset.npcj === 'uretici') { const n = dm.araclar && dm.araclar.npc; if (!n) return; npcStatSakla(npcStatBul(n.ad) || n.stat); if (typeof dfYeni === 'function' && !dfAdBul(n.ad)) { const x = dfYeni('npc', n.ad, `${n.yas} ${n.irk} ${n.cins}, ${n.meslek}.\nGörünüş: ${n.gorunus}\nKişilik: ${n.kisilik}; ${n.konusma}\nİsteği: ${n.istek}\nSırrı: ${n.sir}\nTavrı: ${n.tavir}`); x.acik = `${n.yas} ${n.irk} ${n.meslek}`; } npcJetonKoy(n.ad); }
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-npcj-ad]')) { e.preventDefault(); const b = document.querySelector('[data-npcj="yeni"]'); if (b) b.click(); } });
 /* düğmeler: defter NPC kaydı, NPC üretici, Jetonlar penceresi */
