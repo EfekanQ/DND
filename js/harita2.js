@@ -74,7 +74,7 @@ if (typeof haritaGorunum === 'function') {
     const H = hxDm(); const J = hrDmJetonlar();
     d.jetonlar.forEach(j => { const t = J.find(z => z.ad === j.ad); const id = t && t.resim ? hxPaylas(t.resim) : ''; if (id) j.g = id; else if (t && t.jr) j.jr = t.jr; });
     return Object.assign(d, {
-      esyalar: H.esyalar.filter(x => !x.gizli && x.t !== 'isik' && x.t !== 'ses').map(({ t, x, y, w, h, r }) => ({ t, x, y, w, h, r })),
+      esyalar: H.esyalar.filter(x => !x.gizli && x.t !== 'isik' && x.t !== 'ses').map(({ t, x, y, w, h, r, g, i }) => (t === 'ozel' ? { t, x, y, w, h, r, g, i } : { t, x, y, w, h, r })),
       cizimler: H.cizimler.map(c => ({ id: c.id, s: c.s, c: c.c, w: c.w, p: c.p })),
       zaman: H.zaman, hava: H.hava, isikEtki: H.isikEtki !== false,
     });
@@ -162,10 +162,10 @@ function hxCiz(k) {
   k.querySelector('.hr-esyalar').innerHTML = (d.esyalar || []).map((x, i) => {
     const T = HE_ESYA[x.t]; if (!T) return '';
     const w = Math.max(1, +x.w || 1), hh = Math.max(1, +x.h || 1), r = ((+x.r || 0) % 4 + 4) % 4;
-    const W = w * h, Hh = hh * h; const yan = r % 2 ? [Hh, W] : [W, Hh];
+    const W = w * h, Hh = hh * h, yr = agEsya(x, agT(d)); const yan = r % 2 ? [Hh, W] : [W, Hh];
     const sec = dmMi && HX.secEsya === x.id;
-    return `<div class="hr-esya${x.gizli ? ' gizli' : ''}${sec ? ' secili' : ''}" data-hxe="${i}" style="left:${ox + x.x * h}px;top:${oy + x.y * h}px;width:${W}px;height:${Hh}px" title="${esc(T.ad)}${x.gizli ? ' (oyunculardan gizli)' : ''}">
-      <span style="width:${yan[0]}px;height:${yan[1]}px;font-size:${Math.max(10, Math.min(yan[0], yan[1]) * 0.86)}px;transform:translate(-50%,-50%) rotate(${r * 90}deg)">${T.ikon}</span>
+    return `<div class="hr-esya${x.gizli ? ' gizli' : ''}${sec ? ' secili' : ''}" data-hxe="${i}" style="left:${ox + yr[0] * h}px;top:${oy + yr[1] * h}px;width:${W}px;height:${Hh}px" title="${esc(x.ad || T.ad)}${x.gizli ? ' (oyunculardan gizli)' : ''}">
+      <span style="width:${yan[0]}px;height:${yan[1]}px;font-size:${Math.max(10, Math.min(yan[0], yan[1]) * 0.86)}px;transform:translate(-50%,-50%) rotate(${r * 90}deg)">${heResim(x)}</span>
       ${sec ? `<div class="hr-esya-arac"><button type="button" data-ex="kucult" title="Küçült">−</button><button type="button" data-ex="buyut" title="Büyüt">+</button><button type="button" data-ex="dondur" title="90° döndür">⟳</button><button type="button" data-ex="isik" title="Işık: renk, yarıçap, açı, titreme">💡</button><button type="button" data-ex="ses" title="Bu eşyadan ses gelsin (yaklaştıkça artar)">🔊</button><button type="button" data-ex="gizle" title="Oyunculardan gizle / göster">${x.gizli ? '🚫' : '👁'}</button><button type="button" data-ex="sil" title="Sil (Delete)">🗑</button></div><i class="hr-esya-tut" title="Sürükleyerek boyutlandır"></i>` : ''}
     </div>`;
   }).join('');
@@ -230,7 +230,7 @@ function hxTik(k, e) {
   if (t.dataset.hvEk && dmMi) { const n = +t.dataset.hvEk; hxZamanDegis(H => { const top = H.zaman.dk + n; H.zaman.gun += Math.floor(top / 1440); H.zaman.dk = top % 1440; }); return; }
   if (t.dataset.hvSaat && dmMi) { const n = +t.dataset.hvSaat; hxZamanDegis(H => { if (n < H.zaman.dk) H.zaman.gun += 1; H.zaman.dk = n; }); return; }
   if (t.dataset.hvHava && dmMi) { hxZamanDegis(H => { H.hava = t.dataset.hvHava; }); return; }
-  if (t.dataset.hxEsya) { HX.esyaTur = t.dataset.hxEsya; k._mod = 'esya'; if (typeof HR !== 'undefined') HR.arac = null; k.querySelector('.hx-panel').innerHTML = hxEsyaPanel(); if (typeof matchMedia === 'function' && matchMedia('(max-width: 760px)').matches) { hxPanelKapat(k); if (typeof gaBilgi === 'function') gaBilgi(`${HE_ESYA[HX.esyaTur].ikon} Haritada bir kareye dokunun`); } hxCiz(k); return; }
+  if (t.dataset.hxEsya) { HX.esyaTur = t.dataset.hxEsya; k._mod = 'esya'; if (typeof HR !== 'undefined') HR.arac = null; { const p = k.querySelector('.hx-panel'), u = p.scrollTop, g = p.querySelector('.hx-p-esya'), v = g ? g.scrollTop : 0; p.innerHTML = hxEsyaPanel(); p.scrollTop = u; const g2 = p.querySelector('.hx-p-esya'); if (g2) g2.scrollTop = v; } if (typeof matchMedia === 'function' && matchMedia('(max-width: 760px)').matches) { hxPanelKapat(k); if (typeof gaBilgi === 'function') gaBilgi(`${(HE_ESYA[HX.esyaTur] || HE_ESYA.ozel).ikon} Haritada bir kareye dokunun`); } hxCiz(k); return; }
   if (t.dataset.hxRenk) { k._renk = t.dataset.hxRenk; if (k._mod !== 'kalem') k._mod = 'kalem'; hxPanelKapat(k); hxCiz(k); return; }
   if (t.dataset.hxKalin) { k._kalin = +t.dataset.hxKalin; if (k._mod !== 'kalem') k._mod = 'kalem'; hxPanelKapat(k); hxCiz(k); return; }
   if (t.dataset.ex && dmMi) { hxEsyaIslem(t.dataset.ex); return; }
@@ -347,9 +347,9 @@ function hxBas(k, e) {
   if (k._mod === 'esya') {
     e.preventDefault();
     hrBirakinca(e, ev => {
-    const [px, py] = hrSahneNokta(k, ev); const T = HE_ESYA[HX.esyaTur] || HE_ESYA.kutu;
-    const x = Math.max(0, Math.floor((px - ox) / h)), y = Math.max(0, Math.floor((py - oy) / h));
-    const H = hxDm(); const yeni = { id: hxYeniId(), t: HX.esyaTur || 'kutu', x, y, w: T.w || 1, h: T.h || 1, r: 0 };
+    const [px, py] = hrSahneNokta(k, ev); 
+    const [x, y] = agH((px - ox) / h, (py - oy) / h, agT(d)).map(v => Math.max(0, v));
+    const H = hxDm(); const yeni = Object.assign({ id: hxYeniId(), x, y, r: 0 }, heYeni(HX.esyaTur));
     H.esyalar.push(yeni); if (H.esyalar.length > 300) H.esyalar = H.esyalar.slice(-300);
     dmKaydet(); hrDmYenile(); });
     return true;
@@ -369,7 +369,7 @@ function hxBas(k, e) {
       bas.oynadi = true;
       const [px, py] = hrSahneNokta(k, ev); const n = el2(); if (!n) return;
       if (tutamak) { x.w = Math.max(1, Math.min(20, w0 + Math.round((px - sx) / h))); x.h = Math.max(1, Math.min(20, h0 + Math.round((py - sy) / h))); n.style.width = x.w * h + 'px'; n.style.height = x.h * h + 'px'; }
-      else { x.x = Math.max(0, x0 + Math.round((px - sx) / h)); x.y = Math.max(0, y0 + Math.round((py - sy) / h)); n.style.left = ox + x.x * h + 'px'; n.style.top = oy + x.y * h + 'px'; }
+      else { const tp = agT(d), m = agM(x0, y0, tp), c = agH(m[0] + (px - sx) / h, m[1] + (py - sy) / h, tp); x.x = Math.max(0, c[0]); x.y = Math.max(0, c[1]); const q = agEsya(x, tp); n.style.left = ox + q[0] * h + 'px'; n.style.top = oy + q[1] * h + 'px'; }
     }, ev => { if (ev.type === 'pointercancel') Object.assign(x, { x: x0, y: y0, w: w0, h: h0 }); if (bas.oynadi) { dmKaydet(); hrDmYenile(); } });
     return true;
   }

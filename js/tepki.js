@@ -749,6 +749,7 @@ function tpKonsAt(k, c, s) {
 
 /* ======================= fırsat saldırısı (haritadaki hareketten) ======================= */
 function tpYakin(a, b, erim) {
+  const T = agT(); if (T) return agMes(a, b, T) <= Math.max(1, (erim || 5) / 5);
   const ab = a.boy || 1, bb = b.boy || 1;
   const dx = Math.max(0, a.x - (b.x + bb - 1), b.x - (a.x + ab - 1));
   const dy = Math.max(0, a.y - (b.y + bb - 1), b.y - (a.y + ab - 1));
@@ -1472,6 +1473,7 @@ function mzAktif() { return typeof ES !== 'undefined' && ES.durum === 'acik' && 
 function mzBen(c) { return ((ES.harita || {}).jetonlar || []).find(j => (j.esId && j.esId === c.ch.esId) || j.ad === c.ch.ad) || null; }
 function mzJeton(ad) { return ((ES.harita || {}).jetonlar || []).find(j => j.ad === ad) || null; }
 function mzMesafe(a, b) {
+  const T = agT(); if (T) return agMes(a, b, T) * 5;
   const ab = a.boy || 1, bb = b.boy || 1;
   const gx = Math.max(0, b.x - (a.x + ab - 1), a.x - (b.x + bb - 1)), gy = Math.max(0, b.y - (a.y + ab - 1), a.y - (b.y + bb - 1));
   return Math.max(gx, gy) * 5;
@@ -1497,9 +1499,11 @@ function yakinTehdit(c, el) {
 }
 /* DM: yan yana iki jetonun arasında duvar ya da kapalı kapı var mı */
 function ytDuvar(H, a, b) {
+  const T = agT(H); let c = null; if (T) { let en = 1e9; agKare(a.x, a.y, a.boy || 1, T).forEach(p => agKare(b.x, b.y, b.boy || 1, T).forEach(q => { const u = agU(p[0], p[1], q[0], q[1], T); if (u < en) { en = u; c = [...agM(p[0], p[1], T), ...agM(q[0], q[1], T)]; } })); }
   const y = (p, q, n) => Math.max(p, Math.min(p + n - 1, q)), ab = a.boy || 1, bb = b.boy || 1;
   const ax = y(a.x, b.x, ab), ay = y(a.y, b.y, ab), bx = y(b.x, ax, bb), by = y(b.y, ay, bb);
-  return (H.duvarlar || []).some(d => !(d.k && d.a) && !['gorunmez', 'pencere', 'agac'].includes(d.t) && hsKesisir(ax + 0.5, ay + 0.5, bx + 0.5, by + 0.5, d.x1, d.y1, d.x2, d.y2));
+  if (!c) c = [ax + 0.5, ay + 0.5, bx + 0.5, by + 0.5];
+  return (H.duvarlar || []).some(d => !(d.k && d.a) && !['gorunmez', 'pencere', 'agac'].includes(d.t) && (!d.yt || ktDuvarda(d, Math.max(+a.z || 0, +b.z || 0) + 5)) && hsKesisir(c[0], c[1], c[2], c[3], d.x1, d.y1, d.x2, d.y2));
 }
 const dmHaritali = () => { const H = typeof hrDm === 'function' && hrDm(); return !!H && dm.turKurali !== false && H.paylas !== false && !!(H.resimId || H.zindan || (H.duvarlar || []).length || (H.isaretler || []).length); };
 /* saldıran hedefin 5 ft yakınında mı: haritada gerçek uzaklık, harita yoksa saldırının türü */
@@ -3002,6 +3006,7 @@ if (typeof tpDmBuyu === 'function') {
 }
 /* Uzun Saplı Silah Ustası: canavar erişimine girince (glaive/halberd 10 ft, diğerleri 5 ft) */
 function tpMesafeKare(a, b) {
+  const T = agT(); if (T) return agMes(a, b, T);
   const ab = a.boy || 1, bb = b.boy || 1;
   return Math.max(Math.max(0, a.x - (b.x + bb - 1), b.x - (a.x + ab - 1)), Math.max(0, a.y - (b.y + bb - 1), b.y - (a.y + ab - 1)));
 }
@@ -3111,15 +3116,16 @@ function alanSil(id, sessiz) { const H = hrDm(); const z = (H.alanlar || []).fin
 function alanHucre(z, J) {
   if (!z.takip) return z.hucreler || [];
   const j = (J || []).find(t => t.ad === z.takip); if (!j) return z.hucreler || [];
-  const b = j.boy || 1, cx = j.x + b / 2, cy = j.y + b / 2, R = z.ft / 5 + b / 2; const L = [];
+  const T = agT(), b = j.boy || 1, [cx, cy] = agOrta(j, T), R = z.ft / 5 + b / 2; const L = [];
+  if (T) { const [X, Y, W, Q] = agAralik(cx - R, cy - R, 2 * R, 2 * R, T); for (let x = X; x <= X + W; x++) for (let y = Y; y <= Y + Q; y++) { const m = agM(x, y, T); if (Math.hypot(m[0] - cx, m[1] - cy) <= R + 0.01) L.push([x, y]); } return L; }
   for (let x = Math.max(0, Math.floor(cx - R)); x <= Math.ceil(cx + R); x++) for (let y = Math.max(0, Math.floor(cy - R)); y <= Math.ceil(cy + R); y++) if (Math.hypot(x + 0.5 - cx, y + 0.5 - cy) <= R + 0.01) L.push([x, y]);
   return L;
 }
 function alanGorunum(J) { if (typeof dm === 'undefined') return []; return alanListe().map(z => ({ ad: z.ad, ikon: z.ikon, renk: z.renk, not: z.not, hucreler: alanHucre(z, J) })); }
 function alanIcinde(z, j, J) {
   if (!j || (z.takip && j.ad === z.takip)) return false;
-  const S = new Set(alanHucre(z, J).map(c => c[0] + ',' + c[1])); const b = j.boy || 1;
-  for (let a = 0; a < b; a++) for (let c = 0; c < b; c++) if (S.has((j.x + a) + ',' + (j.y + c))) return true;
+  const S = new Set(alanHucre(z, J).map(c => c[0] + ',' + c[1]));
+  if (agKare(j.x, j.y, j.boy || 1, agT()).some(c => S.has(c.join()))) return true;
   return false;
 }
 /* alan hasarı: yaratık başına turda bir kez (tur başı / sonu ya da alana girince) */

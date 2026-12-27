@@ -163,12 +163,13 @@ function jkHazir(e) {
   const m = document.getElementById('modal'); return m && !m.hidden ? null : k;
 }
 function jkSinir(d) { const h = Math.max(10, +d.hucre || 50); const [W, H] = hrSahneBoyut(d); return [Math.floor((W - (+d.ox || 0)) / h), Math.floor((H - (+d.oy || 0)) / h)]; }
+const jkHucre = d => agBoyut(d, true); // altıgende hücre sayısı birimden farklıdır
 function jkGit(k, dx, dy) {
   const S = jkSecili(k); if (!S.length) return false; const G = S.filter(j => !j.kilit); if (!G.length) { e8Bilgi('🔒 Bu jeton kilitli.'); return true; }
-  const [mx, my] = jkSinir(k._d); if (G.some(j => j.x + dx < 0 || j.y + dy < 0 || j.x + dx + (j.boy || 1) > mx || j.y + dy + (j.boy || 1) > my)) return true;
-  if (!E8_DM) { const j = G[0]; const en = hrOySec.maxFt ? hrOySec.maxFt(j) : null; if (en != null && en < 5) { if (hrOySec.fazla) hrOySec.fazla(5, en); return true; } hrOySec.birak(j, j.x + dx, j.y + dy); hrOyYenile(); return true; }
-  if (G.length === 1) { hrDmSec.birak(G[0], G[0].x + dx, G[0].y + dy); hrDmYenile(); return true; }
-  const H = hrDm(); G.forEach(j => { H.konum[j.ad] = [j.x + dx, j.y + dy]; }); dmKaydet(); hrDmYenile(); return true;
+  const [mx, my] = jkHucre(k._d), T = agT(k._d), h0 = agAdim(G[0].x, G[0].y, dx, dy, T), Y = G.map(j => agOtele(j.x, j.y, G[0].x, G[0].y, h0[0], h0[1], T)); if (G.some((j, i) => Y[i][0] < 0 || Y[i][1] < 0 || Y[i][0] + (j.boy || 1) > mx || Y[i][1] + (j.boy || 1) > my)) return true;
+  if (!E8_DM) { const j = G[0]; const en = hrOySec.maxFt ? hrOySec.maxFt(j) : null; if (en != null && en < 5) { if (hrOySec.fazla) hrOySec.fazla(5, en); return true; } hrOySec.birak(j, Y[0][0], Y[0][1]); hrOyYenile(); return true; }
+  if (G.length === 1) { hrDmSec.birak(G[0], Y[0][0], Y[0][1]); hrDmYenile(); return true; }
+  const H = hrDm(); G.forEach((j, i) => { H.konum[j.ad] = Y[i]; }); dmKaydet(); hrDmYenile(); return true;
 }
 function jkVeri(ad) {
   const H = hrDm(); const p = H.konum[ad] || [0, 0]; const o = { ad, x: p[0], y: p[1], boy: H.boyEk[ad], isik: (H.jetonIsik || {})[ad], gizli: !!H.gizli[ad] };
@@ -180,7 +181,7 @@ function jkKopyala(adlar) { const L = adlar.map(jkVeri).filter(Boolean); if (L.l
 function jkYeniAd(ad) { const kok = hxKok(ad) || ad; for (let n = 2; n < 999; n++) { const a = `${kok} ${n}`; if (adAyir(a) === a && !hrDmJetonlar().some(j => j.ad === a)) return a; } return ad + '*'; }
 function jkYapistir(hucre) {
   if (!JK.L.length) { e8Bilgi('Önce bir jetonu tıklayıp Ctrl+C ile kopyalayın.'); return; }
-  const H = hrDm(); H.bekleyen = H.bekleyen || []; H.npcJeton = H.npcJeton || []; H.jetonIsik = H.jetonIsik || {}; const mx0 = Math.min(...JK.L.map(z => z.x)), my0 = Math.min(...JK.L.map(z => z.y)); const [MX, MY] = jkSinir(H); const yeni = [];
+  const H = hrDm(); H.bekleyen = H.bekleyen || []; H.npcJeton = H.npcJeton || []; H.jetonIsik = H.jetonIsik || {}; const mx0 = Math.min(...JK.L.map(z => z.x)), my0 = Math.min(...JK.L.map(z => z.y)); const [MX, MY] = jkHucre(H); const yeni = [];
   JK.L.forEach(z => {
     const ad = jkYeniAd(z.ad); const boy = z.boy || hrYaratikBoy(z.v.yad); const hedef = hucre ? [hucre[0] + z.x - mx0, hucre[1] + z.y - my0] : [z.x + boy, z.y];
     if (z.t === 'npc') H.npcJeton.push({ ad });
@@ -201,7 +202,7 @@ document.addEventListener('keydown', e => {
   if (ok) { if (jkGit(k, ...ok)) e.preventDefault(); return; }
   if (!E8_DM || e.altKey || e.shiftKey) return; const h = String(e.key).toLowerCase();
   if (ct && h === 'c') { if (String(getSelection())) return; const S = jkSecili(k); if (!S.length) return; e.preventDefault(); const n = jkKopyala(S.map(j => j.ad)); e8Bilgi(n ? `📋 ${n === 1 ? S.find(j => !j.oyuncu && !j.yoldas).ad : n + ' jeton'} kopyalandı · Ctrl+V: farenin olduğu yere koyar` : 'Oyuncu jetonları ve yoldaşlar kopyalanamaz.'); }
-  else if (ct && h === 'v') { e.preventDefault(); let c = null; if (JK.fare) { const d = k._d, g = Math.max(10, +d.hucre || 50); const [px, py] = hrSahneNokta(k, { clientX: JK.fare[0], clientY: JK.fare[1] }); c = [Math.floor((px - (+d.ox || 0)) / g), Math.floor((py - (+d.oy || 0)) / g)]; } jkYapistir(c); }
+  else if (ct && h === 'v') { e.preventDefault(); let c = null; if (JK.fare) { const d = k._d, g = Math.max(10, +d.hucre || 50); const [px, py] = hrSahneNokta(k, { clientX: JK.fare[0], clientY: JK.fare[1] }); c = agH((px - (+d.ox || 0)) / g, (py - (+d.oy || 0)) / g, agT(d)); } jkYapistir(c); }
   else if (!ct && h === 'l') { const S = jkSecili(k); if (!S.length) return; e.preventDefault(); const v = !S.every(j => j.kilit); jkKilit(S.map(j => j.ad), v); e8Bilgi(v ? '🔒 Kilitlendi' : 'Kilit açıldı'); }
 });
 if (E8_DM && typeof csSerit === 'function') {
@@ -223,6 +224,7 @@ document.addEventListener('click', e => {
    Savaştaki yaratıkta x.kat = bulunduğu sahne (yoksa her sahnede görünür). */
 function katBosYer(H, p, pb, b, bos) {
   const ok = (x, y) => x >= 0 && y >= 0 && bos(x, y, b) && !(typeof dvYolEngel === 'function' && dvYolEngel(H, p, [x, y], b));
+  const T = agT(H); if (T) { const q = { x: p[0], y: p[1], boy: pb }, L = []; for (let y = p[1] - 7; y <= p[1] + pb + 7; y++) for (let x = p[0] - 7; x <= p[0] + pb + 7; x++) { const u = agMes({ x, y, boy: b }, q, T); if (u > 0 && u <= 6) L.push([u, x, y]); } const c = L.sort((a, k) => a[0] - k[0]).find(c => ok(c[1], c[2])); return c ? [c[1], c[2]] : null; }
   for (let r = 1; r <= 6; r++) for (let y = p[1] - r - b + 1; y <= p[1] + pb - 1 + r; y++) for (let x = p[0] - r - b + 1; x <= p[0] + pb - 1 + r; x++) if (Math.max(p[0] - (x + b - 1), x - (p[0] + pb - 1), p[1] - (y + b - 1), y - (p[1] + pb - 1)) === r && ok(x, y)) return [x, y];
   return null;
 }
@@ -238,29 +240,35 @@ if (E8_DM) {
       if (s && s !== bu && varS.has(s)) L.splice(i, 1);
     }
   };
-  const katKomsu = id => { const s = shListe().find(x => x.id === id); const h = id === dm.sahneAktif && !SH.icinde ? dm.harita : s && s.h; return ignListe(h || {}).map(n => n.git && n.git.s).filter(Boolean); };
+  const katKomsu = id => { const s = shListe().find(x => x.id === id); const h = id === dm.sahneAktif && !SH.icinde ? dm.harita : s && s.h; const L = ignListe(h || {}).flatMap(n => [n.git, ...(n.ek || [])]).map(g => g && g.s); if (h && h.altKat) L.push(h.altKat.s); shListe().forEach(u => { const q = u.id === dm.sahneAktif && !SH.icinde ? dm.harita : u.h; if (q && q.altKat && q.altKat.s === id) L.push(u.id); }); return L.filter(x => x && x !== id); };
   window.katBagli = function (a, b) { const g = new Set([a]), L = [a]; while (L.length) { const x = L.pop(); if (x === b) return true; katKomsu(x).forEach(y => { if (!g.has(y)) { g.add(y); L.push(y); } }); } return false; };
   const katIsaretle = id => dm.ini.liste.forEach(x => { if (!x.kid && !x.kat) x.kat = id; });
   const _gec8 = shGec; shGec = function (s) { const e = dm.sahneAktif; if (s && e && s.id !== e && katBagli(e, s.id)) katIsaretle(e); return _gec8.apply(this, arguments); };
   /* iğneyi bir sahneye bağla; karşı uca eş merdiven konur */
-  window.katBagla = function (n, hedefId) {
-    const A = shAktif() || shYeni('1. kat'); if (n.git) { const E = shListe().find(s => s.id === n.git.s), i = n.git.i; if (E) shSahneIle(E, () => { const H = hrDm(); H.igneler = ignListe(H).filter(z => z.id !== i); }); delete n.git; }
+  window.katBagla = function (n, hedefId, ekle) {
+    const A = shAktif() || shYeni('1. kat'), kaldir = g => { const E = g && shListe().find(s => s.id === g.s); if (E) shSahneIle(E, () => { const H = hrDm(); H.igneler = ignListe(H).filter(z => z.id !== g.i); }); };
+    if (!ekle) { kaldir(n.git); (n.ek || []).forEach(kaldir); delete n.git; delete n.ek; }
+    if (hedefId === '=') {
+      const H = hrDm(), pid = 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), [mx, my] = jkSinir(H); if (!n.ad || n.ad === 'Merdiven') n.ad = 'Geçit'; Object.assign(n, { ikon: '🪜', gizli: false, git: { s: A.id, i: pid } });
+      H.igneler.push({ id: pid, x: n.x + 3 < mx ? n.x + 3 : Math.max(0.5, n.x - 3), y: Math.min(n.y, my - 0.5), ad: n.ad, not: '', acik: '', ikon: '🪜', renk: n.renk, gizli: false, df: '', git: { s: A.id, i: n.id } }); dmKaydet(); return A;
+    }
     if (!hedefId) { dmKaydet(); return null; }
     let S = shListe().find(s => s.id === hedefId); const H = hrDm();
     if (hedefId === '+') {
       let m = shListe().length + 1; while (shListe().some(s => s.ad === `${m}. kat`)) m++;
-      S = { id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ad: `${m}. kat`, guncel: Date.now(), g: '', h: { resimId: '', gen: 0, yuk: 0, hucre: H.hucre || 50, ox: 0, oy: 0, izgara: true, paylas: true, konum: {}, gizli: {}, isaretler: [], boyEk: {}, igneler: [] } };
+      S = { id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ad: `${m}. kat`, guncel: Date.now(), g: '', h: { resimId: '', gen: 0, yuk: 0, hucre: H.hucre || 50, ox: 0, oy: 0, izgara: true, paylas: true, konum: {}, gizli: {}, isaretler: [], boyEk: {}, igneler: [] } }; if (agT(H)) S.h.altigen = H.altigen;
       ['sis', 'sisKisi', 'gorusModu', 'isikFt', 'sisOto', 'zaman', 'hava', 'isikEtki'].forEach(a => { if (H[a] !== undefined) S.h[a] = JSON.parse(JSON.stringify(H[a])); });
       const L = shListe(); L.splice(L.indexOf(A) + 1, 0, S);
     }
     if (!S || S.id === A.id) return null;
-    const pid = 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); if (!n.ad) n.ad = 'Merdiven'; Object.assign(n, { ikon: '🪜', gizli: false, git: { s: S.id, i: pid } });
-    shSahneIle(S, () => { const T = hrDm(); const [mx, my] = jkSinir(T); T.igneler = ignListe(T); T.igneler.push({ id: pid, x: Math.min(n.x, mx - 0.5), y: Math.min(n.y, my - 0.5), ad: n.ad, not: '', acik: '', ikon: '🪜', renk: n.renk, gizli: false, df: '', git: { s: A.id, i: n.id } }); });
+    const pid = 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); if (!n.ad) n.ad = 'Merdiven'; const eski = ekle ? [n.git, ...(n.ek || [])].filter(Boolean) : []; if (eski.some(g => g.s === S.id)) return null; Object.assign(n, { ikon: '🪜', gizli: false }); if (eski.length) n.ek = [...eski.slice(1), { s: S.id, i: pid }]; else n.git = { s: S.id, i: pid };
+    eski.forEach(g => { const E = shListe().find(s => s.id === g.s); if (E) shSahneIle(E, () => { const q = ignListe(hrDm()).find(z => z.id === g.i); if (q) q.ek = [...(q.ek || []), { s: S.id, i: pid }]; }); });
+    shSahneIle(S, () => { const T = hrDm(); const [mx, my] = jkSinir(T); T.igneler = ignListe(T); T.igneler.push({ id: pid, x: Math.min(n.x, mx - 0.5), y: Math.min(n.y, my - 0.5), ad: n.ad, not: '', acik: '', ikon: '🪜', renk: n.renk, gizli: false, df: '', git: { s: A.id, i: n.id }, ...(eski.length ? { ek: eski } : {}) }); });
     dmKaydet(); return S;
   };
-  /* kimler: oyuncu kimlikleri; yaratiklar: jeton adları. from ve to sahne kimliği, git: { s, i } */
+  /* kimler: oyuncu kimlikleri; yaratiklar: jeton adları. from ve to sahne kimliği, git: { s, i } ya da { s, p: [x, y] } */
   window.katTasi = function (kimler, yaratiklar, from, git) {
-    const A = shListe().find(s => s.id === from), S = shListe().find(s => s.id === git.s); if (!A || !S || A === S) return [];
+    const A = shListe().find(s => s.id === from), S = shListe().find(s => s.id === git.s); if (!A || !S) return [];
     const kim = new Set(kimler), yar = new Set(yaratiklar || []); let giden = [], bek = [], npc = [];
     shSahneIle(A, () => {
       const H = hrDm(); const J = hrDmJetonlar(); giden = J.filter(j => (j.oyuncu || j.yoldas ? kim.has(hsKimlik(j)) : yar.has(j.ad))).map(j => ({ ad: j.ad, boy: H.boyEk[j.ad] || 0, isik: (H.jetonIsik || {})[j.ad], b: j.boy || 1 })); const g = new Set(giden.map(j => j.ad));
@@ -268,30 +276,33 @@ if (E8_DM) {
       g.forEach(a => { delete H.konum[a]; });
     });
     const gor = shGosterilenId(); dm.kisiSahne = dm.kisiSahne || {};
-    dm.karakterler.forEach(k => { const id = k.ch && (k.ch.esId || 'ad:' + k.ch.ad); if (id && !shKisiId(id)) dm.kisiSahne[id] = gor || from; });
-    kim.forEach(id => { dm.kisiSahne[id] = S.id; }); katIsaretle(from); dm.ini.liste.forEach(x => { if (yar.has(x.ad) && !x.kid) x.kat = S.id; });
+    if (A !== S) {
+      dm.karakterler.forEach(k => { const id = k.ch && (k.ch.esId || 'ad:' + k.ch.ad); if (id && !shKisiId(id)) dm.kisiSahne[id] = gor || from; });
+      kim.forEach(id => { dm.kisiSahne[id] = S.id; }); katIsaretle(from); dm.ini.liste.forEach(x => { if (yar.has(x.ad) && !x.kid) x.kat = S.id; });
+    }
     shSahneIle(S, () => {
-      const H = hrDm(); H.bekleyen = (H.bekleyen || []).concat(bek); H.npcJeton = (H.npcJeton || []).concat(npc); const n = ignListe(H).find(z => z.id === git.i); const p = n ? [Math.floor(n.x), Math.floor(n.y)] : [1, 1];
-      const g = new Set(giden.map(j => j.ad)); const [mx, my] = jkSinir(H); const D = hrDmJetonlar().filter(j => !g.has(j.ad)).map(j => [j.x, j.y, j.boy || 1]);
-      const bos = (x, y, b) => x + b <= mx && y + b <= my && !D.some(d => x < d[0] + d[2] && d[0] < x + b && y < d[1] + d[2] && d[1] < y + b);
-      giden.forEach(j => { const y = katBosYer(H, p, 1, j.b, bos) || p.slice(); H.konum[j.ad] = y; D.push([y[0], y[1], j.b]); if (j.boy) H.boyEk[j.ad] = j.boy; if (j.isik) { H.jetonIsik = H.jetonIsik || {}; H.jetonIsik[j.ad] = j.isik; } });
+      const H = hrDm(); H.bekleyen = (H.bekleyen || []).concat(bek); H.npcJeton = (H.npcJeton || []).concat(npc); const n = ignListe(H).find(z => z.id === git.i); const p = git.p ? git.p.slice() : n ? agH(n.x, n.y, agT(H)) : [1, 1];
+      const g = new Set(giden.map(j => j.ad)); const [mx, my] = jkHucre(H), T = agT(H); const D = hrDmJetonlar().filter(j => !g.has(j.ad)).map(j => [j.x, j.y, j.boy || 1]);
+      const bos = (x, y, b) => x + b <= mx && y + b <= my && !D.some(d => T ? agMes({ x, y, boy: b }, { x: d[0], y: d[1], boy: d[2] }, T) === 0 : x < d[0] + d[2] && d[0] < x + b && y < d[1] + d[2] && d[1] < y + b);
+      giden.forEach(j => { const y = (git.p && bos(p[0], p[1], j.b) && p.slice()) || katBosYer(H, p, 1, j.b, bos) || p.slice(); H.konum[j.ad] = y; D.push([y[0], y[1], j.b]); if (j.boy) H.boyEk[j.ad] = j.boy; if (j.isik) { H.jetonIsik = H.jetonIsik || {}; H.jetonIsik[j.ad] = j.isik; } });
     });
     katDuzelt(); HS.sonKonum = ''; HS.gorA = ''; ES.son._harita = null; dmKaydet(); return giden.map(j => j.ad);
   };
   /* herkes yine aynı kattaysa ayrı görünüm biter */
   window.katDuzelt = function () { const V = Object.keys(dm.kisiSahne || {}).filter(k => dm.karakterler.some(x => x.ch && (x.ch.esId || 'ad:' + x.ch.ad) === k)).map(k => dm.kisiSahne[k]); const T = new Set(V); if (T.size > 1) return; dm.kisiSahne = {}; if (T.size === 1) { const id = [...T][0]; dm.sahneYayin = id === dm.sahneAktif ? '' : id; } };
-  const katBildir = (kimler, ad) => ES.baglantilar.forEach(b => { if (b.esId && kimler.includes(b.esId)) esGonder(b.conn, { t: 'bildirim', metin: `🪜 ${ad}: yeni kata geçtin.` }); });
+  const katBildir = (kimler, ad) => ES.baglantilar.forEach(b => { if (b.esId && kimler.includes(b.esId)) esGonder(b.conn, { t: 'bildirim', metin: `🪜 ${ad}: geçtin.` }); });
   const _ip8 = ignPanel;
   ignPanel = function (n) {
     const L = shListe().filter(s => s.id !== dm.sahneAktif); const g = n.git && shListe().find(s => s.id === n.git.s);
     const J = hrDmJetonlar().filter(j => j.oyuncu); const S = jkSecili(HR.dmKok).filter(j => !j.oyuncu && !j.yoldas); const cs = HR.dmKok._cs && HR.dmKok._cs.size ? S : [];
-    const merdiven = n.ikon === '🪜' || !!n.git;
+    const merdiven = n.ikon === '🪜' || !!n.git, ayni = !!g && g.id === dm.sahneAktif, ek = (n.ek || []).map((q, i) => [shListe().find(s => s.id === q.s), i + 1]).filter(q => q[0]), ekL = g && !ayni ? L.filter(s => s !== g && !ek.some(q => q[0] === s)) : [];
     const sor = merdiven && !g ? `<p><b>Bu merdiven nereye çıksın?</b></p><div class="hx-p-sat"><button type="button" class="dugme kucuk ana" data-kat-bag="+">＋ Yeni kat (boş harita)</button>${L.slice(0, 8).map(s => `<button type="button" class="dugme kucuk" data-kat-bag="${s.id}">🗺 ${esc(s.ad)}</button>`).join('')}</div>` : '';
-    const k = `<div class="kat-kutu">${sor}<label class="ign-et"${sor && L.length <= 8 ? ' hidden' : ''}>${merdiven ? 'Gittiği yer' : '🪜 Bu iğne bir merdiven olsun, şuraya götürsün'} <select data-kat-git><option value="">— geçit değil —</option>${L.map(s => `<option value="${s.id}"${g === s ? ' selected' : ''}>${esc(s.ad)}</option>`).join('')}<option value="+">＋ Yeni kat (boş harita)</option></select></label>
+    const k = `<div class="kat-kutu">${sor}<label class="ign-et"${sor && L.length <= 8 ? ' hidden' : ''}>${merdiven ? 'Gittiği yer' : '🪜 Bu iğne bir merdiven olsun, şuraya götürsün'} <select data-kat-git><option value="">— geçit değil —</option>${L.map(s => `<option value="${s.id}"${g === s ? ' selected' : ''}>${esc(s.ad)}</option>`).join('')}<option value="+">＋ Yeni kat (boş harita)</option><option value="="${ayni ? ' selected' : ''}>↔ Bu haritada başka bir nokta</option></select></label>
       ${n.git && !g ? '<p class="hx-p-not">⚠ Bağlı olduğu sahne silinmiş.</p>' : ''}
       ${g ? `<div class="kat-kim">${J.map(j => `<label><input type="checkbox" data-kat-kim="${esc(hsKimlik(j))}" checked> ${esc(j.ad)}</label>`).join('') || '<small>Bu katta oyuncu jetonu yok.</small>'}</div>
       ${cs.length ? `<p class="hx-p-not">Seçili ${cs.length} yaratık da geçer: ${esc(cs.map(j => j.ad).join(', '))}</p>` : ''}
-      <div class="hx-p-sat"><button type="button" class="dugme kucuk ana" data-kat="gec">🪜 Geçir: ${esc(g.ad)}</button><button type="button" class="dugme kucuk" data-kat="bak">👁 Yalnızca ben gideyim</button></div>
+      <div class="hx-p-sat"><button type="button" class="dugme kucuk ana" data-kat="gec">🪜 Geçir: ${ayni ? 'öteki uca' : esc(g.ad)}</button>${ek.map(([s, i]) => `<button type="button" class="dugme kucuk ana" data-kat="gec" data-n="${i}">🪜 Geçir: ${esc(s.ad)}</button>`).join('')}${ayni ? '' : '<button type="button" class="dugme kucuk" data-kat="bak">👁 Yalnızca ben gideyim</button>'}</div>
+      ${ayni ? '' : `<label class="ign-et">🛗 Asansör gibi başka kata da çıksın <select data-kat-ek><option value="">— kat seçin —</option>${ekL.map(s => `<option value="${s.id}">${esc(s.ad)}</option>`).join('')}<option value="+">＋ Yeni kat (boş harita)</option></select></label>`}
       <label class="kat-serbest"><input type="checkbox" data-kat-serbest${n.serbest === false ? '' : ' checked'}> Oyuncular merdivenin yanındayken kendileri geçebilsin</label>` : ''}</div>`;
     const h = _ip8.apply(this, arguments); if (!merdiven) return h.replace('<label class="ign-et">📖 Defter kaydı', k + '<label class="ign-et">📖 Defter kaydı');
     /* merdivende önce geçiş, not ayarları altta */
@@ -299,21 +310,21 @@ if (E8_DM) {
     return h.slice(0, i).replace('Not iğnesi</b>', 'Merdiven</b>') + k + `<details class="kat-not"${n.not || n.acik || n.df ? ' open' : ''}><summary>Not ve görünüm</summary>${h.slice(i, s)}</details>` + h.slice(s).replace('İğneyi sil', 'Merdiveni sil');
   };
   const katIgne = () => ignBul(HR.dmKok && HR.dmKok._ign);
-  const katBagYap = v => { const n = katIgne(); if (!n) return; const id = n.id; const S = katBagla(n, v); grKaydet(); ciz(); hrDmYenile(); const n2 = ignBul(id); if (n2) ignAc(HR.dmKok, n2); if (S) e8Bilgi(`🪜 "${S.ad}" bağlandı; orada da bir merdiven var, yerini sürükleyip düzeltin`); };
+  const katBagYap = (v, ekle) => { const n = katIgne(); if (!n || (ekle && !v)) return; const id = n.id; const S = katBagla(n, v, ekle); grKaydet(); ciz(); hrDmYenile(); const n2 = ignBul(id); if (n2) ignAc(HR.dmKok, n2); if (S) e8Bilgi(v === '=' ? '↔ Geçidin öteki ucu yanına kondu; sürükleyip yerine götürün' : `🪜 "${S.ad}" bağlandı; orada da bir merdiven var, yerini sürükleyip düzeltin`); };
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-kat-bag]'); if (b) katBagYap(b.dataset.katBag); });
   document.addEventListener('change', e => {
     const t = e.target; if (!t.matches) return;
-    if (t.matches('[data-kat-git]')) katBagYap(t.value);
+    if (t.matches('[data-kat-git]')) katBagYap(t.value); else if (t.matches('[data-kat-ek]')) katBagYap(t.value, true);
     else if (t.matches('[data-kat-serbest]')) { const n = katIgne(); if (n) { n.serbest = t.checked; dmKaydet(); } }
   });
   document.addEventListener('click', e => {
-    const b = e.target.closest && e.target.closest('[data-kat]'); if (!b) return; const n = katIgne(); const S = n && n.git && shListe().find(s => s.id === n.git.s); if (!S) return; const from = dm.sahneAktif;
+    const b = e.target.closest && e.target.closest('[data-kat]'); if (!b) return; const n = katIgne(), git = n && (+b.dataset.n ? (n.ek || [])[+b.dataset.n - 1] : n.git); const S = git && shListe().find(s => s.id === git.s); if (!S) return; const from = dm.sahneAktif;
     if (b.dataset.kat === 'gec') {
       const p = b.closest('.hx-panel'); const kim = [...p.querySelectorAll('[data-kat-kim]:checked')].map(x => x.dataset.katKim); const yar = HR.dmKok._cs && HR.dmKok._cs.size ? jkSecili(HR.dmKok).filter(j => !j.oyuncu && !j.yoldas).map(j => j.ad) : [];
       if (!kim.length && !yar.length) { alert('Geçecek kimse seçili değil.'); return; }
-      const G = katTasi(kim, yar, from, n.git); kayitEkle({ kim: 'DM', ne: `🪜 ${S.ad}: ${G.length} jeton geçti`, detay: G.join(', '), toplam: '🪜' }); katBildir(kim, S.ad); csSet(HR.dmKok).clear();
+      const G = katTasi(kim, yar, from, git); kayitEkle({ kim: 'DM', ne: `🪜 ${S.ad}: ${G.length} jeton geçti`, detay: G.join(', '), toplam: '🪜' }); katBildir(kim, S.ad); csSet(HR.dmKok).clear();
     }
-    hxPanelKapat(HR.dmKok); shGec(S);
+    hxPanelKapat(HR.dmKok); if (S.id === from) { ciz(); hrDmYenile(); } else shGec(S);
   });
   /* oyuncu kendisi geçmek istedi */
   const _dm8 = esDmMesaj;
@@ -323,9 +334,9 @@ if (E8_DM) {
     const neden = kisiIle(b.esId, () => shYayinIle(() => {
       const H = hrDm(), n = ignListe(H).find(z => z.id === String(m.id || '')); if (!n || n.gizli || !n.git || n.serbest === false) return 'Bu geçit kapalı.';
       const j = hrDmJetonlar().find(z => z.oyuncu && z.esId === b.esId); if (!j) return 'Jetonun bu haritada değil.'; if (j.kilit) return '🔒 DM jetonunu kilitledi.';
-      const gx = Math.max(0, Math.floor(n.x) - (j.x + (j.boy || 1) - 1), j.x - Math.floor(n.x)), gy = Math.max(0, Math.floor(n.y) - (j.y + (j.boy || 1) - 1), j.y - Math.floor(n.y)); if (Math.max(gx, gy) > 1) return '🪜 Önce merdivenin yanına git (en fazla 5 ft).';
+      const gx = Math.max(0, Math.floor(n.x) - (j.x + (j.boy || 1) - 1), j.x - Math.floor(n.x)), gy = Math.max(0, Math.floor(n.y) - (j.y + (j.boy || 1) - 1), j.y - Math.floor(n.y)); const T = agT(H), nk = agH(n.x, n.y, T); if ((T ? agMes(j, { x: nk[0], y: nk[1] }, T) : Math.max(gx, gy)) > 1) return '🪜 Önce merdivenin yanına git (en fazla 5 ft).';
       const I = dm.ini, x = I.liste[I.sira]; if (I.liste.some(z => z.kid && (kBul(z.kid) || { ch: {} }).ch.esId === b.esId) && !(x && x.kid && kBul(x.kid) && kBul(x.kid).ch.esId === b.esId)) return '⏳ Savaşta yalnızca kendi sıranda geçebilirsin.';
-      git = n.git; from = shBu(); return '';
+      git = +m.n > 0 ? (n.ek || [])[Math.floor(+m.n) - 1] : n.git; if (!git) return 'Bu geçit kapalı.'; from = shBu(); return '';
     }));
     if (neden) { red(neden); return; }
     const G = katTasi([b.esId], [], from, git); if (!G.length) { red('Bu geçidin bağlı olduğu yer artık yok.'); return; }
@@ -336,14 +347,14 @@ if (E8_DM) {
   document.addEventListener('DOMContentLoaded', () => { const _t8 = hrDmSec.tikla; hrDmSec.tikla = function (j) { if (j && j.yoldas) { if (dm.sekme === 'masa' && dm.ini.liste.length) return _t8 && _t8.apply(this, arguments); YJ.kim = j.sahip; YJ.yi = j.yi; yjPanelAc(HR.dmKok); return; } return _t8 && _t8.apply(this, arguments); }; });
 } else {
   const _io8 = ignOyPanel;
-  ignOyPanel = function (n) { const h = _io8.apply(this, arguments); return n.git ? h.replace('<small>DM bu yer için not yazmamış.</small>', '') + `<div class="hx-p-sat"><button type="button" class="dugme ana" data-kat-oy="${esc(n.id)}">🪜 Buradan geç</button></div>` : h; };
-  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-kat-oy]'); if (!b) return; esGonder(ES.conn, { t: 'kat', id: b.dataset.katOy }); hxPanelKapat(HR.oyKok); });
+  ignOyPanel = function (n) { const h = _io8.apply(this, arguments); return n.git ? h.replace('<small>DM bu yer için not yazmamış.</small>', '') + `<div class="hx-p-sat"><button type="button" class="dugme ana" data-kat-oy="${esc(n.id)}">🪜 Buradan geç${Array.isArray(n.ek) && n.ek.length ? ': ' + esc(n.git) : ''}</button>${(Array.isArray(n.ek) ? n.ek : []).slice(0, 12).map((a, i) => `<button type="button" class="dugme ana" data-kat-oy="${esc(n.id)}" data-n="${i + 1}">🪜 ${esc(a)}</button>`).join('')}</div>` : h; };
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-kat-oy]'); if (!b) return; esGonder(ES.conn, { t: 'kat', id: b.dataset.katOy, n: +b.dataset.n || 0 }); hxPanelKapat(HR.oyKok); });
 }
 
 /* ======================= 4) kısayol listesi ======================= */
 const KISAYOL = [
-  ['Jetonlar', [['Tıkla', 'Hedef seç (tekrar tıkla: kaldır)', 'd'], ['Tıkla', 'Hedef seç; kendi yoldaşında kartını aç', 'o'], ['Sürükle', 'Taşı; mesafe ft olarak yazar'], ['← ↑ → ↓', 'Son tıkladığın jetonu bir kare yürüt', 'd'], ['← ↑ → ↓', 'Jetonunu bir kare yürüt (yoldaşına tıkladıysan onu)', 'o'], ['Shift + tık', 'Birden çok jeton seç', 'd'], ['Shift + sürükle', 'Kutu içindeki jetonları seç', 'd'], ['Ctrl + C / Ctrl + V', 'Yaratık ya da NPC jetonunu kopyala, farenin yerine yapıştır', 'd'], ['L', 'Seçili jetonu kilitle ya da kilidini aç', 'd']]],
-  ['Harita', [['Boş yeri sürükle', 'Haritayı kaydır'], ['Fare tekerleği', 'Yakınlaştır, uzaklaştır'], ['İki parmak', 'Dokunmatik ekranda yakınlaştır ve kaydır'], ['Basılı tut', 'Herkese o yeri işaret et'], ['Alt + ← →', 'Önceki ya da sonraki sahneye geç', 'd'], ['Ctrl + Z', 'Haritadaki son değişikliği geri al', 'd'], ['Delete', 'Seçili harita eşyasını sil', 'd'], ['Alt (duvar çizerken)', 'Izgaraya yapışmadan çiz', 'd']]],
+  ['Jetonlar', [['Tıkla', 'Hedef seç (tekrar tıkla: kaldır)', 'd'], ['Tıkla', 'Hedef seç; kendi yoldaşında kartını aç', 'o'], ['Sürükle', 'Taşı; mesafe ft olarak yazar'], ['← ↑ → ↓', 'Son tıkladığın jetonu bir kare yürüt', 'd'], ['← ↑ → ↓', 'Jetonunu bir kare yürüt (yoldaşına tıkladıysan onu)', 'o'], ['Shift + tık', 'Birden çok jeton seç', 'd'], ['Shift + sürükle', 'Kutu içindeki jetonları seç', 'd'], ['Ctrl + C / Ctrl + V', 'Yaratık ya da NPC jetonunu kopyala, farenin yerine yapıştır', 'd'], ['L', 'Seçili jetonu kilitle ya da kilidini aç', 'd'], ['E / Q', 'Seçili jetonu 5 ft yükselt / alçalt (uçan, düşen)', 'd'], ['E / Q', 'Uçabiliyorsan 5 ft yüksel / alçal', 'o']]],
+  ['Harita', [['Boş yeri sürükle', 'Haritayı kaydır'], ['Fare tekerleği', 'Yakınlaştır, uzaklaştır'], ['İki parmak', 'Dokunmatik ekranda yakınlaştır ve kaydır'], ['Basılı tut', 'Herkese o yeri işaret et'], ['Alt + ← →', 'Önceki ya da sonraki sahneye geç', 'd'], ['Ctrl + Z', 'Haritadaki son değişikliği geri al', 'd'], ['Delete', 'Seçili harita eşyasını sil', 'd'], ['Boşluk ya da sağ tık (ölçerken)', 'Cetvele köşe ekle'], ['Shift + kapıya tık', 'Kapıyı kilitle ya da kilidini aç', 'd'], ['Alt (duvar çizerken)', 'Izgaraya yapışmadan çiz', 'd']]],
   ['Genel', [['Esc', 'Açık pencereyi, aracı ya da seçimi kapat'], ['?', 'Bu listeyi aç']]],
 ];
 function kisayolHTML() { const p = E8_DM ? 'o' : 'd'; return KISAYOL.map(([b, L]) => `<h4>${b}</h4><dl class="ks-liste">${L.filter(x => x[2] !== p).map(([t, a]) => `<dt><kbd>${esc(t)}</kbd></dt><dd>${esc(a)}</dd>`).join('')}</dl>`).join(''); }

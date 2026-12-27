@@ -238,7 +238,7 @@ if (typeof haritaDmHTML === 'function') {
     const secim = document.createElement('div'); secim.className = 'sd-hr-sec';
     secim.append(...['[data-hr="resim"]', '[data-zn-ac]', '[data-sh-ac]'].map(al).filter(Boolean));
     const gor = document.createElement('div'); gor.className = 'sd-hr-sat'; gor.append(...['[data-hr-ayar="paylas"]', '[data-es-ayar="canGoster"]'].map(al).filter(Boolean));
-    const izgara = kat('izgara', '📐 Izgara (kareler resme oturmuyorsa)', ['[data-izo]', '[data-hr-ayar="izgara"]', '[data-hr-ayar="hucre"]', '[data-hr-ayar="ox"]', '[data-hr-ayar="oy"]'].map(al));
+    const izgara = kat('izgara', '📐 Izgara (kareler resme oturmuyorsa)', ['[data-ag-tur]', '[data-izo]', '[data-hr-ayar="izgara"]', '[data-hr-ayar="hucre"]', '[data-hr-ayar="ox"]', '[data-hr-ayar="oy"]'].map(al));
     const diger = kat('haritaDiger', '⚙ Diğer', [...a.children]);
     a.append(secim, gor, izgara); if (diger.lastChild.children.length) a.append(diger);
     if (isaret) { const e = kat('isaret', '🔥 Yer işaretleri (alev, su, tuzak…)', [], !!HR.arac); isaret.before(e); e.lastChild.replaceWith(isaret); a.append(e); }

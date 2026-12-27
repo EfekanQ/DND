@@ -128,8 +128,8 @@ YETENEK_ETKI['Gür ses'] = { sure: 10, yazi: () => 'Gözdağı kontrolleri avant
 /* ======================= görüş: Darkness ve Fog Cloud ======================= */
 /* L: [{ g: 'karanlik' | 'sis', S: Set('x,y') }]; a ile b arasındaki çizgi (uçlar dahil) hangi örtüden geçiyor */
 function b1Ortu(L, a, b) {
-  const m = j => [j.x + (j.boy || 1) / 2, j.y + (j.boy || 1) / 2], p = m(a), q = m(b), n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) * 4)), R = {};
-  for (let i = 0; i <= n; i++) { const k = Math.floor(p[0] + (q[0] - p[0]) * i / n) + ',' + Math.floor(p[1] + (q[1] - p[1]) * i / n); L.forEach(z => { if (z.S.has(k)) R[z.g] = true; }); }
+  const T = agT(), m = j => agOrta(j, T), p = m(a), q = m(b), n = Math.max(1, Math.ceil(Math.hypot(q[0] - p[0], q[1] - p[1]) * 4)), R = {};
+  for (let i = 0; i <= n; i++) { const k = agH(p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n, T).join(); L.forEach(z => { if (z.S.has(k)) R[z.g] = true; }); }
   return R;
 }
 /* D: { g: gerçek görüş, k: kör görüş, d: Şeytan Görüşü } */
@@ -390,7 +390,7 @@ if (KR_DM) {
   { const _fk = tpFirsatKontrol; tpFirsatKontrol = function (J, ad, eski) {
     const r = _fk.apply(this, arguments), j = eski && (J || []).find(z => z.ad === ad); if (!j) return r;
     b1DmAlan('hareket').forEach(z => {
-      const n = Math.max(Math.abs(j.x - eski[0]), Math.abs(j.y - eski[1])); let k = 0; for (let i = 1; i <= n; i++) if (alanIcinde(z, Object.assign({}, j, { x: Math.round(eski[0] + (j.x - eski[0]) * i / n), y: Math.round(eski[1] + (j.y - eski[1]) * i / n) }), J)) k++; if (!k) return;
+      const k = agCizgi(eski[0], eski[1], j.x, j.y, agT()).filter(c => alanIcinde(z, Object.assign({}, j, { x: c[0], y: c[1] }), J)).length; if (!k) return;
       const [, a, d, tur] = /^(\d+)d(\d+) ?(.*)$/.exec(ALAN_HASAR[z.ad].hareket) || []; if (!a) return; const t = ozIfade(`${a * k}d${d}`);
       kayitEkle({ kim: z.sahip || z.ad, ne: `${z.ikon} ${z.ad} → ${ad}: ${k * 5} ft içinde yürüdü, ${t.toplam} ${tur}`, detay: `${t.detay} · kendi yürüdüyse uygula`, toplam: t.toplam, hid: tpHid(), hedef: [ad], hasar: t.toplam, parca: [[t.toplam, tur]], buyu: true, buyuAd: z.ad });
     }); return r;
@@ -524,7 +524,7 @@ if (!KR_DM) {
   /* Silence alanında sözlü büyü */
   { let taze = ''; const _bi = ksBuyuIzin; ksBuyuIzin = function (c, ad) {
     if (!_bi.apply(this, arguments)) return false; if (!c || !ad || !/(^|\W)V(\W|$)/.test(String((BUYU_DETAY[ad] || [])[2] || ''))) return true;
-    const j = b1Acik() && ES.harita ? mzBen(c) : null, var_ = j && b1OyAlan('sessiz').some(z => { const S = b1Hucre(z.hucreler), b = j.boy || 1; for (let p = 0; p < b; p++) for (let q = 0; q < b; q++) if (S.has((j.x + p) + ',' + (j.y + q))) return true; return false; }); if (!var_) { taze = ''; return true; }
+    const j = b1Acik() && ES.harita ? mzBen(c) : null, var_ = j && b1OyAlan('sessiz').some(z => { const S = b1Hucre(z.hucreler); return agKare(j.x, j.y, j.boy || 1, agT()).some(c => S.has(c.join())); }); if (!var_) { taze = ''; return true; }
     const k = ad + '|' + Math.floor(j.x) + ',' + Math.floor(j.y); if (taze.startsWith(k + '|') && Date.now() - +taze.split('|')[2] < 60000) return true;
     if (!confirm(`Silence alanındasın: ${ad} sözlü bileşen ister, burada yapılamaz.\n\nDM izin verdiyse Tamam'a bas.`)) return false; taze = `${k}|${Date.now()}`; return true;
   }; }

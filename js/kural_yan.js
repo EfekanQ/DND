@@ -47,9 +47,9 @@ function yanVer(c, hedef, ad, v) {
 function yanIt(h, kimAd, ft) {
   if (!KR_DM || !h || !dmHaritali()) return null; const H = hrDm(), J = hrDmJetonlar(), a = J.find(j => j.ad === kimAd), b = J.find(j => j.ad === h.ad); if (!a || !b || a === b) return null;
   const ox = (a.x + ((a.boy || 1) - 1) / 2) - (b.x + ((b.boy || 1) - 1) / 2), oy = (a.y + ((a.boy || 1) - 1) / 2) - (b.y + ((b.boy || 1) - 1) / 2), en = Math.max(Math.abs(ox), Math.abs(oy)) || 1;
-  const yon = ft > 0 ? -1 : 1, dx = ox / en * yon, dy = oy / en * yon, n = Math.round(Math.abs(ft) / 5); let son = [b.x, b.y], gitti = 0;
+  const T = agT(H), oa = agOrta(a, T), ob = agOrta(b, T), uz = Math.hypot(oa[0] - ob[0], oa[1] - ob[1]) || 1, yon = ft > 0 ? -1 : 1, dx = ox / en * yon, dy = oy / en * yon, n = Math.round(Math.abs(ft) / 5); let son = [b.x, b.y], gitti = 0;
   for (let i = 1; i <= n; i++) {
-    const p = [Math.round(b.x + dx * i), Math.round(b.y + dy * i)]; if (p[0] < 0 || p[1] < 0) break;
+    const s0 = T && agSol(b, T), p = T ? agYerles(s0[0] + (oa[0] - ob[0]) / uz * yon * i, s0[1] + (oa[1] - ob[1]) / uz * yon * i, b.boy || 1, T) : [Math.round(b.x + dx * i), Math.round(b.y + dy * i)]; if (p[0] < 0 || p[1] < 0) break;
     if (typeof dvYolEngel === 'function' && dvYolEngel(H, son, p, b.boy || 1)) break;
     if (J.some(j => j !== b && !j.dustu && !j.bekle && mzMesafe(Object.assign({}, b, { x: p[0], y: p[1] }), j) === 0)) break;
     son = p; gitti = i;

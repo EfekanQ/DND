@@ -89,15 +89,23 @@ function shResim(s) {
   if (s && s.id === dm.sahneAktif) return HR.resim || '';
   return (s && s.g && GR.depo[s.g]) || '';
 }
+/* sahne listesi büyük resmi değil küçük kopyasını gösterir (büyükler belleği doldurur) */
+const SH_KUCUK = new Map(), SH_BOS = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==';
+function shKucuk(v) {
+  if (!v || v.length < 150000) return v || ''; const id = grId(v); if (SH_KUCUK.has(id)) return SH_KUCUK.get(id) || SH_BOS; SH_KUCUK.set(id, '');
+  const im = new Image(); im.onload = () => { const o = Math.min(1, 320 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * o)); c.height = Math.max(1, Math.round(im.height * o)); const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height); const k = c.toDataURL('image/webp', 0.8); SH_KUCUK.set(id, k); document.querySelectorAll(`img[data-shk="${id}"]`).forEach(e => { e.src = k; }); }; im.onerror = () => SH_KUCUK.delete(id); im.src = v;
+  if (SH_KUCUK.size > 80) SH_KUCUK.delete(SH_KUCUK.keys().next().value); return SH_BOS;
+}
+const shKucukImg = v => `<img src="${shKucuk(v)}" alt="" loading="lazy"${v && v.length >= 150000 ? ` data-shk="${grId(v)}"` : ''}>`;
 function shSekmeHTML() {
   const L = shListe(); const A = shAktif(); const yid = shGosterilenId();
   const sekme = (s, j) => {
     const r = shResim(s); const ak = s.id === dm.sahneAktif; const yy = s.id === yid;
     return `<button type="button" class="sh-sekme${ak ? ' aktif' : ''}" data-shs="${s.id}" title="${esc(s.ad)}${ak ? ' (açık)' : ' · tıkla: aç'}${yy ? ' · oyuncular bunu görüyor' : ''} · çift tıkla: yeniden adlandır" aria-pressed="${ak}">
-      <span class="sh-kucuk">${r ? `<img src="${r}" alt="" loading="lazy">` : '🗺'}${yy ? '<i class="sh-tv" title="Oyuncular bunu görüyor">📺</i>' : ''}</span>
+      <span class="sh-kucuk">${r ? shKucukImg(r) : '🗺'}${yy ? '<i class="sh-tv" title="Oyuncular bunu görüyor">📺</i>' : ''}</span>
       <span class="sh-sad">${esc(s.ad)}</span></button>`;
   };
-  const kayitsiz = !A ? `<button type="button" class="sh-sekme aktif kayitsiz" title="Bu harita henüz sahne değil. + ile yeni sahne açınca otomatik kaydedilir." aria-pressed="true"><span class="sh-kucuk">${HR.resim ? `<img src="${HR.resim}" alt="">` : '🗺'}${!shYayinda() ? '<i class="sh-tv">📺</i>' : ''}</span><span class="sh-sad">Kaydedilmemiş</span></button>` : '';
+  const kayitsiz = !A ? `<button type="button" class="sh-sekme aktif kayitsiz" title="Bu harita henüz sahne değil. + ile yeni sahne açınca otomatik kaydedilir." aria-pressed="true"><span class="sh-kucuk">${HR.resim ? shKucukImg(HR.resim) : '🗺'}${!shYayinda() ? '<i class="sh-tv">📺</i>' : ''}</span><span class="sh-sad">Kaydedilmemiş</span></button>` : '';
   return `<div class="sh-sekmeler" role="tablist" aria-label="Sahneler">${L.map(sekme).join('')}${kayitsiz}
     <button type="button" class="sh-sekme sh-arti" data-shs-yeni title="Yeni boş sahne (şu anki harita otomatik kaydedilir)"><span class="sh-kucuk">＋</span><span class="sh-sad">Yeni sahne</span></button>
     <button type="button" class="sh-yonet" data-sh-ac title="Sahneleri yönet: sırala, yeniden adlandır, sil, oyunculara göster">⚙</button></div>`;
@@ -153,7 +161,7 @@ function shPanelHTML() {
       <small>İşaret kaldırılırsa sahneyi arka planda açıp hazırlarsınız; oyuncular, siz <b>📺 Oyunculara göster</b> diyene kadar eski haritada kalır.</small></div>
     <div class="sh-yeni"><input type="text" id="sh-ad" maxlength="60" placeholder="Sahne adı (ör. Köy meydanı)" value="${A ? '' : esc(hrDm().zindan ? 'Zindan' : '')}"><button type="button" class="dugme ana" data-sh="kaydetYeni">💾 Şu anki haritayı yeni sahne olarak kaydet</button><button type="button" class="dugme" data-sh="bos">➕ Boş harita</button></div>
     ${L.length ? `<ul class="sh-liste">${L.map((s, i) => `<li class="${s.id === dm.sahneAktif ? 'aktif' : ''}">
-      ${s.g && GR.depo[s.g] ? `<img src="${GR.depo[s.g]}" alt="">` : '<span class="sh-bos">🗺</span>'}
+      ${s.g && GR.depo[s.g] ? shKucukImg(GR.depo[s.g]) : '<span class="sh-bos">🗺</span>'}
       <div class="sh-bilgi"><b>${i + 1}. ${esc(s.ad)}</b>${s.id === dm.sahneAktif ? ' <small class="sh-etiket">sizde açık</small>' : ''}<small>${boyut(s)} · ${new Date(s.guncel || 0).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></div>
       <div class="sh-dugme">${s.id === dm.sahneAktif ? `<button type="button" class="dugme kucuk" data-sh="guncelle" data-id="${s.id}" title="Şu anki haritayı bu sahneye kaydet">💾 Kaydet</button>` : `<button type="button" class="dugme kucuk ana" data-sh="gec" data-id="${s.id}" title="Bu sahneyi açıp düzenleyin${dm.sahneTakip ? ' (oyuncular da geçer)' : ' (oyuncular şu anki haritada kalır)'}">▶ Aç</button>`}${shGosterilenId() === s.id ? '<span class="sh-yayinda" title="Oyuncular bu haritayı görüyor">📺 Oyuncularda</span>' : `<button type="button" class="dugme kucuk" data-sh="goster" data-id="${s.id}" title="Oyuncuları bu haritaya geçir (siz hangi sahnedeyseniz orada kalırsınız)">📺 Oyunculara göster</button>`}
         <button type="button" class="dugme kucuk" data-sh="yukari" data-id="${s.id}" title="Yukarı taşı"${i ? '' : ' disabled'}>↑</button><button type="button" class="dugme kucuk" data-sh="asagi" data-id="${s.id}" title="Aşağı taşı"${i < L.length - 1 ? '' : ' disabled'}>↓</button><button type="button" class="dugme kucuk" data-sh="ad" data-id="${s.id}" title="Yeniden adlandır">✎</button><button type="button" class="dugme kucuk" data-sh="sil" data-id="${s.id}" title="Sahneyi sil">🗑</button></div></li>`).join('')}</ul>` : '<p><small>Henüz kayıtlı sahne yok.</small></p>'}
@@ -239,7 +247,7 @@ function zoEkle(i) {
   const I = dm.ini; const sirada = I.liste[I.sira];
   const at = b => 1 + Math.floor(Math.random() * 20) + (b || 0);
   if (!I.liste.length) dm.karakterler.forEach(k => { const s = hesaplaK(k); I.liste.push({ ad: k.ch.ad || 'Oyuncu', deger: (() => { const b = s.inisiyatif + yorgunCeza(k.ch), m = iniMod24(k.ch), p = at(b), q = m === 'normal' ? p : at(b); return m === 'avantaj' ? Math.max(p, q) : Math.min(p, q); })(), bonus: s.inisiyatif, kid: k.id }); });
-  const dolu = new Set(); hrDmJetonlar().forEach(j => { for (let a = 0; a < (j.boy || 1); a++) for (let c = 0; c < (j.boy || 1); c++) dolu.add((j.x + a) + ',' + (j.y + c)); });
+  const dolu = new Set(); hrDmJetonlar().forEach(j => { agKare(j.x, j.y, j.boy || 1, agT(H)).forEach(c => dolu.add(c.join())); }); hsCoz(H.bosluk || '').forEach(n => dolu.add((n % 1000) + ',' + Math.floor(n / 1000)));
   const hucre = (Z.oda[i] || []).map(n => [n % 1000, Math.floor(n / 1000)]);
   const yeni = [];
   x.yaratik.forEach(({ yad, adet }) => {
@@ -250,8 +258,8 @@ function zoEkle(i) {
       I.liste.push({ ad: isim, deger: at(bonus), bonus, hp: y.hp, maxhp: y.hp, zs: y.zs, not: `Oda ${i}`, yad: y.ad, durumlar: [] }); if (x.tur === 'son' && typeof efsBilgi === 'function' && efsBilgi(I.liste[I.liste.length - 1])) I.liste[I.liste.length - 1].inde = true;
       yeni.push(isim);
       const b = hrYaratikBoy(y.ad);
-      const yer = hucre.find(([cx, cy]) => { for (let a = 0; a < b; a++) for (let c = 0; c < b; c++) if (dolu.has((cx + a) + ',' + (cy + c)) || !hucre.some(([p, q]) => p === cx + a && q === cy + c)) return false; return true; }) || hucre[0];
-      if (yer) { H.konum[isim] = [yer[0], yer[1]]; for (let a = 0; a < b; a++) for (let c = 0; c < b; c++) dolu.add((yer[0] + a) + ',' + (yer[1] + c)); }
+      const yer = hucre.find(([cx, cy]) => agKare(cx, cy, b, agT(H)).every(z => !dolu.has(z.join()) && hucre.some(([p, q]) => p === z[0] && q === z[1]))) || hucre[0];
+      if (yer) { H.konum[isim] = [yer[0], yer[1]]; agKare(yer[0], yer[1], b, agT(H)).forEach(c => dolu.add(c.join())); }
     }
   });
   iniSirala(); if (sirada) I.sira = Math.max(0, I.liste.indexOf(sirada)); else { I.sira = 0; I.tur = I.tur || 1; }
@@ -563,7 +571,7 @@ if (typeof hrGuncelle === 'function') {
           const ben = benJ; const R = hrRect(k);
           if (ben && R.width > 50) {
             const hc = Math.max(10, +d.hucre || 50); const z = Math.max(k._g.z, Math.min(1.2, 0.9 * Math.min(R.width, R.height) / (hc * 14)));
-            k._g.z = z; k._g.x = R.width / 2 - ((+d.ox || 0) + (ben.x + 0.5) * hc) * z; k._g.y = R.height / 2 - ((+d.oy || 0) + (ben.y + 0.5) * hc) * z;
+            k._g.z = z; { const o = agOrta({ x: ben.x, y: ben.y }, agT(d)); k._g.x = R.width / 2 - ((+d.ox || 0) + o[0] * hc) * z; k._g.y = R.height / 2 - ((+d.oy || 0) + o[1] * hc) * z; }
             /* jeton kenardaysa ekranın yarısı boş kalmasın: harita görünen alanı doldurur (araç çubuğuna pay) */
             const [W, H] = hrSahneBoyut(d), pay = p && p.classList.contains('mini') ? 0 : 76;
             const sinir = (v, boy, alan, a, b) => boy + a + b <= alan ? (alan - boy) / 2 : Math.min(a, Math.max(alan - boy - b, v));
@@ -585,16 +593,17 @@ const DV_TUR = {
   pencere: ['🪟', 'Pencere', 'Ötesinde yalnızca 10 ft görünür; içinden geçilemez'],
   gorunmez: ['🫧', 'Görünmez duvar', 'Ötesi görünür ama içinden geçilemez (güç alanı, camdan duvar)'],
   sahte: ['👻', 'Sahte duvar', 'Görüşü keser ama içinden yürünebilir (yanılsama)'],
-  agac: ['🌲', 'Ağaçlık', 'İlk çizginin arkası görünür, ikincisinin görünmez; içinden yürünebilir']
+  agac: ['🌲', 'Ağaçlık', 'İlk çizginin arkası görünür, ikincisinin görünmez; içinden yürünebilir'],
+  tekyon: ['🔀', 'Tek yönlü', 'Yalnızca oklu taraftan bakan ötesini görür (gizli gözetleme, uçurum kenarı); içinden geçilemez']
 };
-const DV_MOD = { dvPencere: 'pencere', dvGorunmez: 'gorunmez', dvSahte: 'sahte', dvAgac: 'agac' };
+const DV_MOD = { dvPencere: 'pencere', dvGorunmez: 'gorunmez', dvSahte: 'sahte', dvAgac: 'agac', dvTekyon: 'tekyon' };
 /* çizim şekli: düz · serbest el · kutu · daire ; yapis: uçlar kare köşesine yapışsın (Alt basılıyken tersi) */
 const DVC = { sekil: 'duz', yapis: true, tur: 'dvDuvar' };
 const DVC_SEKIL = { duz: ['📏', 'Düz', 'Basıp sürükleyin'], serbest: ['✏', 'Serbest', 'Elle çizer gibi sürükleyin: mağara, kaya, kıvrımlı duvar'], kutu: ['⬜', 'Kutu', 'Köşeden köşeye sürükleyin: dört duvar birden'], daire: ['⚪', 'Daire', 'Ortasından dışa sürükleyin: kule, kuyu, sütun'] };
 const dvYuv = n => Math.max(0, Math.round(n * 100) / 100);
 /* kare köşesine ya da (serbestken) yakındaki duvar ucuna yapıştır: arada boşluk kalmasın */
 function dvYapis(H, x, y, kare) {
-  if (kare) return [Math.max(0, Math.round(x)), Math.max(0, Math.round(y))];
+  if (kare) return agKose(x, y, agT(H)).map(v => Math.max(0, v));
   let en = null, ed = 0.25; H.duvarlar.forEach(d => [[d.x1, d.y1], [d.x2, d.y2]].forEach(q => { const u = Math.hypot(q[0] - x, q[1] - y); if (u < ed) { ed = u; en = q; } }));
   return en ? [en[0], en[1]] : [dvYuv(x), dvYuv(y)];
 }
@@ -635,7 +644,8 @@ function dvCiz(k) {
   const html = H.duvarlar.map(s => {
     const x1 = ox + s.x1 * h, y1 = oy + s.y1 * h, x2 = ox + s.x2 * h, y2 = oy + s.y2 * h;
     const T = !s.k && DV_TUR[s.t]; const sinif = s.k ? (s.a ? 'kapi acik' : 'kapi') : T ? 'duvar dv-' + s.t : 'duvar';
-    return `<line class="${sinif}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><title>${s.k ? (s.a ? 'Açık kapı (✋ ile tıkla: kapat)' : 'Kapalı kapı (✋ ile tıkla: aç)') : T ? T[1] + ': ' + T[2] : 'Duvar'}</title></line>`;
+    const uz = Math.hypot(x2 - x1, y2 - y1) || 1, ok = !s.k && s.t === 'tekyon' ? `<path class="dv-ok" d="M${(x1 + x2) / 2} ${(y1 + y2) / 2}l${-(y2 - y1) / uz * h * 0.35} ${(x2 - x1) / uz * h * 0.35}"/>` : '';
+    return ok + `<line class="${sinif}${s.k && s.kl ? ' kilitli' : ''}${s.yt ? ' dv-yt' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"><title>${s.k ? (s.gz ? 'Gizli kapı · ' : '') + (s.kl ? '🔒 Kilitli kapı (Shift + tık: kilidi aç)' : s.a ? 'Açık kapı (✋ ile tıkla: kapat)' : 'Kapalı kapı (✋ ile tıkla: aç · Shift + tık: kilitle)') : T ? T[1] + ': ' + T[2] : 'Duvar'}${s.yt ? ` · ↕ ${ktYtYaz(s.yt)}` : ''}</title></line>`;
   }).join('') + (arac ? H.duvarlar.filter(s => !s.g).flatMap(s => [[s.x1, s.y1], [s.x2, s.y2]]).map(([x, y]) => `<circle cx="${ox + x * h}" cy="${oy + y * h}" r="${Math.max(3, h * 0.08)}"/>`).join('') : '');
   const anahtar = W + 'x' + Hh + h + ':' + html + (arac ? 'a' : '');
   if (sv._h !== anahtar) { sv._h = anahtar; sv.setAttribute('width', W); sv.setAttribute('height', Hh); sv.setAttribute('viewBox', `0 0 ${W} ${Hh}`); sv.innerHTML = html; }
@@ -661,9 +671,10 @@ function dvPanel(k) {
   return `<div class="hx-p-bas"><b>🧱 Duvar ve kapı</b><button type="button" data-hx="kapat" title="Kapat">×</button></div>
     <div class="hx-p-sat">${mod('dvDuvar', '🧱 Duvar çiz', 'Düz duvar: görüşü ve geçişi keser')}${mod('dvKapi', '🚪 Kapı çiz', 'Kapı parçası çizin; ✋ modunda tıklayınca açılıp kapanır')}${mod('dvSil', '✂ Sil', 'Tıkladığınız duvarı siler; serbest çizim, kutu ve daire bütün olarak silinir (Shift: yalnızca o parça)')}</div>
     <div class="hx-p-sat dv-turler">${Object.entries(DV_MOD).map(([v, t]) => mod(v, `<i class="dv-renk ${t}"></i>${DV_TUR[t][0]} ${DV_TUR[t][1]}`, DV_TUR[t][2])).join('')}</div>
-    ${m === 'dvSil' || m === 'dvKapi' ? '' : `<div class="hx-p-sat dv-sekil"><small>Şekil:</small>${Object.entries(DVC_SEKIL).map(([v, [i, a, t]]) => `<button type="button" class="dugme kucuk${DVC.sekil === v ? ' ana' : ''}" data-dv-sekil="${v}" title="${t}">${i} ${a}</button>`).join('')}</div><p class="hx-p-not">${DVC_SEKIL[DVC.sekil][2]}.</p>`}
-    ${m === 'dvSil' || (m !== 'dvKapi' && DVC.sekil === 'serbest') ? '' : `<label class="hx-p-sat" title="Kapalıyken uçlar istediğiniz yere konur, yakındaki duvar ucuna yapışır"><input type="checkbox" data-dv-yapis${DVC.yapis ? ' checked' : ''}> Uçlar kare köşesine yapışsın <small>(Alt basılıyken tersi)</small></label>`}
+    ${m === 'dvSil' || m === 'dvBoy' || m === 'dvKapi' ? '' : `<div class="hx-p-sat dv-sekil"><small>Şekil:</small>${Object.entries(DVC_SEKIL).map(([v, [i, a, t]]) => `<button type="button" class="dugme kucuk${DVC.sekil === v ? ' ana' : ''}" data-dv-sekil="${v}" title="${t}">${i} ${a}</button>`).join('')}</div><p class="hx-p-not">${DVC_SEKIL[DVC.sekil][2]}.</p>`}
+    ${m === 'dvSil' || m === 'dvBoy' || (m !== 'dvKapi' && DVC.sekil === 'serbest') ? '' : `<label class="hx-p-sat" title="Kapalıyken uçlar istediğiniz yere konur, yakındaki duvar ucuna yapışır"><input type="checkbox" data-dv-yapis${DVC.yapis ? ' checked' : ''}> Uçlar kare köşesine yapışsın <small>(Alt basılıyken tersi)</small></label>`}
     ${DV_MOD[m] ? `<p class="hx-p-not"><b>${DV_TUR[DV_MOD[m]][0]} ${DV_TUR[DV_MOD[m]][1]}:</b> ${DV_TUR[DV_MOD[m]][2]}.</p>` : ''}
+    <details class="hs-gel"${DVC.yt || m === 'dvBoy' || DVC.ytAc ? ' open' : ''}><summary data-dv-ytac>↕ Yükseklik sınırı${DVC.yt ? `: ${ktYtYaz(DVC.yt)}` : ' (alçak duvar, köprü)'}</summary><div class="hx-p-sat"><label>Alt <input type="number" min="0" max="500" step="5" data-dv-yt="0" value="${DVC.yt && DVC.yt[0] != null ? DVC.yt[0] : ''}" placeholder="yer" style="width:60px"></label><label>Üst <input type="number" min="0" max="500" step="5" data-dv-yt="1" value="${DVC.yt && DVC.yt[1] != null ? DVC.yt[1] : ''}" placeholder="tavan" style="width:60px"> ft</label>${mod('dvBoy', '↕ Duvara uygula', 'Tıkladığınız duvara bu sınırı verir; kutular boşsa sınırı kaldırır')}</div><p class="hx-p-not">Yeni çizdikleriniz de bu sınırla çizilir. 5 ft'lik duvarın üstünden görülür ama yürünemez; üstünden uçulabilir. Altı 10 ft olan duvarın altından geçilir.</p></details>
     <div class="hx-p-sat"><small>${new Set(H.duvarlar.filter(d => !d.k).map(d => d.g || d.id)).size} duvar · ${kapi} kapı</small>${H.duvarlar.length ? '<button type="button" class="dugme kucuk" data-dv="temizle">Tümünü sil</button>' : ''}</div>
     <label class="hx-p-sat" title="Siz jetonları her zaman istediğiniz yere taşıyabilirsiniz"><input type="checkbox" data-dv-engel${H.duvarEngel === false ? '' : ' checked'}> Oyuncular duvardan ve kapalı kapıdan geçemesin</label>
     <p class="hx-p-not">Duvarı haritadaki duvar çizgisinin üstünden geçerek çizin; mağara gibi düzensiz yerlerde ✏ Serbest'i seçin. Görüş hattı (🌫 panelinde) çizdiğiniz duvarların arkasını göstermez. Kapalı kapı görüşü keser; ✋ modunda kapıya tıklayınca açılır ya da kapanır. Duvarları yalnızca siz görürsünüz.</p>
@@ -674,7 +685,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-dv],[data-dv-mod],[data-dv-sekil]'); if (!t) return;
   const k = HR.dmKok; const p = k.querySelector('.hx-panel'); const H = dvDm();
   if (t.dataset.dvSekil) { DVC.sekil = t.dataset.dvSekil; if (!/^dv/.test(k._mod || '')) k._mod = DVC.tur; }
-  else if (t.dataset.dvMod) { k._mod = k._mod === t.dataset.dvMod ? '' : t.dataset.dvMod; if (k._mod && k._mod !== 'dvSil' && k._mod !== 'dvKapi') DVC.tur = k._mod; if (HR.arac) HR.arac = null; if (typeof HX !== 'undefined') HX.secEsya = null; }
+  else if (t.dataset.dvMod) { k._mod = k._mod === t.dataset.dvMod ? '' : t.dataset.dvMod; if (k._mod && k._mod !== 'dvSil' && k._mod !== 'dvBoy' && k._mod !== 'dvKapi') DVC.tur = k._mod; if (HR.arac) HR.arac = null; if (typeof HX !== 'undefined') HX.secEsya = null; }
   else if (t.dataset.dv === 'panel') { if (!p.hidden && p.dataset.tur === 'dv') { p.hidden = true; if (k._mod && k._mod.startsWith('dv')) k._mod = ''; } else { p.dataset.tur = 'dv'; p.hidden = false; if (!(k._mod && k._mod.startsWith('dv'))) k._mod = 'dvDuvar'; } }
   else if (t.dataset.dv === 'temizle') { if (confirm(`Tüm duvar ve kapılar (${H.duvarlar.length}) silinsin mi?`)) { H.duvarlar = []; dvDegisti(H); } }
   p._h = ''; if (!p.hidden && p.dataset.tur === 'dv') { p._h = dvPanel(k); p.innerHTML = p._h; }
@@ -693,12 +704,15 @@ if (typeof hxBas === 'function') {
       if (e.target.closest && e.target.closest('.hr-jeton, .hr-esya')) return _b5.apply(this, arguments);
       if (HR.arac) return _b5.apply(this, arguments);
       const [gx, gy] = nokta(e); const kp = dvYakin(H, gx, gy, 0.3, true);
-      if (kp) { e.preventDefault(); hrBirakinca(e, ev => { if (Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) > 14) return; kp.a = !kp.a; kayitEkle({ kim: 'DM', ne: kp.a ? '🚪 Kapı açıldı' : '🚪 Kapı kapandı', detay: '', toplam: '🚪' }); dvDegisti(H); }); return true; }
+      if (kp) { e.preventDefault(); hrBirakinca(e, ev => { if (Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) > 14) return;
+        if (e.shiftKey) { if (kp.kl) delete kp.kl; else { kp.kl = true; kp.a = false; } kayitEkle({ kim: 'DM', ne: kp.kl ? '🔒 Kapı kilitlendi' : '🔓 Kapının kilidi açıldı', detay: '', toplam: '🚪' }); dvDegisti(H); return; }
+        if (kp.kl) { if (!confirm('Bu kapı kilitli. Kilidi açılıp kapı açılsın mı?')) return; delete kp.kl; } kp.a = !kp.a; kayitEkle({ kim: 'DM', ne: kp.a ? '🚪 Kapı açıldı' : '🚪 Kapı kapandı', detay: '', toplam: '🚪' }); dvDegisti(H); }); return true; }
       return _b5.apply(this, arguments);
     }
     if (!m.startsWith('dv')) return _b5.apply(this, arguments);
     if (e.pointerType === 'mouse' && e.button !== 0) return true;
     e.preventDefault();
+    if (m === 'dvBoy') { hrBirakinca(e, () => { const [gx, gy] = nokta(e), s = dvYakin(H, gx, gy, 0.4, false); if (!s) return; H.duvarlar.forEach(x => { if (x === s || (!e.shiftKey && s.g && x.g === s.g)) { if (DVC.yt) x.yt = DVC.yt.slice(); else delete x.yt; } }); dvDegisti(H); gaBilgi(DVC.yt ? `↕ ${ktYtYaz(DVC.yt)}` : '↕ Yükseklik sınırı kaldırıldı'); }); return true; }
     if (m === 'dvSil') { hrBirakinca(e, () => { const [gx, gy] = nokta(e); const s = dvYakin(H, gx, gy, 0.4, false); if (s) { H.duvarlar = H.duvarlar.filter(x => x !== s && (e.shiftKey || !s.g || x.g !== s.g)); dvDegisti(H); } }); return true; }
     const kapi = m === 'dvKapi'; const S = kapi ? 'duz' : DVC.sekil; const [b0, b1] = nokta(e);
     const nk = ev => { const [x, y] = nokta(ev); return dvYapis(H, x, y, S !== 'serbest' && DVC.yapis !== !!ev.altKey); };
@@ -719,7 +733,7 @@ if (typeof hxBas === 'function') {
       if (!L.length) return;
       if (H.duvarlar.length + L.length > 4000) { alert('En fazla 4000 duvar parçası çizilebilir.'); return; }
       const kok = Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-      L.forEach(([p, q], i) => { const yd = { id: kok + (i ? '-' + i : ''), x1: p[0], y1: p[1], x2: q[0], y2: q[1], k: kapi, a: false }; if (DV_MOD[m]) yd.t = DV_MOD[m]; if (L.length > 1) yd.g = kok; H.duvarlar.push(yd); });
+      L.forEach(([p, q], i) => { const yd = { id: kok + (i ? '-' + i : ''), x1: p[0], y1: p[1], x2: q[0], y2: q[1], k: kapi, a: false }; if (DV_MOD[m]) yd.t = DV_MOD[m]; if (DVC.yt) yd.yt = DVC.yt.slice(); if (L.length > 1) yd.g = kok; H.duvarlar.push(yd); });
       dvDegisti(H);
     };
     window.addEventListener('pointermove', hareket); window.addEventListener('pointerup', son); window.addEventListener('pointercancel', son);
@@ -769,8 +783,8 @@ const HXG = {
   tasi: ['✋', 'Taşı', 'Jetonları sürükleyin, boş yeri sürükleyerek haritayı kaydırın.'],
   ciz: ['✏', 'Çiz', 'Haritaya serbest çizin; oyuncular da çizebilir.'],
   olc: ['📏', 'Ölç', 'Mesafe ölçün ya da büyü alanı şablonu koyun.'],
-  koy: ['📦', 'Yerleştir', 'Eşya, not iğnesi, merdiven ve işaret koyun.'],
-  gor: ['👁', 'Görüş', 'Savaş sisi, duvar ve kapılar. Ayarları yalnızca siz görürsünüz.']
+  koy: ['📦', 'Yerleştir', 'Eşya, not iğnesi, merdiven, işaret ve çatı koyun.'],
+  gor: ['👁', 'Görüş', 'Savaş sisi, duvar, kapı ve katlar. Ayarları yalnızca siz görürsünüz.']
 };
 /* araç menüsü haritanın altından taşıyorsa yukarı kayar; sığmıyorsa kendi içinde kayar */
 function hxAltSigdir(k) {
@@ -781,7 +795,7 @@ function hxAltSigdir(k) {
   m.style.marginTop = (Math.max(ust, alt - r.height) - r.top) / o + 'px';
 }
 if (typeof hxCiz === 'function') { const _c = hxCiz; hxCiz = function (k) { const r = _c.apply(this, arguments); if (k && k._alt) hxAltSigdir(k); return r; }; }
-function hxGrupAktif(k) { const m = k._mod || ''; return m === 'olc' || (typeof HR !== 'undefined' && HR.sablon && HR.sablon.kok === k) ? 'olc' : m === 'kalem' || m === 'silgi' ? 'ciz' : m === 'esya' || m === 'igne' ? 'koy' : /^(sis|dv)/.test(m) ? 'gor' : 'tasi'; }
+function hxGrupAktif(k) { const m = k._mod || ''; if (/^kt/.test(m)) return m === 'ktUst' ? 'koy' : 'gor'; return m === 'olc' || (typeof HR !== 'undefined' && HR.sablon && HR.sablon.kok === k) ? 'olc' : m === 'kalem' || m === 'silgi' ? 'ciz' : m === 'esya' || m === 'igne' ? 'koy' : /^(sis|dv)/.test(m) ? 'gor' : 'tasi'; }
 if (typeof hxAracHTML === 'function') {
   const _a7 = hxAracHTML;
   hxAracHTML = function (k, dmMi) {
@@ -794,13 +808,13 @@ if (typeof hxAracHTML === 'function') {
     const renk = HV_RENKLER.map(r => `<button type="button" class="hx-alt-renk${r === k._renk ? ' aktif' : ''}" data-hx-renk="${r}" style="background:${r}" title="Renk ${r}"></button>`).join('');
     const kalin = HV_KALIN.map(n => `<button type="button" class="hx-alt-kalin${n === k._kalin ? ' aktif' : ''}" data-hx-kalin="${n}" title="${n}px"><i style="width:${n + 2}px;height:${n + 2}px"></i></button>`).join('');
     const ciz = sat(al('[data-mod="kalem"]'), 'Kalem') + sat(al('[data-mod="silgi"]'), 'Silgi') + `<div class="hx-alt-sat">${renk}</div><div class="hx-alt-sat">Kalınlık ${kalin}</div>` + sat(al('[data-hx="temizle"]'), dmMi ? 'Tüm çizimleri sil' : 'Çizimlerimi sil');
-    const koy = dmMi ? sat(al('[data-mod="esya"]'), 'Eşya (sandık, çadır…)') + '<button type="button" data-hxs="1" data-ign="koy">📌 <em>Not iğnesi</em></button><button type="button" data-hxs="1" data-ign="merdiven">🪜 <em>Merdiven (başka kata geçiş)</em></button>' + (typeof masaPopAc === 'function' ? '<button type="button" data-hxs="1" data-masa-pop="harita">📍 <em>İşaretler (Harita penceresi)</em></button>' : '') : '';
-    const gor = dmMi ? sat(al('[data-hs="panel"]'), 'Savaş sisi') + sat(al('[data-dv="panel"]'), 'Duvar ve kapı') + sat(al('[data-zo="panel"]'), 'Zindan odaları') : '';
+    const koy = dmMi ? sat(al('[data-mod="esya"]'), 'Eşya (sandık, çadır…)') + '<button type="button" data-hxs="1" data-ign="koy">📌 <em>Not iğnesi</em></button><button type="button" data-hxs="1" data-ign="merdiven">🪜 <em>Merdiven (başka kata geçiş)</em></button>' + (typeof masaPopAc === 'function' ? '<button type="button" data-hxs="1" data-masa-pop="harita">📍 <em>İşaretler (Harita penceresi)</em></button>' : '') + '<button type="button" data-hxs="1" data-kt="ust">🏠 <em>Çatı ve üst görsel</em></button><button type="button" data-hxs="1" data-hr="arac" data-arac="bolge">🎯 <em>Tetikli bölge (girince olsun)</em></button>' : '';
+    const gor = dmMi ? sat(al('[data-hs="panel"]'), 'Savaş sisi') + sat(al('[data-dv="panel"]'), 'Duvar ve kapı') + sat(al('[data-zo="panel"]'), 'Zindan odaları') + '<button type="button" data-hxs="1" data-kt="panel">🏢 <em>Katlar ve boşluk</em></button>' : '';
     return `${tasi ? tasi.outerHTML : ''}${g('ciz', ciz)}${g('olc', typeof olcAltHTML === 'function' ? olcAltHTML(k, dmMi) : '')}${g('koy', koy)}${g('gor', gor)}${al('[data-jg-oy]').replace('>🖼<', ' class="hx-g"><span>🖼</span><small>Görselim</small><')}`;
   };
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('[data-hxg], .hx-arac [data-mod=""], .hx-alt [data-hs], .hx-alt [data-dv], .hx-alt [data-zo], .hx-alt [data-mod="esya"], .hx-alt [data-masa-pop], .hx-alt [data-ign]');
+  const b = e.target.closest && e.target.closest('[data-hxg], .hx-arac [data-mod=""], .hx-alt [data-hs], .hx-alt [data-dv], .hx-alt [data-zo], .hx-alt [data-mod="esya"], .hx-alt [data-masa-pop], .hx-alt [data-ign], .hx-alt [data-kt]');
   if (!b) return; const k = b.closest('.hr-alan'); if (!k) return;
   const key = b.dataset.hxg;
   if (key) {

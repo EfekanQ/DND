@@ -329,7 +329,7 @@ if (typeof haritaDmHTML === 'function') {
 }
 
 /* ---------- haritada geri al (Ctrl+Z) */
-const GA_ALAN = ['konum', 'cizimler', 'esyalar', 'duvarlar', 'isaretler', 'gizli', 'sisA', 'boyEk', 'jetonIsik', 'npcJeton', 'alanlar', 'odaEtiket', 'jetonIsikA', 'igneler', 'duvarEngel', 'kilit', 'sisK'];
+const GA_ALAN = ['konum', 'altigen', 'cizimler', 'esyalar', 'duvarlar', 'isaretler', 'gizli', 'sisA', 'boyEk', 'jetonIsik', 'npcJeton', 'alanlar', 'odaEtiket', 'jetonIsikA', 'igneler', 'duvarEngel', 'kilit', 'sisK'];
 const GA = { yigin: [], son: null, sahne: undefined, zaman: 0, geri: false };
 function gaAnlik() { const H = dm.harita || {}; return JSON.stringify(GA_ALAN.map(k => H[k] === undefined ? null : H[k])); }
 {
@@ -393,8 +393,10 @@ if (typeof hxBas === 'function') {
     if (e.target.closest && e.target.closest('.hx-arac, .hx-panel, .hv-rozet, .hr-zoom, .hr-esya-arac, .cs-serit')) return _bs.apply(this, arguments);
     const S = csSet(k); const d = k._d; const el = e.target.closest && e.target.closest('.hr-jetonlar .hr-jeton'); const j = el && d.jetonlar[+el.dataset.i];
     const h = Math.max(10, +d.hucre || 50), ox = +d.ox || 0, oy = +d.oy || 0;
+    if (e.shiftKey && j && j.kat2) return true;
     if (e.shiftKey && j) { e.preventDefault(); if (S.has(j.ad)) S.delete(j.ad); else S.add(j.ad); csBoya(k); return true; }
     if (e.shiftKey && !j) {
+      { const [px, py] = hrSahneNokta(k, e); if (dvYakin(dvDm(), (px - ox) / h, (py - oy) / h, 0.3, true)) return _bs.apply(this, arguments); } // Shift + kapı: kilitle
       e.preventDefault();
       const [ax, ay] = hrSahneNokta(k, e); const on = document.createElement('div'); on.className = 'cs-kutu'; k.querySelector('.hr-jetonlar').appendChild(on);
       let bx = ax, by = ay;
@@ -404,7 +406,7 @@ if (typeof hxBas === 'function') {
       const son = () => {
         window.removeEventListener('pointermove', hr); window.removeEventListener('pointerup', son); window.removeEventListener('pointercancel', son); on.remove();
         const x0 = Math.min(ax, bx), x1 = Math.max(ax, bx), y0 = Math.min(ay, by), y1 = Math.max(ay, by);
-        d.jetonlar.forEach(t => { const b = t.boy || 1; const cx = ox + (t.x + b / 2) * h, cy = oy + (t.y + b / 2) * h; if (cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1) S.add(t.ad); });
+        d.jetonlar.forEach(t => { if (t.kat2) return; const o = agOrta(t, agT(d)); const cx = ox + o[0] * h, cy = oy + o[1] * h; if (cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1) S.add(t.ad); });
         csBoya(k);
       };
       window.addEventListener('pointermove', hr); window.addEventListener('pointerup', son); window.addEventListener('pointercancel', son);
@@ -415,23 +417,24 @@ if (typeof hxBas === 'function') {
     e.preventDefault();
     const grup = d.jetonlar.filter(t => S.has(t.ad) && !t.kilit); if (!grup.length) { gaBilgi('🔒 Seçili jetonlar kilitli.'); return true; } const els = new Map();
     k.querySelectorAll('.hr-jetonlar .hr-jeton').forEach(x => { const t = d.jetonlar[+x.dataset.i]; if (t && grup.includes(t)) els.set(t.ad, x); });
-    const [sx, sy] = hrSahneNokta(k, e); const [W, Hh] = hrSahneBoyut(d);
-    const maxX = Math.floor((W - ox) / h), maxY = Math.floor((Hh - oy) / h);
+    const [sx, sy] = hrSahneNokta(k, e), T = agT(d), hedef = t => (T ? agOtele(t.x, t.y, j.x, j.y, j.x + dx, j.y + dy, T) : [t.x + dx, t.y + dy]);
+    const [maxX, maxY] = agBoyut(d, true);
     let dx = 0, dy = 0, oynadi = false; const bas = [e.clientX, e.clientY];
     const hr = ev => {
       if (!oynadi && Math.hypot(ev.clientX - bas[0], ev.clientY - bas[1]) < 4) return; oynadi = true; k._suruk = true;
-      const [px, py] = hrSahneNokta(k, ev); dx = Math.round((px - sx) / h); dy = Math.round((py - sy) / h);
-      dx = Math.max(dx, -Math.min(...grup.map(t => t.x))); dy = Math.max(dy, -Math.min(...grup.map(t => t.y)));
-      dx = Math.min(dx, Math.min(...grup.map(t => maxX - (t.boy || 1) - t.x))); dy = Math.min(dy, Math.min(...grup.map(t => maxY - (t.boy || 1) - t.y)));
-      grup.forEach(t => { const x = els.get(t.ad); if (x) { x.classList.add('suruk'); x.style.left = (ox + (t.x + dx) * h) + 'px'; x.style.top = (oy + (t.y + dy) * h) + 'px'; } });
-      const o = k.querySelector('.hr-olcu'); if (o) { const r = hrRect(k); o.hidden = false; o.classList.remove('asim'); o.textContent = `${grup.length} jeton · ${Math.max(Math.abs(dx), Math.abs(dy)) * 5} ft`; o.style.left = ((ev.clientX - r.left) / r.o + 16) + 'px'; o.style.top = ((ev.clientY - r.top) / r.o + 12) + 'px'; }
+      const [px, py] = hrSahneNokta(k, ev); if (T) { const q = agSol(j, T), c = agYerles(q[0] + (px - sx) / h, q[1] + (py - sy) / h, j.boy || 1, T), e0 = [dx, dy]; dx = c[0] - j.x; dy = c[1] - j.y; if (grup.some(t => { const m = hedef(t); return m[0] < 0 || m[1] < 0 || m[0] + (t.boy || 1) > maxX || m[1] + (t.boy || 1) > maxY; })) [dx, dy] = e0; }
+      else { dx = Math.round((px - sx) / h); dy = Math.round((py - sy) / h); }
+      if (!T) dx = Math.max(dx, -Math.min(...grup.map(t => t.x))); if (!T) dy = Math.max(dy, -Math.min(...grup.map(t => t.y)));
+      if (!T) dx = Math.min(dx, Math.min(...grup.map(t => maxX - (t.boy || 1) - t.x))); if (!T) dy = Math.min(dy, Math.min(...grup.map(t => maxY - (t.boy || 1) - t.y)));
+      grup.forEach(t => { const x = els.get(t.ad); if (x) { x.classList.add('suruk'); const m = hedef(t), q = agSol({ x: m[0], y: m[1], boy: t.boy }, T); x.style.left = (ox + q[0] * h) + 'px'; x.style.top = (oy + q[1] * h) + 'px'; } });
+      const o = k.querySelector('.hr-olcu'); if (o) { const r = hrRect(k); o.hidden = false; o.classList.remove('asim'); o.textContent = `${grup.length} jeton · ${agU(j.x, j.y, j.x + dx, j.y + dy, T) * 5} ft`; o.style.left = ((ev.clientX - r.left) / r.o + 16) + 'px'; o.style.top = ((ev.clientY - r.top) / r.o + 12) + 'px'; }
     };
     const son = ev => {
       window.removeEventListener('pointermove', hr); window.removeEventListener('pointerup', son); window.removeEventListener('pointercancel', son);
       k._suruk = false; const o = k.querySelector('.hr-olcu'); if (o) o.hidden = true;
       if (ev.type === 'pointercancel') { hrJetonCiz(k); return; }
       if (!oynadi) { S.delete(j.ad); csBoya(k); return; }
-      if (dx || dy) { const H = hrDm(); grup.forEach(t => { H.konum[t.ad] = [t.x + dx, t.y + dy]; t.x += dx; t.y += dy; }); dmKaydet(); if (typeof hrDmYenile === 'function') hrDmYenile(); }
+      if (dx || dy) { const H = hrDm(); const Y = grup.map(hedef); grup.forEach((t, i) => { H.konum[t.ad] = Y[i]; [t.x, t.y] = Y[i]; }); dmKaydet(); if (typeof hrDmYenile === 'function') hrDmYenile(); }
       hrJetonCiz(k);
     };
     window.addEventListener('pointermove', hr); window.addEventListener('pointerup', son); window.addEventListener('pointercancel', son);
@@ -440,7 +443,7 @@ if (typeof hxBas === 'function') {
 }
 
 /* ---------- gizli kapı / tuzak / diğer işaretlere ✋ ile tıklayınca: bulundu (oyunculara aç) ya da kaldır */
-function isHucre(k, e) { const d = k._d, h = Math.max(10, +d.hucre || 50); const [px, py] = hrSahneNokta(k, e); return [Math.floor((px - (+d.ox || 0)) / h), Math.floor((py - (+d.oy || 0)) / h)]; }
+function isHucre(k, e) { const d = k._d, h = Math.max(10, +d.hucre || 50); const [px, py] = hrSahneNokta(k, e); return agH((px - (+d.ox || 0)) / h, (py - (+d.oy || 0)) / h, agT(d)); }
 function isPanelHTML(m) {
   const T = HR_ISARET[m.t] || { ad: 'İşaret', ikon: '📍' };
   const gk = m.t === 'gkapi', tz = m.t === 'tuzak';
@@ -460,7 +463,7 @@ if (typeof hxBas === 'function') {
         && !(e.target.closest && e.target.closest('.hr-jeton, .hr-esya, .hx-arac, .hx-panel, .hv-rozet, .hr-zoom, .hr-esya-arac, .cs-serit'))) {
         const [cx, cy] = isHucre(k, e); const bas = [e.clientX, e.clientY];
         const L = (hrDm().isaretler || []).filter(m => HR_ISARET[m.t] && cx >= m.x && cx < m.x + (m.w || 1) && cy >= m.y && cy < m.y + (m.h || 1));
-        const m = L.find(x => x.t === 'gkapi') || L.find(x => x.t === 'tuzak') || (L.length === 1 && (L[0].w || 1) * (L[0].h || 1) <= 4 ? L[0] : null);
+        const m = L.find(x => x.t === 'gkapi') || L.find(x => x.t === 'tuzak') || L.find(x => x.t === 'bolge') || (L.length === 1 && (L[0].w || 1) * (L[0].h || 1) <= 4 ? L[0] : null);
         if (m) {
           const bit = ev => { window.removeEventListener('pointerup', bit); if (Math.hypot(ev.clientX - bas[0], ev.clientY - bas[1]) > 5) return; k._isId = m.id; hxPanelYaz(k, 'is', isPanelHTML(m)); };
           window.addEventListener('pointerup', bit);
@@ -502,8 +505,9 @@ function izBasla() {
 function izPanelHTML(b) {
   const H = hrDm();
   return `<div class="hx-p-bas"><b>📐 Izgarayı oturt</b><button type="button" data-izo="bitir" title="Kapat">×</button></div>
-    ${b ? `<p class="hx-p-not">Kutunun içinde kaç kare var?</p>
+    ${b ? `<p class="hx-p-not">${agT(H) ? 'Başladığınız altıgenden bitirdiğinize kaç adım var? (yatay: sütun, dikey: satır)' : 'Kutunun içinde kaç kare var?'}</p>
       <div class="hx-p-sat"><label>Yatay <input type="number" min="1" max="60" value="${b.nx}" data-izo-n="x" style="width:60px"></label><label>Dikey <input type="number" min="1" max="60" value="${b.ny}" data-izo-n="y" style="width:60px"></label><button type="button" class="dugme ana" data-izo="uygula">✓ Uygula</button></div>`
+    : agT(H) ? `<ol class="hx-p-not iz-adim"><li>Haritayı yakınlaştırın.</li><li>Resimdeki <b>bir altıgenin tam ortasından</b> başlayıp <b>çaprazındaki başka bir altıgenin ortasına</b> sürükleyin (ör. 4 sütun sağı, 4 satır aşağısı).</li><li>Aradaki sütun ve satır sayısını yazıp Uygula'ya basın.</li></ol><div class="hx-p-sat"><button type="button" class="dugme ana" data-izo="gizle">🗺 Haritayı göster</button></div>`
     : `<ol class="hx-p-not iz-adim"><li>Haritayı yakınlaştırın (tekerlek ya da +).</li><li>Resimdeki <b>bir karenin köşesinden</b> başlayıp birkaç kare ötedeki (ör. 3×3 ya da 5×5) <b>karşı köşeye</b> sürükleyin. Ne kadar çok kare alırsanız o kadar hassas olur.</li><li>Kutudaki kare sayısını yazıp Uygula'ya basın.</li></ol><div class="hx-p-sat"><button type="button" class="dugme ana" data-izo="gizle" title="Pencereyi küçültür; kutuyu çizince geri gelir">🗺 Haritayı göster</button></div>`}
     <div class="hx-p-sat iz-ince"><span>İnce ayar:</span>
       <button type="button" class="dugme kucuk" data-izo-k="ox:-1" title="Izgarayı 1 px sola">←</button><button type="button" class="dugme kucuk" data-izo-k="ox:1" title="1 px sağa">→</button>
@@ -512,8 +516,17 @@ function izPanelHTML(b) {
       <small data-izo-bilgi>Kare ${(+H.hucre || 50).toFixed(2)} px · X ${(+H.ox || 0).toFixed(1)} · Y ${(+H.oy || 0).toFixed(1)}</small></div>
     <div class="hx-p-sat"><button type="button" class="dugme" data-izo="bitir">Bitti</button></div>`;
 }
+/* altıgen: sürükleme bir altıgenin ortasında başlar, başka birinin ortasında biter; nx, ny aradaki sütun ve satır.
+   Satır sayısı tekse ortalar yarım sütun kayar: sütun payı, satırlardan bulunan boya en yakın olana göre seçilir */
+function agOturt(H, b) {
+  const s = agSatir(agT(H)), A = s ? [b.ax, b.ay] : [b.ay, b.ax], du = s ? b.w : b.h, dv = s ? b.h : b.w, mu = s ? b.nx : b.ny, mv = s ? b.ny : b.nx, h0 = dv / mv / AG_K;
+  const m = (mv % 2 ? [mu - 0.5, mu + 0.5] : [mu]).filter(q => q > 0).sort((x, y) => Math.abs(du / x - h0) - Math.abs(du / y - h0))[0] || mu, h = Math.max(10, Math.round((du + dv) / (m + mv * AG_K) * 100) / 100);
+  const [u, v] = A, n = Math.max(0, Math.floor((v - AG_D * h) / (AG_K * h) + 0.25)), ov = v - AG_D * h - n * AG_K * h, t = s ? 'r' : 'q'; let ou = (u - (agKayik(n, t) ? 1 : 0.5) * h) % h; if (ou > h / 2) ou -= h; if (ou < -h / 2) ou += h; const y = q => Math.round(q * 100) / 100;
+  H.altigen = t; H.hucre = h; H.ox = y(s ? ou : ov); H.oy = y(s ? ov : ou); H.izgara = true; H.duvarSurum = (H.duvarSurum || 0) + 1; HS.gorA = ''; kayitEkle({ kim: 'DM', ne: '📐 Izgara oturtuldu', detay: `altıgen ${h} px`, toplam: '📐' }); dmKaydet(); hrDmYenile();
+}
 function izUygula(b) {
   const H = hrDm();
+  const T = agT(H); if (T) { agOturt(H, b); return; }
   const hx = b.w / b.nx, hy = b.h / b.ny; const h = Math.max(10, Math.round(((hx + hy) / 2) * 100) / 100);
   const md = (v, m) => ((v % m) + m) % m;
   H.hucre = h; H.ox = Math.round(md(b.x, h) * 100) / 100; H.oy = Math.round(md(b.y, h) * 100) / 100; H.izgara = true;
@@ -536,7 +549,7 @@ if (typeof hxBas === 'function') {
       const w = Math.abs(bx - ax), h = Math.abs(by - ay);
       if (w < 8 || h < 8 || ev.type === 'pointercancel') { on.remove(); return; }
       const g = +hrDm().hucre || 50;
-      IZ.kutu = { x: Math.min(ax, bx), y: Math.min(ay, by), w, h, nx: Math.max(1, Math.round(w / g)), ny: Math.max(1, Math.round(h / g)) };
+      IZ.kutu = { x: Math.min(ax, bx), y: Math.min(ay, by), ax, ay, w, h, nx: Math.max(1, Math.round(w / g / (agT(hrDm()) && !agSatir(agT(hrDm())) ? AG_K : 1))), ny: Math.max(1, Math.round(h / g / (agSatir(agT(hrDm())) ? AG_K : 1))) };
       setTimeout(() => on.remove(), 1200);
       k.classList.remove('iz-dar'); hxPanelYaz(k, 'izo', izPanelHTML(IZ.kutu));
       const i = k.querySelector('[data-izo-n="x"]'); if (i) { i.focus(); i.select(); }

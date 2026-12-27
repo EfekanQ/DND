@@ -517,7 +517,7 @@ b.d { border-color: transparent; }
     <li><b>📝 Notlarım:</b> sayfanın üstündeki <b>📝 Notlarım</b> düğmesi (telefonda <b>☰</b> menüsünde) kendi not defterinizi açar (bağlı olmasanız da çalışır). <b>＋ Yeni not</b> ile başlık ve metin yazın, türünü seçin (Kişi, Yer, Görev, İpucu, Eşya); yazdıkça kendiliğinden kaydedilir. Arama kutusu ve tür düğmeleriyle süzün, önemli notu <b>📌 Üste sabitle</b>yin, hepsini <b>⬇ .txt</b> olarak indirin. Notlar yalnızca bu tarayıcıda saklanır.</li>
     <li><b>👁 DM ile paylaş</b> işaretli notlar çevrimiçi oturumda DM'e gider; DM okur ama değiştiremez. İşareti kaldırırsanız DM'in ekranından da kalkar.</li>
     <li><b>📺 DM bir şey gösterince</b> (mektup, harita parçası, portre…) ekranınızda büyük bir pencere açılır; × ya da Esc ile kapatın, sonra Bildiklerimiz'den tekrar açabilirsiniz.</li>
-    <li><b>📏 Ölç:</b> haritanın sol çubuğundaki Ölç ile <b>Cetvel</b>i seçip iki kare arasını sürükleyin; mesafe ft olarak çıkar. Küre / küp / koni / çizgi düğmeleriyle bir alan şablonu koyup içine kimlerin girdiğini görebilirsiniz (koni ve çizgi jetonunuzdan başlar).</li>
+    <li><b>📏 Ölç:</b> haritanın sol çubuğundaki Ölç ile <b>Cetvel</b>i seçip iki kare arasını sürükleyin; mesafe ft olarak çıkar. Sürüklerken <kbd>Boşluk</kbd> ya da sağ tık köşe ekler; yol zorlu araziden geçiyorsa yürüyüş bedeli de yazar. Küre / küp / koni / çizgi düğmeleriyle bir alan şablonu koyup içine kimlerin girdiğini görebilirsiniz (koni ve çizgi jetonunuzdan başlar).</li>
   </ul>
 
   <h2>Neler kendiliğinden eşitlenir?</h2>
@@ -544,7 +544,14 @@ b.d { border-color: transparent; }
   </ol>
 
   <h2>🪜 Merdivenler</h2>
-  <p>DM bir merdiven koyduysa jetonunuzu yanına getirin (en fazla 5 ft), merdivene tıklayın ve <b class="d">🪜 Buradan geç</b> deyin. Yoldaşlarınız da sizinle gelir. Savaştayken yalnızca kendi sıranızda geçebilirsiniz.</p>
+  <p>DM bir merdiven koyduysa jetonunuzu yanına getirin (en fazla 5 ft), merdivene tıklayın ve <b class="d">🪜 Buradan geç</b> deyin. Yoldaşlarınız da sizinle gelir. Savaştayken yalnızca kendi sıranızda geçebilirsiniz. Merdiven birkaç kata çıkıyorsa her kat için ayrı düğme görünür.</p>
+  <h2>🕳 Balkon, çukur ve uçmak</h2>
+  <ul>
+    <li>Zemini olmayan bir yerden (balkon, merdiven boşluğu) alt kat ve gördüğünüz kişiler görünür. Jetonun üstündeki <b>↓ 10 ft</b> ne kadar aşağıda olduğunu yazar; hedef seçebilir, saldırabilirsiniz. Uzaklıklar yüksekliği de sayar.</li>
+    <li>Jetonunuzu boşluğun üstüne bırakırsanız ne yapacağınız sorulur: <b class="d">⬇ Atla</b> (10 ft başına 1d6 hasar ve Yerde), <b class="d">🪢 Hasarsız in</b> (ip ya da büyü; DM görür) ya da uçabiliyorsanız <b class="d">🪽 Uçarak geç</b>.</li>
+    <li>Uçabilen karakterin haritasında <b>▲ Yüksel</b> ve <b>▼ Alçal</b> düğmeleri çıkar (kısayol <kbd>E</kbd> ve <kbd>Q</kbd>). Her basış 5 ft'tir ve hareketinizden düşer; boşluktan geçerek kat değiştirebilirsiniz.</li>
+    <li>Bir binanın çatısı, altına girince sizin için açılır.</li>
+  </ul>
 
   <h2>⌨ Kısayollar</h2>
   <p>Klavyede <b>?</b> tuşuna basın ya da haritanın üstündeki <b class="d">⌨ Kısayollar</b> düğmesine tıklayın. Jetonunuzu ok tuşlarıyla da yürütebilirsiniz.</p>
@@ -702,7 +709,7 @@ b.d { border-color: transparent; }
     <li><b class="d">✋ Taşı</b>: jetonları sürükleyin, boş yeri sürükleyerek haritayı kaydırın.</li>
     <li><b class="d">✏ Çiz</b>: kalem, silgi, renk, kalınlık ve çizimleri silme. Oyuncular da kullanabilir.</li>
     <li><b class="d">📦 Yerleştir</b>: sandık, çadır gibi eşyalar ve işaretler.</li>
-    <li><b class="d">👁 Görüş</b>: savaş sisi, duvar ve kapı, zindan odaları.</li>
+    <li><b class="d">👁 Görüş</b>: savaş sisi, duvar ve kapı, zindan odaları, katlar ve boşluk.</li>
   </ul>
   <p>Haritanın altında (telefonda üstünde) <b>sahne sekmeleri</b> yan yana, küçük resimleriyle dizilir: bir sekmeye tıklayınca o sahne açılır, <b>＋ Yeni sahne</b> şu anki haritayı kaydedip boş bir sahne açar, çift tıklama adını değiştirir. Klavyede <kbd>Alt</kbd> + <kbd>←</kbd> / <kbd>→</kbd> ile önceki ya da sonraki sahneye geçilir. Telefonda pencereler ekranın altından açılır.</p>
   <p><b>Pencereleri taşımak:</b> açılan her pencereyi (Karşılaşma, Jetonlar, Harita, duvar, ışık, iğne, zar takibi, oyuncunun inisiyatif listesi ve tepki kartları…) başlığından tutup sürükleyin. Çoğunun yeri hatırlanır; <b>başlığa çift tıklayınca</b> ilk yerine döner. Telefon genişliğinde pencereler sabittir.</p>
@@ -781,7 +788,7 @@ b.d { border-color: transparent; }
 
   <h2>📏 Ölçüm, alan büyüleri ve alandan hasar</h2>
   <ol>
-    <li>Sol araç çubuğunda <b class="d">📏 Ölç</b>'e basın. <b>Cetvel</b> seçiliyken haritada iki kare arasını sürükleyin: mesafe ft ve kare olarak, çapraz ağırlıklı "5-10-5" hesabıyla birlikte görünür.</li>
+    <li>Sol araç çubuğunda <b class="d">📏 Ölç</b>'e basın. <b>Cetvel</b> seçiliyken haritada iki kare arasını sürükleyin: mesafe ft ve kare olarak, çapraz ağırlıklı "5-10-5" hesabıyla birlikte görünür. Sürüklerken <kbd>Boşluk</kbd> ya da sağ tık köşe ekler; zorlu arazi ayrıca toplanır.</li>
     <li>Aynı menüde <b>Alan boyu</b>nu (ft) yazıp <b>Küre, Küp, Koni</b> ya da <b>Çizgi</b>'ye basın; fareyle şablonu gezdirip tıklayın. Koni ve çizgi, inisiyatifte <b>sıradaki</b> yaratığın jetonundan başlar ve fareye döner. Esc vazgeçer.</li>
     <li>Tıklayınca <b>💥 hasar paneli</b> açılır: alandaki jetonlar işaretli gelir. Hasar zarını (ör. 8d6), türünü, kurtarma yeteneğini ve ZS'yi girin; "Başaranlar yarım hasar alır" işaretini seçin.</li>
     <li><b class="d">🎲 Zarları at ve uygula</b>: hasar bir kez atılır; canavarların kurtarması otomatik atılır, çevrimiçi oyuncular kendi ekranında atar, çevrimdışı oyuncular için otomatik atılır. Her sonuç zar kaydına düşer. İsterseniz alan tur sonuna kadar haritada kalır.</li>
@@ -823,6 +830,7 @@ b.d { border-color: transparent; }
     <li><b>Normal kapılar</b> (resimde kahverengi çubuk): oyuncular da görür. Zindan uygulanınca hepsi <b>kapalı</b> başlar ve görüşü keser. <b>✋ Taşı</b> seçiliyken kapının üstüne tıklayın: açılır (DM ekranında yeşil olur), tekrar tıklayınca kapanır. Oyuncular kapalı kapının arkasını göremez.</li>
     <li><b>Gizli kapılar</b> (kesikli çerçeveli kare): yalnızca DM görür; oyuncular için orası duvardır ve görüşü keser. Oyuncular ararken Bilgelik (Algı) ya da Zekâ (Araştırma) ile bulursa kareye ✋ ile tıklayın ve <b class="d">🔍 Bulundu: kapıyı aç</b>'a basın; geçit açılır, oyuncular da görür. <b>🗑 Kaldır</b> işareti siler.</li>
     <li><b>Tuzaklar</b> (⚠) da aynı şekilde: tıklayıp açıklamasını okuyun; fark edilince <b>Oyunculara göster</b>, etkisiz kalınca <b>Kaldır</b>.</li>
+    <li><b>Üstüne basınca:</b> bir oyuncu tuzağa, bir jeton aleve, zehirli buluta, ağa, yağa ya da buza girince haritanın üstünde uyarı çıkar. <b class="d">🎲 Uygula…</b> kurtarmayı attırır, hasarı ve durumu verir. Zarı, kurtarmayı ve KZ'yi işaretin penceresindeki <b>Üstüne basınca ne olsun</b> bölümünden ayarlayın; uyarıyı oradan kapatabilirsiniz.</li>
     <li>Kapıların açılıp kapanması savaş sisi açıkken işe yarar. Bu özellikten önce uygulanmış zindanlarda kapılar düz resimdir: zindanı yeniden uygulayın ya da 🧱 Duvar ve kapı panelindeki 🚪 ile kapıyı kendiniz çizin.</li>
   </ul>
 
@@ -852,6 +860,13 @@ b.d { border-color: transparent; }
     <li>Az kaydıysa <b>İnce ayar</b> okları (1 px) ve −/＋ (kare boyu) ile düzeltin, <b>Bitti</b> deyin.</li>
   </ol>
 
+  <h2>⬡ Altıgen ızgara</h2>
+  <ul>
+    <li><b class="d">🗺 Harita</b> penceresinin <b class="d">📐 Izgara</b> bölümünde <b>Izgara biçimi</b> listesinden altıgeni seçin: sivri ucu ya da düz kenarı üstte. Her altıgen 5 ft sayılır; jetonlar, mesafe, büyü alanları, sis ve katlar buna göre çalışır.</li>
+    <li>Dolu bir haritada da değiştirebilirsiniz: jetonlar ve eşyalar en yakın hücreye oturur, bağlı katlar birlikte değişir.</li>
+    <li>Altıgen <b>rastgele zindan</b> için ızgarayı zindan penceresinden seçin.</li>
+  </ul>
+
   <h2>📍 Haritada işaret etmek ve ✉ gizli mesaj</h2>
   <ul>
     <li><b>📍 İşaret:</b> haritada boş bir yere yarım saniye basılı tutun; o noktada herkesin ekranında adınızla halkalar yanıp söner. DM de oyuncular da yapabilir. Harita penceresi kapalı olana bildirim gider.</li>
@@ -876,7 +891,7 @@ b.d { border-color: transparent; }
 
   <h2>Harita</h2>
   <ol>
-    <li><b class="d">🗺 Harita</b> penceresinden <b class="d">Harita resmi yükle</b> ile bir resim seçin ya da boş ızgarayı kullanın.</li>
+    <li><b class="d">🗺 Harita</b> penceresinden <b class="d">Harita resmi yükle</b> ile bir resim seçin ya da boş ızgarayı kullanın. Dosya adında kare sayısı (ör. <b>24x31</b>) yazıyorsa kareler kendiliğinden oturur.</li>
     <li>"Kare (px)" ve "Kaydır X / Y" ile ızgarayı resimdeki karelere oturtun (her kare 5 ft).</li>
     <li>İnisiyatifteki herkes jeton olur: canavar kırmızı, oyuncu mavi, sıradaki sarı halkalı. Büyük yaratıklar 2×2, Devasa 3×3 kare kaplar.</li>
     <li>Jetonları sürükleyin; mesafe ft olarak görünür. 👁 / 🚫 ile bir canavarı oyunculardan gizleyin.</li>
@@ -902,6 +917,32 @@ b.d { border-color: transparent; }
     <li>Merdivene tıklayın, geçecek oyuncuları işaretleyip <b class="d">🪜 Geçir</b> deyin. Shift ile seçtiğiniz yaratıklar da geçer.</li>
   </ol>
   <p>Grup ayrılabilir: herkes kendi bulunduğu katı görür, sahne sekmelerinde hangi katta kaç kişi olduğu yazar. <b class="d">📺 Herkesi bu haritaya getir</b> ayrılığı bitirir. Oyuncuların merdiveni kendi başlarına kullanmasını istemiyorsanız merdivenin penceresindeki kutunun işaretini kaldırın.</p>
+  <p><b>Asansör:</b> merdivenin penceresinde <b>🛗 Asansör gibi başka kata da çıksın</b> ile birden çok kat bağlayın. <b>Geçit:</b> "Gittiği yer" listesinden <b>↔ Bu haritada başka bir nokta</b> seçilirse aynı haritada iki nokta arasında geçiş olur.</p>
+  <h3>🏢 Üst üste katlar: balkon, boşluk, çukur</h3>
+  <ol>
+    <li><b class="d">👁 Görüş</b> › <b class="d">🏢 Katlar ve boşluk</b>'u açın. <b>＋ Üst kat</b> ya da <b>＋ Alt kat</b> deyin; pencere üç adımda yürütür.</li>
+    <li><b>Resim:</b> katın harita resmini seçin (resimsiz de eklenir, var olan bir sahne de seçilir). Zemini olmayan yeri <b>saydam</b> olan PNG ya da WebP seçerseniz boşluk kendiliğinden açılır.</li>
+    <li><b>Hizala:</b> aynı ölçüdeki resimler kendiliğinden üst üste oturur. Oturmadıysa haritayı sürükleyin ya da okları kullanın.</li>
+    <li><b>Boşluk:</b> bulunanı düzeltin ya da <b>⬜ Alan</b> ile kendiniz çizin; <b>🪄 Duvarların içi</b> kapalı bir odayı tek tıkla seçer. <b>🪜 Merdiven koy</b> iki kata birden merdiven koyar.</li>
+  </ol>
+  <p>Boşluktan alt katın haritası, ışığı ve oradaki jetonlar görünür; aşağıdakiler de kenarda duranları ve uçanları görür. Savaş sisinde <b>Görüş hattı</b> açıksa bu, duvarlara ve ışığa göre hesaplanır. Zeminin altındaki jetonlar oyunculara hiç gönderilmez. Haritanın sağındaki düğmelerle katlar arasında gezinin; yanındaki sayı o kattaki jetonlardır.</p>
+  <ul>
+    <li><b>Düşme:</b> boşluğa basan için oyuncuya ne yapacağı, siz taşıdıysanız size sorulur: düşür (hasar ve Yerde kendiliğinden), hasarsız indir, uçuyor, geri al. Uçma hızı olan yaratık kendiliğinden havada kalır. Alt kat seçilmemişse boşluk 10 ft'lik bir çukurdur.</li>
+    <li><b>Yükseklik:</b> jetona tıklayıp <kbd>E</kbd> ile 5 ft yükseltin, <kbd>Q</kbd> ile alçaltın. <b class="d">Jetonlar</b> penceresinde <b>⋯</b> › <b class="d">🪽 Yükseklik</b> yüksekliği gösterir, uçuşu kesilen jetonu düşürür ve jetona <b>halka</b> (aura, tehdit alanı) ekler.</li>
+    <li><b>Büyü alanları:</b> boşluğun üstüne konan alan alt katta patlar; yalnızca yüksekliği de yetenler etkilenir.</li>
+    <li><b>🏠 İç mekân:</b> aynı panelde iç mekân olarak çizilen yere yağmur, kar ve sis girmez.</li>
+  </ul>
+  <h3>🎯 Tetikli bölge: biri girince bir şey olsun</h3>
+  <ol>
+    <li><b class="d">📦 Yerleştir</b> › <b class="d">🎯 Tetikli bölge</b> deyip haritada alanı sürükleyin; penceresi açılır.</li>
+    <li>Kimin (bir oyuncu ya da herhangi biri) ve ne yapınca (girince, çıkınca, turunu içeride bitirince) tetikleyeceğini seçin.</li>
+    <li>Olayları ekleyin: <b>💬</b> yazı göster, <b>💥</b> hasar, kurtarma ve durum, <b>🔗</b> kapı, ışık, ses, gizli yaratık ya da işareti aç/kapat (<b>👆 Haritadan seç</b> ile üstüne tıklayın), <b>🌀</b> başka yere ya da kata ışınla, <b>🎬</b> ekran etkisi.</li>
+    <li><b>▶ Dene</b> olayları hemen çalıştırır. <b>Yalnızca bir kez çalışsın</b> işaretliyse bölge sonra kapanır, <b>↺ Yeniden kur</b> ile açılır.</li>
+  </ol>
+  <p>Bölgeyi yalnızca siz görürsünüz; sonradan değiştirmek için ✋ ile üstüne tıklayın. Havadaki jetonlar tetiklemez.</p>
+  <h3>🏠 Çatı ve ağaç tepesi</h3>
+  <p><b class="d">📦 Yerleştir</b> › <b class="d">🏠 Çatı ve üst görsel</b> ile arka planı saydam bir resim ekleyin; sürükleyerek taşıyın, köşesinden boyutlandırın. Dosya adında "6x4" gibi kare sayısı varsa boyu kendiliğinden ayarlanır. <b>Çatı</b>, altına biri girince grup için bütünüyle açılır; kapalıyken içerideki yaratıklar oyunculara gönderilmez. <b>Ağaç tepesi</b> yalnızca geçenin çevresinde açılır.</p>
+  <p><b>🎬 Ekran etkisi:</b> haritanın gün ve hava penceresindeki düğmeler oyuncuların haritasını sarsar, şimşek çaktırır, karartır ya da açar.</p>
 
   <h3>🕰 Tarih, saat ve hava durumu</h3>
   <ol>
@@ -914,15 +955,22 @@ b.d { border-color: transparent; }
   <p>Oyuncular aynı saati, havayı ve efekti kendi haritalarında görür.</p>
   <h3>📦 Eşya yerleştirmek</h3>
   <ol>
-    <li>Sol araç çubuğunda <b class="d">📦</b>'ye basın; açılan listeden eşyayı seçin (kutu, hazine, fıçı, çadır, kamp ateşi, yatak, kapı, merdiven, ağaç, kaya, araba...).</li>
+    <li>Sol araç çubuğunda <b class="d">📦</b>'ye basın; eşyalar kamp, ev, aydınlatma, depo ve hazine, yiyecek, silah, zindan, doğa, şehir ve hayvan diye bölümlere ayrılmıştır. Üstteki kutudan adıyla da arayabilirsiniz.</li>
     <li>Haritada kareye tıklayın; art arda birden çok koyabilirsiniz.</li>
     <li><b class="d">✋</b> moduna dönüp eşyaya tıklayın: <b>− / +</b> boyut, <b>⟳</b> 90° döndür, <b>👁 / 🚫</b> oyunculardan gizle, <b>🗑</b> sil (ya da Delete). Köşedeki mavi tutamağı sürükleyerek istediğiniz boyuta getirin; eşyayı sürükleyerek taşıyın.</li>
+    <li><b>Kendi eşyanız:</b> listede olmayan bir şey için <b class="d">Benim</b> bölümünü açın; adını yazın, resim seçin ya da bir simge yazın, boyunu verin. Listenize eklenir ve her haritada kullanılır. Oyuncular da resmini görür.</li>
+  </ol>
+  <h3>🏠 Çatı ve ağaç tepesi</h3>
+  <ol>
+    <li><b class="d">📦 Yerleştir</b> › <b class="d">🏠 Çatı ve üst görsel</b> penceresinden hazır çatılardan, tentelerden ya da ağaç tepelerinden birine basın; haritaya konur. İsterseniz kendi görselinizi yükleyin (arka planı saydam PNG ya da WebP).</li>
+    <li>Sürükleyerek yerine oturtun, köşesinden boyutlandırın. Jetonların üstünde durur; altına giren oyuncuya açılır.</li>
   </ol>
   <h3>💡 Işığı ayarlamak</h3>
   <ol>
     <li>Kamp ateşi, fener, mum ya da <b>💡 Işık kaynağı</b> eşyasını haritaya koyun (Işık kaynağının simgesini yalnızca siz görürsünüz; oyuncular ışığını görür). Kutu, kristal gibi başka eşyalar da ışık verebilir.</li>
     <li><b class="d">✋</b> ile eşyaya tıklayıp <b class="d">💡</b>'ye basın. Hazır ışıklardan seçin (mum, meşale, fener, hedefli fener, büyülü mavi…) ya da kendiniz ayarlayın: parlak ve loş yarıçap, yayılma açısı, yön, güç, renk, canlandırma (titreme, nabız, yanıp sönme) ve hızı.</li>
     <li><b>🌑 Söndür / 🔥 Yak</b> ışığı kapatıp açar, <b>↺</b> ilk hâline döndürür. Işık duvarlarda ve kapalı kapılarda kesilir.</li>
+    <li><b>Yerden yükseklik</b> avize ya da kule feneri içindir: yüksekteki ışık alçak duvarları aşar ama yerde daha dar bir çevreyi aydınlatır.</li>
   </ol>
   <h3>🔊 Haritada bir yerden ses gelmesi</h3>
   <ol>
@@ -942,13 +990,15 @@ b.d { border-color: transparent; }
   <h3>🏰 Rastgele zindan üretici</h3>
   <ol>
     <li><b class="d">🗺 Harita</b> penceresinde <b class="d">🏰 Rastgele zindan</b>'a basın.</li>
-    <li>Hazır bir zindan hemen çıkar. İsterseniz boyutu, oda sayısını, oda içeriğini ve ışığı değiştirin; önizleme yenilenir (elle not yazdıysanız zindan korunur). <b class="d">⚙ Daha fazla ayar</b> altında: oda boyutu, koridor uzunluğu ve genişliği, düzen (düz / çatallı / dengeli / kıvrımlı), kapı yoğunluğu, oda şekli (kare / düzensiz / yuvarlak, birden çok seçilebilir) ve pürüzlülük (ağırda mağara gibi olur).</li>
+    <li>Hazır bir zindan hemen çıkar. İsterseniz boyutu, oda sayısını, <b>kat sayısını</b> (1–3), <b>ızgarayı</b> (kare / altıgen), oda içeriğini ve ışığı değiştirin; önizleme yenilenir (elle not yazdıysanız zindan korunur). <b class="d">⚙ Daha fazla ayar</b> altında: oda boyutu, koridor uzunluğu ve genişliği, düzen (düz / çatallı / dengeli / kıvrımlı), kapı yoğunluğu, oda şekli (kare / düzensiz / yuvarlak, birden çok seçilebilir) ve pürüzlülük (ağırda mağara gibi olur).</li>
     <li><b class="d">🎲 Başka bir tane</b>: aynı ayarlarla yeni bir zindan çizer.</li>
     <li><b class="d">✔ Haritaya koy</b>: zindan harita resmi olur. İşaretliyse oyuncular giriş odasına (<b>G</b>), inisiyatifteki yaratıklar diğer odalara yerleştirilir. Eski haritanın eşyaları, iğneleri ve bekleyen yaratıkları silinir; saklamak için önce sahne olarak kaydedin.</li>
   </ol>
   <ul>
     <li><b>⏸ Yaratıklar:</b> üretilen yaratıklar kendi odalarında beklemede durur, savaşa girmez. Oyuncular odaya gelince 🏰 Zindan odaları panelinde o odanın <b class="d">⚔ sayı</b> düğmesine basın. Zindanın sahibi efsaneviyse "ininde" işaretli gelir.</li>
-    <li><b>🔥 Işık:</b> zifiri karanlık, tek tük meşale ya da aydınlık. Meşalenin simgesini yalnızca siz görürsünüz, ışığını herkes görür.</li>
+    <li><b>🔥 Işık:</b> zifiri karanlık, tek tük meşale ya da aydınlık. Meşaleleri ve ışıklarını herkes görür.</li>
+    <li><b>🏢 Katlar:</b> birden çok kat seçerseniz alt katlar "1. bodrum", "2. bodrum" adıyla bağlı sahneler olarak kurulur. Merdivenler eşlidir; çöken zeminden alt kat görünür, içine düşen aşağıya iner.</li>
+    <li><b>🪑 Oda eşyaları:</b> odalar kitaplık, kiler, yatakhane gibi temalara göre eşyayla dolar. <b class="d">⚙ Daha fazla ayar</b> altından azaltılır ya da kapatılır.</li>
     <li><b>🌊 Ses:</b> çeşme ve çukur olan odaya yaklaşınca su sesi duyulur.</li>
     <li><b>Görüş:</b> sisliyken duvarlar ve kapalı kapılar görüşü keser. İşareti kaldırırsanız girilen oda tümüyle açılır.</li>
   </ul>
@@ -971,15 +1021,19 @@ b.d { border-color: transparent; }
     <tr><td>🧱 Duvar, 🚪 kapalı kapı</td><td>Keser</td><td>Geçilmez</td></tr>
     <tr><td>🪟 Pencere</td><td>Ötesinde yalnızca 10 ft görünür</td><td>Geçilmez</td></tr>
     <tr><td>🫧 Görünmez duvar</td><td>Ötesi görünür</td><td>Geçilmez</td></tr>
+    <tr><td>🔀 Tek yönlü</td><td>Oklu taraftan bakan görür, öbür taraftan görünmez</td><td>Geçilmez</td></tr>
     <tr><td>👻 Sahte duvar (illüzyon)</td><td>Keser</td><td>Yürünebilir</td></tr>
     <tr><td>🌲 Ağaçlık</td><td>İlk çizginin arkası görünür, ikincisinin görünmez</td><td>Yürünebilir</td></tr>
   </table>
+  <p><b>Kilitli kapı:</b> <kbd>Shift</kbd> ile kapıya tıklayınca kilitlenir (kırmızı görünür); kilitli kapıyı açmadan önce size sorulur.</p>
+  <p><b>↕ Yükseklik sınırı:</b> 🧱 panelindeki bu bölümde duvarın altını ve üstünü ft olarak yazın; boş bırakılan taraf sınırsızdır. Üstü 5 ft olan duvarın ardı görünür ama yürünerek geçilmez, üstünden uçulur. Altı 10 ft olan duvarın (köprü, kemer) altından görülür ve geçilir. Çizili bir duvara vermek için <b>↕ Duvara uygula</b> ile üstüne tıklayın; sınırlı duvarlar kesikli çizilir.</p>
   <p>Oyuncular jetonlarını duvarın ya da kapalı kapının içinden geçiremez; siz her jetonu istediğiniz yere taşıyabilirsiniz. Bu kuralı 🧱 panelindeki <b>"Oyuncular duvardan ve kapalı kapıdan geçemesin"</b> işaretinden kapatabilirsiniz.</p>
   <h3>📥 Foundry ya da Dungeondraft haritası aktarmak</h3>
   <ol>
     <li><b class="d">🗺 Harita</b> penceresinde <b class="d">📥 Foundry haritası aktar</b>'a basın.</li>
-    <li><b>Foundry:</b> sahneye sağ tıklayıp Export Data ile aldığınız .json dosyasını ve harita resmini birlikte seçin (resim .json'un içinde olmaz). <b>Dungeondraft / Universal VTT</b> (.dd2vtt, .uvtt, .df2vtt): tek dosya yeter.</li>
-    <li>Harita yeni sahne olarak açılır; duvarlar, kapılar, pencereler, ışıklar, tanınan sesler ve not iğneleri (oyunculardan gizli) gelir. Yalnızca kare ızgaralı sahneler desteklenir; jetonlar aktarılmaz.</li>
+    <li><b>Foundry:</b> sahneye sağ tıklayıp Export Data ile aldığınız .json dosyasını ve harita resmini birlikte seçin (resim .json'un içinde olmaz). Çok katlı sahnede her katın resmini, varsa çatı ve karo resimlerini de seçin; adlarından eşleşirler. <b>Dungeondraft / Universal VTT</b> (.dd2vtt, .uvtt, .df2vtt): tek dosya yeter.</li>
+    <li>Harita yeni sahne olarak açılır; duvarlar (tek yönlüler dahil), kapılar (gizli ve kilitli olanlar da), pencereler, ışıklar, karanlık alanlar, hava durumu, tanınan sesler ve not iğneleri (oyunculardan gizli) gelir. Karesi 10 ft olan sahneler 5 ft'lik karelere bölünür. Kare ve altıgen ızgaralı sahneler açılır; video haritalar desteklenmez.</li>
+    <li>Katlar üst üste bağlı sahneler olur; duvar, ışık ve karolar kendi katına yerleşir, resimlerin saydam yerleri boşluk olur. Bölgelerden ışınlama, kat değiştirme, yazı, zorlu arazi, karanlık ve hava engeli gelir. Jetonlar, çizimler ve makrolar aktarılmaz; alınmayanlar sonunda yazılır.</li>
   </ol>
   <h3>🌫 Savaş sisi</h3>
   <ol>

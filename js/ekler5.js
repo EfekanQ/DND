@@ -155,24 +155,24 @@ if (!E5_DM && typeof ozAt === 'function') {
 
 /* ======================= 3) duvarlardan geçiş (oyuncu jetonu) ======================= */
 /* true: eski kareden yeni kareye makul uzunlukta yürünebilir yol yok. Sahte duvar ve ağaçlık geçişi engellemez. */
-function dvYolEngel(H, eski, yeni, boy) {
+function dvYolEngel(H, eski, yeni, boy, z) {
   if (H.duvarEngel === false || !Array.isArray(eski)) return false;
-  const kay = Math.floor(((boy || 1) - 1) / 2); const x0 = eski[0] + kay, y0 = eski[1] + kay, x1 = yeni[0] + kay, y1 = yeni[1] + kay;
+  const T = agT(H), kay = Math.floor(((boy || 1) - 1) / 2), [mx0, my0] = agM(eski[0] + kay, eski[1] + kay, T); const x0 = eski[0] + kay, y0 = eski[1] + kay, x1 = yeni[0] + kay, y1 = yeni[1] + kay;
   if (x0 === x1 && y0 === y1) return false;
-  const D = (H.duvarlar || []).filter(d => !(d.k && d.a) && d.t !== 'sahte' && d.t !== 'agac' && dvUzaklik(x0 + 0.5, y0 + 0.5, d) >= 0.02);
+  const D = (H.duvarlar || []).filter(d => !(d.k && d.a) && d.t !== 'sahte' && d.t !== 'agac' && (!d.yt || ktGovde(d, z, boy)) && dvUzaklik(mx0, my0, d) >= 0.02);
   const gk = (H.isaretler || []).some(m => m.t === 'gkapi' && m.gizli); let opak = H.zindan || gk ? hsOpak(H) : null;
   if (opak && opak(y0 * 1000 + x0)) opak = null; // kayanın içinde başlayan jeton takılı kalmasın
   if (!D.length && !opak) return false;
   const K = new Map(); D.forEach(d => { for (let y = Math.floor(Math.min(d.y1, d.y2)) - 1; y <= Math.max(d.y1, d.y2) + 1; y++) for (let x = Math.floor(Math.min(d.x1, d.x2)) - 1; x <= Math.max(d.x1, d.x2) + 1; x++) { const a = y * 1000 + x; if (!K.has(a)) K.set(a, []); K.get(a).push(d); } });
-  const adim = (x, y, X, Y) => X >= 0 && Y >= 0 && !(opak && opak(Y * 1000 + X)) && !(K.get(y * 1000 + x) || []).some(d => hsKesisir(x + 0.5, y + 0.5, X + 0.5, Y + 0.5, d.x1, d.y1, d.x2, d.y2));
-  const duz = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); const sinir = Math.max(6, Math.min(duz + 30, Math.ceil(duz * 1.5) + 1));
+  const adim = (x, y, X, Y) => { if (X < 0 || Y < 0 || (opak && opak(Y * 1000 + X))) return false; const p = agM(x, y, T), q = agM(X, Y, T); return !(K.get(Math.floor(p[1]) * 1000 + Math.floor(p[0])) || []).some(d => hsKesisir(p[0], p[1], q[0], q[1], d.x1, d.y1, d.x2, d.y2)); };
+  const duz = agU(x0, y0, x1, y1, T); const sinir = Math.max(6, Math.min(duz + 30, Math.ceil(duz * 1.5) + 1));
   const gor = new Set([y0 * 1000 + x0]); let uc = [[x0, y0]];
   for (let n = 0; n < sinir && uc.length; n++) {
     const son = [];
-    for (const [x, y] of uc) for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
-      const X = x + a, Y = y + b, m = Y * 1000 + X; if ((!a && !b) || gor.has(m) || !adim(x, y, X, Y)) continue;
+    for (const [x, y] of uc) for (const [X, Y] of agKomsu(x, y, T)) {
+      const m = Y * 1000 + X; if (gor.has(m) || !adim(x, y, X, Y)) continue;
       if (X === x1 && Y === y1) return false;
-      if (Math.max(Math.abs(x1 - X), Math.abs(y1 - Y)) > sinir - n - 1) continue;
+      if (agU(X, Y, x1, y1, T) > sinir - n - 1) continue;
       gor.add(m); son.push([X, Y]);
     }
     uc = son;
@@ -183,7 +183,7 @@ function dvYolEngel(H, eski, yeni, boy) {
 function hrJetonRed(m) {
   const j = ES.harita && ES.harita.jetonlar.find(z => z.ad === m.ad); const x = +m.x, y = +m.y; if (!j || !Number.isFinite(x) || !Number.isFinite(y)) return;
   delete HR.bekleyen[j.ad];
-  const c = j.yoldas ? null : tpBaglam(); if (c && typeof ekoAl === 'function') { const E = ekoAl(c); E.ft = Math.max(0, (E.ft || 0) - Math.max(Math.abs(j.x - x), Math.abs(j.y - y)) * 5); ekoKaydet(c); }
+  const c = j.yoldas ? null : tpBaglam(); if (c && typeof ekoAl === 'function') { const E = ekoAl(c); E.ft = Math.max(0, (E.ft || 0) - agU(j.x, j.y, x, y, agT()) * 5); ekoKaydet(c); }
   j.x = x; j.y = y; hrOyYenile(); esBildirimGoster(m.k ? '🔒 DM bu jetonu kilitledi: şimdilik oynatamazsın.' : '🧱 Yol kapalı: oraya yürüyemiyorsun.');
 }
 if (E5_DM) document.addEventListener('change', e => { if (e.target.matches && e.target.matches('[data-dv-yapis]')) DVC.yapis = e.target.checked; });
@@ -200,28 +200,29 @@ const ISK_ANIM = { '': 'Sabit', titreme: 'Titreme (ateş)', nabiz: 'Nabız (büy
 const ISK_HAZIR = [['🕯 Mum', ISK_VARS.mum], ['🔥 Meşale', ISK_JETON.mesale], ['🏮 Fener', ISK_JETON.fener], ['🔦 Hedefli fener', { r: 60, l: 60, c: '#ffe2a0', s: '', aci: 60 }], ['🔮 Büyülü mavi', { r: 20, l: 20, c: '#5aa9ff', s: 'nabiz' }], ['☠ Lanetli yeşil', { r: 10, l: 20, c: '#6bdc5a', s: 'nabiz' }], ['🌋 Lav', { r: 15, l: 15, c: '#ff4a1c', s: 'titreme' }]];
 function iskTam(a) {
   a = a || {};
-  return { r: e5Say(a.r, 0, 120, 20), l: e5Say(a.l, 0, 120, 0), c: e5Renk(a.c, '#ffc46b'), aci: e5Say(a.aci, 15, 360, 360), yon: e5Say(a.yon, 0, 360, 0), s: ISK_ANIM[a.s] ? a.s : '', h: e5Say(a.h, 1, 3, 2), g: e5Say(a.g, 10, 100, 60), kapali: !!a.kapali };
+  return { r: e5Say(a.r, 0, 120, 20), l: e5Say(a.l, 0, 120, 0), c: e5Renk(a.c, '#ffc46b'), aci: e5Say(a.aci, 15, 360, 360), yon: e5Say(a.yon, 0, 360, 0), s: ISK_ANIM[a.s] ? a.s : '', h: e5Say(a.h, 1, 3, 2), g: e5Say(a.g, 10, 100, 60), yk: e5Say(a.yk, 0, 200, 5), kapali: !!a.kapali };
 }
 function iskEsya(x) { return x.isik || ISK_VARS[x.t] ? iskTam(Object.assign({}, ISK_VARS[x.t], x.isik)) : null; }
 function iskJeton(H, ad) { const t = (H.jetonIsik || {})[ad]; return t && ISK_JETON[t] ? iskTam(Object.assign({}, ISK_JETON[t], (H.jetonIsikA || {})[ad])) : null; }
 /* haritadaki yanan ışıklar: x,y = kaynağın karesi · cx,cy = merkez (kare birimi) · r = toplam yarıçap (kare) */
 function isListe(H) {
-  const L = [];
-  const ekle = (a, t, x, y, cx, cy, ek) => { const r = Math.round((a.r + a.l) / 5); if (!a.kapali && r > 0) L.push(Object.assign({ t, x, y, cx, cy, r, aci: a.aci, yon: a.yon, a }, ek)); };
-  (H.esyalar || []).forEach(x => { const a = iskEsya(x); if (!a) return; const w = +x.w || 1, h = +x.h || 1; ekle(a, x.t, x.x + Math.floor((w - 1) / 2), x.y + Math.floor((h - 1) / 2), x.x + w / 2, x.y + h / 2, { ozel: !!x.isik }); });
-  if (Object.keys(H.jetonIsik || {}).length) hrDmJetonlar().forEach(j => { if (j.dustu) return; const a = iskJeton(H, j.ad); if (!a) return; const b = j.boy || 1; ekle(a, 'j', j.x + Math.floor(b / 2), j.y + Math.floor(b / 2), j.x + b / 2, j.y + b / 2, { gizli: j.gizli, ozel: !!(H.jetonIsikA || {})[j.ad] }); });
+  const L = [], T = agT(H);
+  const ekle = (a, t, x, y, cx, cy, ek) => { if (a.yk > 5) { const q = v => v > a.yk - 5 ? Math.sqrt(v * v - (a.yk - 5) ** 2) : 0, p = q(a.r), u = q(a.r + a.l); a = Object.assign({}, a, { r: p, l: u - p }); } const r = Math.round((a.r + a.l) / 5); if (!a.kapali && r > 0) L.push(Object.assign({ t, x, y, cx, cy, r, aci: a.aci, yon: a.yon, a }, ek)); };
+  (H.esyalar || []).forEach(x => { const a = iskEsya(x); if (!a) return; const w = +x.w || 1, h = +x.h || 1, q = agEsya(x, T), cx = q[0] + w / 2, cy = q[1] + h / 2, c = T ? agH(cx, cy, T) : [x.x + Math.floor((w - 1) / 2), x.y + Math.floor((h - 1) / 2)]; ekle(a, x.t, c[0], c[1], cx, cy, { ozel: !!x.isik }); });
+  if (Object.keys(H.jetonIsik || {}).length) hrDmJetonlar().forEach(j => { if (j.dustu) return; const a = iskJeton(H, j.ad); if (!a) return; const b = j.boy || 1, o = agOrta(j, T), c = T ? agH(o[0], o[1], T) : [j.x + Math.floor(b / 2), j.y + Math.floor(b / 2)]; ekle(a, 'j', c[0], c[1], o[0], o[1], { gizli: j.gizli, ozel: !!(H.jetonIsikA || {})[j.ad] }); });
   return L;
 }
 function isKoniIcinde(I, dx, dy) { if (!dx && !dy) return true; const f = Math.abs(((Math.atan2(dy, dx) * 180 / Math.PI - I.yon) % 360 + 540) % 360 - 180); return f <= I.aci / 2 + 2; }
 /* ışığın duvarlarla kesilmiş biçimi: % cinsinden köşeler; kesilme yoksa ve tam daireyse '' */
 const ISP = new Map();
 function isPoly(H, I) {
+  const T = agT(H);
   const R = (I.a.r + I.a.l) / 5; const tam = I.aci >= 360;
-  const D = (H.duvarlar || []).filter(d => !(d.k && d.a) && !['gorunmez', 'pencere', 'agac'].includes(d.t) && Math.max(d.x1, d.x2) >= I.cx - R && Math.min(d.x1, d.x2) <= I.cx + R && Math.max(d.y1, d.y2) >= I.cy - R && Math.min(d.y1, d.y2) <= I.cy + R);
-  const gk = [...hsGizliKapilar(H)].filter(n => Math.abs(n % 1000 - I.cx) <= R + 1 && Math.abs(Math.floor(n / 1000) - I.cy) <= R + 1);
+  const D = (H.duvarlar || []).filter(d => !(d.k && d.a) && !['gorunmez', 'pencere', 'agac'].includes(d.t) && (!d.yt || ktDuvarda(d, I.a.yk)) && Math.max(d.x1, d.x2) >= I.cx - R && Math.min(d.x1, d.x2) <= I.cx + R && Math.max(d.y1, d.y2) >= I.cy - R && Math.min(d.y1, d.y2) <= I.cy + R);
+  const gk = [...hsGizliKapilar(H)].filter(n => { const m = agNM(n, T); return Math.abs(m[0] - 0.5 - I.cx) <= R + 1 && Math.abs(m[1] - 0.5 - I.cy) <= R + 1; });
   const opak = H.zindan || gk.length ? hsOpak(H) : null;
   if (tam && !D.length && !opak) return '';
-  const anahtar = [I.cx, I.cy, R, I.aci, I.yon, H.zindan ? H.zindan.resimId : '', gk.join(), D.map(d => [d.x1, d.y1, d.x2, d.y2].join()).join(';')].join('|');
+  const anahtar = [T, I.cx, I.cy, R, I.aci, I.yon, H.zindan ? H.zindan.resimId : '', gk.join(), D.map(d => [d.x1, d.y1, d.x2, d.y2].join()).join(';')].join('|');
   if (ISP.has(anahtar)) return ISP.get(anahtar);
   const bas = tam ? 0 : (I.yon - I.aci / 2) * Math.PI / 180, gen = (tam ? 360 : I.aci) * Math.PI / 180; const N = Math.max(8, Math.round(120 * gen / (2 * Math.PI)));
   const acilar = []; for (let i = 0; i <= N; i++) if (!tam || i < N) acilar.push(gen * i / N);
@@ -231,7 +232,7 @@ function isPoly(H, I) {
   acilar.forEach(z => {
     const ux = Math.cos(bas + z), uy = Math.sin(bas + z); let u = R;
     D.forEach(d => { const ex = d.x2 - d.x1, ey = d.y2 - d.y1; const p = ux * ey - uy * ex; if (Math.abs(p) < 1e-9) return; const wx = d.x1 - I.cx, wy = d.y1 - I.cy; const t = (wx * ey - wy * ex) / p, s = (wx * uy - wy * ux) / p; if (t > 0.02 && t < u && s >= -1e-6 && s <= 1 + 1e-6) u = t; });
-    if (opak) for (let t = 0.5; t < u; t += 0.1) { const X = Math.floor(I.cx + ux * t), Y = Math.floor(I.cy + uy * t); if (X < 0 || Y < 0 || opak(Y * 1000 + X)) { u = Math.min(u, t + 0.35); break; } }
+    if (opak) for (let t = 0.5; t < u; t += 0.1) { const [X, Y] = agH(I.cx + ux * t, I.cy + uy * t, T); if (X < 0 || Y < 0 || opak(Y * 1000 + X)) { u = Math.min(u, t + 0.35); break; } }
     if (u < R - 0.01) kesik = true;
     P.push([Math.round(500 + 500 * u / R * ux) / 10, Math.round(500 + 500 * u / R * uy) / 10]);
   });
@@ -239,7 +240,7 @@ function isPoly(H, I) {
 }
 function isGonder(H, dmMi) {
   const evre = !H.zindan && H.isikEtki !== false && typeof hvEvre === 'function' ? hvEvre(hvZaman(H.zaman).dk).ad : ''; const gunduz = ['Gündüz', 'Şafak'].includes(evre);
-  return isListe(H).filter(I => dmMi || (!I.gizli && (!H.sis || hsAlanAcik(H, Math.max(0, I.x - I.r), Math.max(0, I.y - I.r), I.r * 2 + 1, I.r * 2 + 1)))).slice(0, 80).map(I => {
+  return isListe(H).filter(I => dmMi || (!I.gizli && (!H.sis || hsAlanAcik(H, ...(agT(H) ? agAralik(I.cx - I.r, I.cy - I.r, I.r * 2, I.r * 2, agT(H)) : [Math.max(0, I.x - I.r), Math.max(0, I.y - I.r), I.r * 2 + 1, I.r * 2 + 1]))))).slice(0, 80).map(I => {
     const o = { x: I.cx, y: I.cy, r: I.a.r, l: I.a.l, c: I.a.c, g: Math.round(I.a.g * (gunduz && !I.ozel ? 0.4 : 1)) }; if (I.a.s) { o.s = I.a.s; o.h = I.a.h; }
     const p = isPoly(H, I); if (p) o.p = p; return o;
   });
@@ -259,7 +260,7 @@ function isKatman(k) {
 const ISK = { hedef: null };
 function iskNesne(H) {
   const T = ISK.hedef; if (!T) return null;
-  if (T.id) { const x = (H.esyalar || []).find(z => z.id === T.id); return x ? { ad: (HE_ESYA[x.t] || { ad: 'Eşya' }).ad.replace(/ \(.*\)/, ''), al: () => iskEsya(x), kendi: () => x.isik, yaz: v => { x.isik = v; }, sil: () => { delete x.isik; }, isikli: !!ISK_VARS[x.t] } : null; }
+  if (T.id) { const x = (H.esyalar || []).find(z => z.id === T.id); return x ? { ad: heAd(x), al: () => iskEsya(x), kendi: () => x.isik, yaz: v => { x.isik = v; }, sil: () => { delete x.isik; }, isikli: !!ISK_VARS[x.t] } : null; }
   return (H.jetonIsik || {})[T.jeton] ? { ad: T.jeton, al: () => iskJeton(H, T.jeton), kendi: () => (H.jetonIsikA || {})[T.jeton], yaz: v => { H.jetonIsikA = H.jetonIsikA || {}; H.jetonIsikA[T.jeton] = v; }, sil: () => { if (H.jetonIsikA) delete H.jetonIsikA[T.jeton]; }, isikli: true } : null;
 }
 function iskPanel() {
@@ -269,7 +270,7 @@ function iskPanel() {
   const a = N.al(); if (!a) return bas + '<p class="hx-p-not">Bu eşya şu an ışık vermiyor. Bir ışık seçin:</p>' + hazir;
   const kay = (key, ad, en, cok, adim, birim) => `<label class="isk-sat"><span>${ad}</span><input type="range" data-isk="${key}" min="${en}" max="${cok}" step="${adim}" value="${a[key]}"><b data-isk-y="${key}" data-birim="${birim}">${a[key]}${birim}</b></label>`;
   return `${bas}${hazir}
-    ${kay('r', 'Parlak ışık', 0, 120, 5, ' ft')}${kay('l', 'Loş ışık (ek)', 0, 120, 5, ' ft')}${kay('aci', 'Yayılma açısı', 15, 360, 15, '°')}${kay('yon', 'Yön', 0, 345, 15, '°')}${kay('g', 'Güç', 10, 100, 5, '%')}
+    ${kay('r', 'Parlak ışık', 0, 120, 5, ' ft')}${kay('l', 'Loş ışık (ek)', 0, 120, 5, ' ft')}${kay('aci', 'Yayılma açısı', 15, 360, 15, '°')}${kay('yon', 'Yön', 0, 345, 15, '°')}${kay('g', 'Güç', 10, 100, 5, '%')}${kay('yk', 'Yerden yükseklik', 0, 60, 5, ' ft')}
     <div class="hx-p-sat"><label>Renk <input type="color" data-isk="c" value="${a.c}"></label>
       <label>Canlandırma <select data-isk="s">${Object.entries(ISK_ANIM).map(([v, t]) => `<option value="${v}"${a.s === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
       <label>Hız <select data-isk="h">${[[1, 'Yavaş'], [2, 'Orta'], [3, 'Hızlı']].map(([v, t]) => `<option value="${v}"${Math.round(a.h) === v ? ' selected' : ''}>${t}</option>`).join('')}</select></label></div>
@@ -316,8 +317,8 @@ const IGN_RENK = ['#d32f2f', '#f57c00', '#c9a227', '#2e7d32', '#1976d2', '#6a3fb
 function ignListe(H) { return Array.isArray(H.igneler) ? H.igneler : []; }
 function ignDf(n) { return n.df && typeof dfBul === 'function' ? dfBul(n.df) || null : null; }
 function ignGorunum(H, dmMi) {
-  return ignListe(H).filter(n => dmMi || (!n.gizli && (!H.sis || hsAcikMi(H, Math.floor(n.x), Math.floor(n.y), 1)))).slice(0, 200).map(n => {
-    const d = ignDf(n); const o = { id: n.id, x: n.x, y: n.y, ad: n.ad || (d && d.ad) || 'İğne', ikon: n.ikon, renk: n.renk }; if (n.git && (dmMi || n.serbest !== false)) o.git = shSahneAd(n.git.s);
+  return ignListe(H).filter(n => dmMi || (!n.gizli && (!H.sis || hsAcikMi(H, ...agH(n.x, n.y, agT(H)), 1)))).slice(0, 200).map(n => {
+    const d = ignDf(n); const o = { id: n.id, x: n.x, y: n.y, ad: n.ad || (d && d.ad) || 'İğne', ikon: n.ikon, renk: n.renk }; if (n.git && (dmMi || n.serbest !== false)) { o.git = shSahneAd(n.git.s); if (n.ek && n.ek.length) o.ek = n.ek.map(g => shSahneAd(g.s)); }
     if (dmMi) { o.gizli = !!n.gizli; return o; }
     o.m = [n.acik, d && d.paylas ? d.acik : ''].filter(Boolean).join('\n\n').slice(0, 3000);
     if (d && d.paylas && d.gorsel && typeof grAl === 'function' && grAl(d.gorsel)) o.g = hxPaylas(grAl(d.gorsel));

@@ -15,7 +15,8 @@ function olcAltHTML(k, dmMi) {
 
 function hxPanelYaz(k, tur, html) { const p = k.querySelector(".hx-panel"); if (!p) return; p.dataset.tur = tur; p.innerHTML = html; p.hidden = false; }
 /* ---------- cetvel: kare merkezinden kare merkezine, 5 ft / kare */
-function olcMesafe(dx, dy) {
+function olcMesafe(dx, dy, u) {
+  if (u != null) return { ft: u * 5, ft5105: u * 5, kare: u };
   const a = Math.abs(dx), b = Math.abs(dy); const cap = Math.min(a, b), duz = Math.max(a, b) - cap;
   return { ft: Math.max(a, b) * 5, ft5105: (duz + cap + Math.floor(cap / 2)) * 5, kare: Math.max(a, b) };
 }
@@ -34,21 +35,25 @@ if (typeof hxBas === 'function') {
     if (e.pointerType === 'mouse' && e.button !== 0) return _bo.apply(this, arguments);
     e.preventDefault();
     const d = k._d, h = Math.max(10, +d.hucre || 50), ox = +d.ox || 0, oy = +d.oy || 0;
-    const hucre = ev => { const [px, py] = hrSahneNokta(k, ev); return [Math.floor((px - ox) / h), Math.floor((py - oy) / h)]; };
-    const [x0, y0] = hucre(e); let x1 = x0, y1 = y0;
+    const hucre = ev => { const [px, py] = hrSahneNokta(k, ev); return agH((px - ox) / h, (py - oy) / h, T); };
+    const T = agT(d), M = c => { const m = agM(c[0], c[1], T); return [ox + m[0] * h, oy + m[1] * h]; }, [x0, y0] = hucre(e); let x1 = x0, y1 = y0; const N = [[x0, y0]];
     const sv = olcSvg(k); if (!sv) return true;
     const ciz = () => {
-      const m = olcMesafe(x1 - x0, y1 - y0);
-      const ax = ox + (x0 + .5) * h, ay = oy + (y0 + .5) * h, bx = ox + (x1 + .5) * h, by = oy + (y1 + .5) * h;
-      const yaz = `${m.ft} ft · ${m.kare} kare`;
+      /* köşeli yol: parçalar toplanır, zorlu arazi ayrıca sayılır */
+      const Y = [...N, [x1, y1]], m = { ft: 0, ft5105: 0, kare: 0 }; let zor = 0; Y.slice(1).forEach((q, i) => { const p = Y[i], a = olcMesafe(q[0] - p[0], q[1] - p[1], T ? agU(p[0], p[1], q[0], q[1], T) : null); m.ft += a.ft; m.ft5105 += a.ft5105; m.kare += a.kare; if (typeof gnZorFt === 'function') zor += gnZorFt(d.isaretler, p[0], p[1], q[0], q[1]); });
+      const [ax, ay] = M([x0, y0]), [bx, by] = M([x1, y1]);
+      const yaz = zor ? `${m.ft} ft · yürüyüş ${m.ft + zor} ft` : `${m.ft} ft · ${m.kare} ${agAd(d)}`;
       const fs = Math.max(12, Math.min(28, h * 0.42));
-      sv.innerHTML = `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}"/><circle cx="${ax}" cy="${ay}" r="${h * .14}"/><circle cx="${bx}" cy="${by}" r="${h * .14}"/>
+      sv.innerHTML = `${Y.slice(1).map((q, i) => `<line x1="${M(Y[i])[0]}" y1="${M(Y[i])[1]}" x2="${M(q)[0]}" y2="${M(q)[1]}"/>`).join('')}${N.slice(1).map(q => `<circle cx="${M(q)[0]}" cy="${M(q)[1]}" r="${h * .1}"/>`).join('')}<circle cx="${ax}" cy="${ay}" r="${h * .14}"/><circle cx="${bx}" cy="${by}" r="${h * .14}"/>
         <g transform="translate(${bx + h * .35},${by - h * .35})"><rect x="-4" y="${-fs}" width="${yaz.length * fs * .58 + 8}" height="${fs * 1.35}" rx="6"/><text x="2" y="${fs * .1}" font-size="${fs}">${yaz}</text></g>`;
-      const o = k.querySelector('.hr-olcu'); if (o) { o.hidden = false; o.classList.remove('asim'); o.style.left = '8px'; o.style.top = '8px'; o.textContent = `📏 ${m.ft} ft (${m.kare} kare)${m.ft5105 !== m.ft ? ` · 5-10-5 kuralıyla ${m.ft5105} ft` : ''}`; }
+      const o = k.querySelector('.hr-olcu'); if (o) { o.hidden = false; o.classList.remove('asim'); o.style.left = '8px'; o.style.top = '8px'; o.textContent = `📏 ${m.ft} ft (${m.kare} ${agAd(d)})${m.ft5105 !== m.ft ? ` · 5-10-5 kuralıyla ${m.ft5105} ft` : ''}${zor ? ` · zorlu arazi +${zor} ft` : ''}${N.length < 2 ? ' · Boşluk: köşe ekle' : ''}`; }
     };
     ciz();
     const hareket = ev => { const [a, b] = hucre(ev); if (a !== x1 || b !== y1) { x1 = a; y1 = b; ciz(); } };
-    const son = () => { window.removeEventListener('pointermove', hareket); window.removeEventListener('pointerup', son); window.removeEventListener('pointercancel', son); };
+    const kose = () => { const s = N[N.length - 1]; if ((s[0] !== x1 || s[1] !== y1) && N.length < 40) { N.push([x1, y1]); ciz(); } };
+    const tus = ev => { if (ev.key === ' ') { ev.preventDefault(); ev.stopPropagation(); if (!ev.repeat) kose(); } }, sag = ev => { if (ev.button === 2) { ev.preventDefault(); kose(); } }, menu = ev => ev.preventDefault();
+    window.addEventListener('keydown', tus, true); window.addEventListener('mousedown', sag, true); window.addEventListener('contextmenu', menu, true);
+    const son = () => { window.removeEventListener('pointermove', hareket); window.removeEventListener('pointerup', son); window.removeEventListener('pointercancel', son); window.removeEventListener('keydown', tus, true); window.removeEventListener('mousedown', sag, true); setTimeout(() => window.removeEventListener('contextmenu', menu, true), 50); };
     window.addEventListener('pointermove', hareket); window.addEventListener('pointerup', son); window.addEventListener('pointercancel', son);
     return true;
   };

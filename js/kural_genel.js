@@ -104,8 +104,8 @@ HUNER_SECIM24['boon of energy resistance'] = [['tur', () => 2, 'Direnç türü',
 const GN_ZOR = ['zor', 'buz', 'su', 'yag', 'ag'];
 /* düz hat üzerinde girilen zorlu karelerin ft toplamı */
 function gnZorFt(L, x0, y0, x1, y1) {
-  const M = (L || []).filter(m => GN_ZOR.includes(m.t)), n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0)); let t = 0; if (!M.length || !n) return 0;
-  for (let i = 1; i <= n; i++) { const x = Math.round(x0 + (x1 - x0) * i / n), y = Math.round(y0 + (y1 - y0) * i / n); if (M.some(m => x >= m.x && x < m.x + (m.w || 1) && y >= m.y && y < m.y + (m.h || 1))) t += 5; }
+  const M = (L || []).filter(m => GN_ZOR.includes(m.t)); let t = 0; if (!M.length) return 0;
+  for (const [x, y] of agCizgi(x0, y0, x1, y1, agT())) { if (M.some(m => x >= m.x && x < m.x + (m.w || 1) && y >= m.y && y < m.y + (m.h || 1))) t += 5; }
   return t;
 }
 /* Hareketli ve Süratli: Atılma yaptığı turda zorlu arazi yavaşlatmaz; uçan etkilenmez */
@@ -119,7 +119,7 @@ if (!KR_DM) {
     const c = j.ben && !j.benim ? tpBaglam() : null, t = c && ES.harita && ES.harita.jetonlar.find(z => z.ad === j.ad); if (!t) return _b.apply(this, arguments);
     const zor = gnZorsuz(hesapla(c.ch), (ekoAl(c).ftEk || 0) > 0) ? 0 : gnZorFt(ES.harita.isaretler, t.x, t.y, x, y);
     if (zor && ekoZorunlu()) {
-      const ft = Math.max(Math.abs(x - t.x), Math.abs(y - t.y)) * 5, ger = ft * (gnO(c).durumlar || []).includes('Yerde') + ft + zor;
+      const ft = agU(t.x, t.y, x, y, agT()) * 5, ger = ft * (gnO(c).durumlar || []).includes('Yerde') + ft + zor;
       if (ekoKalanFt(c) < ger) { ekoUyar(`🪨 Zorlu arazi: bu yol ${ger} ft hareket ister, ${ekoKalanFt(c)} ft kaldı.`); hrOyYenile(); return undefined; }
     }
     const r = _b.apply(this, arguments); if (zor) { const E = ekoAl(c); E.ft = (E.ft || 0) + zor; ekoKaydet(c); } return r;
@@ -439,7 +439,7 @@ if (KR_DM) {
     const H = hrDm(), e = H.konum[j.ad], B = yurBilgi(), h = B && B.ad === j.ad && !B.uzak && e ? hedefAdla(j.ad) : null; let ek = 0;
     if (h) {
       const s = h.k ? hesaplaK(h.k) : null, yr = h.x && h.x.yad ? yaratikBul(h.x.yad) : null, ucar = yr && /uçma/i.test(yr.hiz || ''), D = h.k ? kDurum(h.k).durumlar : h.x.durumlar || [], Y = dm.ini.yur || {};
-      if (!ucar && !(s && gnZorsuz(s, (+Y.ek || 0) > 0))) ek += gnZorFt(H.isaretler, e[0], e[1], x, y); if (D.includes('Yerde')) ek += Math.max(Math.abs(e[0] - x), Math.abs(e[1] - y)) * 5;
+      if (!ucar && !(s && gnZorsuz(s, (+Y.ek || 0) > 0))) ek += gnZorFt(H.isaretler, e[0], e[1], x, y); if (D.includes('Yerde')) ek += agU(e[0], e[1], x, y, agT(H)) * 5;
     }
     const r = _b.apply(this, arguments); if (ek) yurYaz(Y => { Y.ft += ek; }); return r;
   }; }
