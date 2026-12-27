@@ -223,7 +223,7 @@ document.addEventListener('click', e => {
 
 /* ======================= 3) katlar: merdivenle bağlı sahneler ======================= */
 /* İğne: n.git = { s: sahne kimliği, i: karşı iğne }. Grup ayrılırsa dm.kisiSahne[kim] = kişinin bulunduğu sahne.
-   Savaştaki yaratıkta x.kat = bulunduğu sahne (yoksa her sahnede görünür). */
+   Savaştaki yaratıkta x.kat = bulunduğu sahne (yoksa DM'in açık haritası). */
 function katBosYer(H, p, pb, b, bos) {
   const ok = (x, y) => x >= 0 && y >= 0 && bos(x, y, b) && !(typeof dvYolEngel === 'function' && dvYolEngel(H, p, [x, y], b));
   const T = agT(H); if (T) { const q = { x: p[0], y: p[1], boy: pb }, L = []; for (let y = p[1] - 7; y <= p[1] + pb + 7; y++) for (let x = p[0] - 7; x <= p[0] + pb + 7; x++) { const u = agMes({ x, y, boy: b }, q, T); if (u > 0 && u <= 6) L.push([u, x, y]); } const c = L.sort((a, k) => a[0] - k[0]).find(c => ok(c[1], c[2])); return c ? [c[1], c[2]] : null; }
@@ -231,21 +231,23 @@ function katBosYer(H, p, pb, b, bos) {
   return null;
 }
 if (E8_DM) {
-  /* hrDmJetonlar içinden: başka katta olanlar listeden çıkar */
+  /* hrDmJetonlar içinden: jeton yalnızca bulunduğu sahnede görünür. Grup, oyuncuların gördüğü haritadadır;
+     savaştaki yaratık x.kat sahnesinde (yoksa DM'in açık haritasında). KS_HEP: grubu yine de listele (zindan girişine dizmek için) */
+  window.KS_HEP = false;
   window.katSuz = function (L) {
-    const K = dm.kisiSahne || {}, ayri = Object.keys(K).length > 0, bu = shBu(); const kat = dm.ini.liste.some(x => x.kat);
-    /* grup bağlı bir başka kattaysa DM'in baktığı katta oyuncu jetonu görünmez */
-    const uzak = !ayri && dm.sahneYayin && bu !== dm.sahneYayin && katBagli(bu, dm.sahneYayin); if (!ayri && !kat && !uzak) return;
-    const varS = new Set(shListe().map(s => s.id));
+    const Z = shListe(); if (!Z.length) return; const bu = shBu(), varS = new Set(Z.map(s => s.id)), A = dm.sahneAktif || '';
+    const Y = Z.find(s => s.id === dm.sahneYayin && s.h && Object.keys(s.h).length), grup = Y ? Y.id : A;
     for (let i = L.length - 1; i >= 0; i--) {
-      const j = L[i]; let s = ''; if (j.oyuncu || j.yoldas) s = uzak ? dm.sahneYayin : shKisiId(hsKimlik(j)); else if (!j.bekle && !j.npc) { const x = dm.ini.liste.find(z => z.ad === j.ad); s = (x && x.kat) || ''; }
-      if (s && s !== bu && varS.has(s)) L.splice(i, 1);
+      const j = L[i]; let s = ''; if (j.oyuncu || j.yoldas) s = window.KS_HEP ? '' : shKisiId(hsKimlik(j)) || grup; else if (!j.bekle && !j.npc) { const x = dm.ini.liste.find(z => z.ad === j.ad && !z.kid); s = x && varS.has(x.kat) ? x.kat : A; }
+      if (s && s !== bu) L.splice(i, 1);
     }
   };
+  /* savaş sürerken başka (merdivenle bağlı olmayan) haritada kalan yaratıklar */
+  window.katUzakta = () => dm.ini.liste.filter(x => !x.kid && x.kat && x.kat !== dm.sahneAktif && (x.hp ?? 1) > 0 && shListe().some(s => s.id === x.kat) && !katBagli(dm.sahneAktif, x.kat));
   const katKomsu = id => { const s = shListe().find(x => x.id === id); const h = id === dm.sahneAktif && !SH.icinde ? dm.harita : s && s.h; const L = ignListe(h || {}).flatMap(n => [n.git, ...(n.ek || [])]).map(g => g && g.s); if (h && h.altKat) L.push(h.altKat.s); shListe().forEach(u => { const q = u.id === dm.sahneAktif && !SH.icinde ? dm.harita : u.h; if (q && q.altKat && q.altKat.s === id) L.push(u.id); }); return L.filter(x => x && x !== id); };
   window.katBagli = function (a, b) { const g = new Set([a]), L = [a]; while (L.length) { const x = L.pop(); if (x === b) return true; katKomsu(x).forEach(y => { if (!g.has(y)) { g.add(y); L.push(y); } }); } return false; };
   const katIsaretle = id => dm.ini.liste.forEach(x => { if (!x.kid && !x.kat) x.kat = id; });
-  const _gec8 = shGec; shGec = function (s) { const e = dm.sahneAktif; if (s && e && s.id !== e && katBagli(e, s.id)) katIsaretle(e); return _gec8.apply(this, arguments); };
+  const _gec8 = shGec; shGec = function (s) { const e = dm.sahneAktif; if (s && e && s.id !== e) katIsaretle(e); return _gec8.apply(this, arguments); };
   /* iğneyi bir sahneye bağla; karşı uca eş merdiven konur */
   window.katBagla = function (n, hedefId, ekle) {
     const A = shAktif() || shYeni('1. kat'), kaldir = g => { const E = g && shListe().find(s => s.id === g.s); if (E) shSahneIle(E, () => { const H = hrDm(); H.igneler = ignListe(H).filter(z => z.id !== g.i); }); };

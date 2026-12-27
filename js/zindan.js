@@ -475,7 +475,7 @@ function znKur(Z, H, id, yalin) {
 /* açık haritadaki jetonlar: oyuncular girişe, ötekiler diğer odalara */
 function znYerles(Z, H, dolu) {
   if (dm.zindanYerlestir !== false) {
-    const bk = new Set(H.bekleyen.map(x => x.ad)); const J = hrDmJetonlar().filter(j => !bk.has(j.ad)); J.forEach(j => { delete H.konum[j.ad]; });
+    const bk = new Set(H.bekleyen.map(x => x.ad)); let J; try { window.KS_HEP = true; J = hrDmJetonlar().filter(j => !bk.has(j.ad)); } finally { window.KS_HEP = false; } J.forEach(j => { delete H.konum[j.ad]; });
     const yerles = (j, odalar) => {
       const b = j.boy || 1;
       for (const o of odalar) for (const [x, y] of o.hucre) {

@@ -181,6 +181,7 @@ document.addEventListener('click', e => {
   const L = shListe(); const s = L.find(x => x.id === t.dataset.id); const a = t.dataset.sh;
   if (a === 'kaydetYeni') { const inp = document.getElementById('sh-ad'); const ad = (inp && inp.value.trim()) || `Sahne ${L.length + 1}`; shYeni(ad); grKaydet(); dmKaydet(); kayitEkle({ kim: 'DM', ne: '🗺 Sahne kaydedildi', detay: ad, toplam: '💾' }); shYenile(); ciz(); }
   else if (a === 'buGoster') { shGoster(dm.sahneAktif || ''); ciz(); }
+  else if (a === 'yaratikGetir') { katUzakta().forEach(x => { x.kat = dm.sahneAktif; }); if (typeof HS !== 'undefined') { HS.sonKonum = ''; HS.gorA = ''; } dmKaydet(); ciz(); }
   else if (a === 'guncelle' && s) { shKaydet(s); dmKaydet(); shYenile(); }
   else if (a === 'gec' && s) { shGec(s); document.getElementById('modal').hidden = true; }
   else if (a === 'goster' && s) { shGoster(s.id); shYenile(); ciz(); }
@@ -199,6 +200,8 @@ if (typeof haritaDmHTML === 'function') {
     const ayri = shAyriYazi();
     if (ayri) h = `<div class="sh-serit"><span>🪜 Grup ayrı katlarda — ${ayri}. Herkes kendi katını görür.</span><button type="button" class="dugme kucuk" data-sh="buGoster" title="Ayrılığı bitirir: bütün oyuncular açık olan bu haritaya geçer">📺 Herkesi bu haritaya getir</button></div>` + h;
     else if (Y) h = `<div class="sh-serit"><span>📺 Oyuncular <b>${esc(Y.ad)}</b> haritasını görüyor; siz <b>${esc(A ? A.ad : 'kaydedilmemiş bir harita')}</b> üzerinde çalışıyorsunuz (oyuncular bunu görmez).</span><button type="button" class="dugme ana kucuk" data-sh="buGoster">📺 Bu haritayı oyunculara göster</button></div>` + h;
+    const uz = !ayri && !Y && typeof katUzakta === 'function' ? katUzakta() : [];
+    if (uz.length) h = `<div class="sh-serit"><span>👹 Savaştaki ${uz.length} yaratık başka haritada kaldı (${esc([...new Set(uz.map(x => shSahneAd(x.kat)))].join(', '))}).</span><button type="button" class="dugme kucuk" data-sh="yaratikGetir">Buraya getir</button></div>` + h;
     h = h.replace('🧽 Sil</button>', `🧽 Sil</button>
       <button type="button" class="dugme kucuk${HR.arac === 'goster' ? ' ana' : ''}" data-hr="arac" data-arac="goster" title="Sürüklediğiniz alandaki gizli işaretleri (tuzak, gizli kapı...) oyunculara gösterir; görünürse yeniden gizler">👁 Göster / gizle</button>`);
     if (HR.arac === 'goster') h = h.replace('Haritada kareleri sürükleyerek boyayın.', 'Gizli işaretin (tuzak, gizli kapı) üstünü sürükleyin: oyuncular bulduğunda görünür olur.');
@@ -290,7 +293,7 @@ if (typeof esIniGorunum === 'function') {
     const H = hrDm(); const I = dm.ini;
     let J = null; try { J = hrDmJetonlar(); } catch (e) { return v; }
     const gizli = new Set(hsDonuk(H, () => J.filter(j => !j.oyuncu && (j.gizli || (H.paylas !== false && typeof hsGorunurMu === 'function' && H.sis && !hsGorunurMu(H, j))))).map(j => j.ad));
-    I.liste.forEach(x => { if (!x.kid && x.kat && x.kat !== shBu() && shListe().some(s => s.id === x.kat)) gizli.add(x.ad); }); // başka kattaki yaratık
+    I.liste.forEach(x => { if (x.kid) return; const s = shListe().some(z => z.id === x.kat) ? x.kat : dm.sahneAktif; if (s && s !== shBu()) gizli.add(x.ad); }); // başka haritadaki yaratık
     if (!gizli.size) return v;
     const yeni = []; let sira = -1;
     v.liste.forEach((x, i) => {

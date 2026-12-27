@@ -466,7 +466,7 @@ window.addEventListener('resize', () => { svHarita(); if (svAcik()) { const b = 
 const SVG = { zar: false, bar: false, yan: true, imza: '', saat: 0 };
 try { Object.assign(SVG, JSON.parse(localStorage.getItem('dnd_gizli') || '{}')); } catch (e) { /* yok */ }
 function svGizliUygula() {
-  if (typeof dm !== 'undefined') return; const ogr = typeof OG !== 'undefined' && OG.acik, z = SVG.zar && !ogr, b = SVG.bar && !ogr, B = document.body;
+  if (typeof dm !== 'undefined') return; const ogr = typeof OG !== 'undefined' && OG.acik && !OG.gizle, z = SVG.zar && !ogr, b = SVG.bar && !ogr, B = document.body;
   B.classList.toggle('zp-gizli', z); B.classList.toggle('sv-gizli', b); B.classList.toggle('yan-acik', !SVG.yan); if (!z) B.classList.remove('zp-son');
   [['zp-kapat', z, '🎲 Zarlar', 'Zar panelini', ['‹', '›']], ['sv-kapat', b, '⚔ Savaş çubuğu', 'Alt çubuğu', ['▴', '▾']], ['yan-kapat', SVG.yan, '👤 Karakter', 'Karakter bölümlerini', ['›', '‹']]].forEach(([id, k, ad, ne, ok]) => {
     let d = document.getElementById(id); if (!d) { d = document.createElement('button'); d.type = 'button'; d.id = id; d.dataset.svGizle = { 'zp-kapat': 'zar', 'sv-kapat': 'bar', 'yan-kapat': 'yan' }[id]; B.appendChild(d); }
@@ -488,7 +488,7 @@ if (typeof dm === 'undefined') {
   const _op = ozPanel; ozPanel = function () { const p = _op.apply(this, arguments); svSonZar(); return p; };
   document.addEventListener('click', e => {
     const t = e.target.closest && e.target.closest('[data-sv-gizle]'); if (!t) return; const k = t.dataset.svGizle; SVG[k] = !SVG[k]; if (SVG.yan) svYanAc('');
-    try { localStorage.setItem('dnd_gizli', JSON.stringify({ zar: SVG.zar, bar: SVG.bar, yan: SVG.yan })); } catch (h) { /* yok */ } svGizliUygula();
+    if (!(typeof OG !== 'undefined' && OG.acik)) try { localStorage.setItem('dnd_gizli', JSON.stringify({ zar: SVG.zar, bar: SVG.bar, yan: SVG.yan })); } catch (h) { /* yok */ } svGizliUygula();
   });
 }
 

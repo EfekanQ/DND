@@ -39,8 +39,8 @@ document.addEventListener('pointerdown', e => {
   const bit = () => { clearTimeout(z); window.removeEventListener('pointermove', oyn, true); window.removeEventListener('pointerup', bit, true); window.removeEventListener('pointercancel', bit, true); ISR.iptal = null; };
   const oyn = m => { if (Math.hypot(m.clientX - x0, m.clientY - y0) > 7) bit(); };
   const z = setTimeout(() => {
-    bit(); const [px, py] = hrSahneNokta(k, ev); const d = k._d, h = Math.max(10, +d.hucre || 50); k._isrOldu = true; ISR.son = Date.now();
-    isrGonder((px - (+d.ox || 0)) / h, (py - (+d.oy || 0)) / h); if (navigator.vibrate) try { navigator.vibrate(20); } catch (er) { /* yok */ }
+    bit(); const [px, py] = hrSahneNokta(k, ev); const d = k._d, h = Math.max(10, +d.hucre || 50); k._isrOldu = true; ISR.son = Date.now(); ISR.yer = [(px - (+d.ox || 0)) / h, (py - (+d.oy || 0)) / h];
+    isrGonder(...ISR.yer); if (navigator.vibrate) try { navigator.vibrate(20); } catch (er) { /* yok */ }
   }, 550);
   window.addEventListener('pointermove', oyn, true); window.addEventListener('pointerup', bit, true); window.addEventListener('pointercancel', bit, true); ISR.iptal = bit;
 }, true);
