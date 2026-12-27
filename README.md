@@ -10,4 +10,5 @@ Başka bir bilgisayara/tarayıcıya taşımak için "Dışa aktar (.json)" / "İ
 Çevrimiçi oturum, oyuncuları DM'e doğrudan (PeerJS) bağlar.
 
 Kural metinleri resmi kitaplardan kopya değildir; kısa Türkçe özetlerdir. Tam metin için Oyuncu El Kitabı'na (Player's Handbook) bakın.
-Dungeons & Dragons, Wizards of the Coast'un ticari markasıdır; bu proje resmi değildir ve onunla bağlantılı değildir.
+Dungeons & Dragons, Wizards of the Coast LLC'nin markasıdır; bu proje ücretsizdir, resmi değildir, Wizards ile bağlantılı değildir ve onun tarafından onaylanmamıştır.
+Kaynaklar ve lisanslar: https://efekank.github.io/DND/kilavuz.html#yasal

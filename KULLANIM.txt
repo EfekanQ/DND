@@ -682,6 +682,10 @@ HIZLI KARAKTER
   Karakterin adını aynı pencerede kendiniz yazabilirsiniz.
   Ornek_Aelar_Galanodel.pdf örnek bir karakter çıktısıdır.
 
+YASAL
+  Resmi olmayan, ücretsiz bir hayran projesidir; Wizards of the Coast ile bağlantılı değildir.
+  Kaynaklar ve lisanslar: kilavuz.html, "Yasal bilgiler ve kaynaklar".
+
 KAPSAM / NOTLAR
   * Oyuncu El Kitabı'ndaki 9 ırk (alt ırklarıyla), 12 sınıf ve tüm alt sınıflar (1-20. seviye),
     13 arka plan + özel arka plan, ~360 büyü.
