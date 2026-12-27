@@ -2,8 +2,8 @@
 
 Tarayıcıda çalışan, kurulum gerektirmeyen D&D 5e karakter oluşturucu, oyun sayfası ve DM paneli.
 
-- **Karakter Oluşturucu:** https://efekank.github.io/DND/
-- **DM Paneli:** https://efekank.github.io/DND/dm.html
+- **Karakter Oluşturucu:** https://efekanq.github.io/DND/
+- **DM Paneli:** https://efekanq.github.io/DND/dm.html
 
 Karakterler yalnızca kendi tarayıcınızda saklanır; sunucuya hiçbir şey gönderilmez.
 Başka bir bilgisayara/tarayıcıya taşımak için "Dışa aktar (.json)" / "İçe aktar" kullanın.
@@ -11,4 +11,4 @@ Başka bir bilgisayara/tarayıcıya taşımak için "Dışa aktar (.json)" / "İ
 
 Kural metinleri resmi kitaplardan kopya değildir; kısa Türkçe özetlerdir. Tam metin için Oyuncu El Kitabı'na (Player's Handbook) bakın.
 Dungeons & Dragons, Wizards of the Coast LLC'nin markasıdır; bu proje ücretsizdir, resmi değildir, Wizards ile bağlantılı değildir ve onun tarafından onaylanmamıştır.
-Kaynaklar ve lisanslar: https://efekank.github.io/DND/kilavuz.html#yasal
+Kaynaklar ve lisanslar: https://efekanq.github.io/DND/kilavuz.html#yasal

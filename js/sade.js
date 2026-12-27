@@ -14,7 +14,7 @@ const sadeEk = v => (v === '2024' ? '5.5 (2024)' : '2014');
 /* panel bilgisayardan açıldıysa oyuncular o adrese ulaşamaz: sitenin adresi verilir */
 function davetBaglantisi() {
   const web = /^https?:$/.test(location.protocol) && !/^(localhost|127\.|\[::1\]|192\.168\.|10\.)/.test(location.hostname);
-  return (web ? new URL('./', location.href).href : 'https://efekank.github.io/DND/') + '?oda=' + encodeURIComponent(dm.esOda) + (dmKural() === '2024' ? '&k=2024' : '');
+  return (web ? new URL('./', location.href).href : 'https://efekanq.github.io/DND/') + '?oda=' + encodeURIComponent(dm.esOda) + (dmKural() === '2024' ? '&k=2024' : '');
 }
 /* katılma penceresi: hangi karakterle girileceği */
 function sadeKatilHTML() {
