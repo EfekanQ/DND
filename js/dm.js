@@ -498,14 +498,14 @@ function statBlokHTML(y, kim) {
 }
 function yaratikListeHTML() {
   const ara = (dm.yaratikAra || '').toLocaleLowerCase('tr');
-  const L = tumYaratiklar().filter(y => (!dm.yaratikKaynak || y.kaynak === dm.yaratikKaynak) && (!ara || (y.ad + ' ' + (y.en || '') + ' ' + y.tur).toLocaleLowerCase('tr').includes(ara)))
+  const L = tumYaratiklar().filter(y => yaSuz(y) && (!dm.yaratikKaynak || y.kaynak === dm.yaratikKaynak) && (!ara || (y.ad + ' ' + (y.en || '') + ' ' + y.tur).toLocaleLowerCase('tr').includes(ara)))
     .sort((a, b) => KD_SAYI(a.kd) - KD_SAYI(b.kd) || a.ad.localeCompare(b.ad, 'tr'));
-  return L.map(y => `<button class="y-satir${y.ad === dm.secYaratik ? ' aktif' : ''}" data-eylem="ySec" data-yad="${esc(y.ad)}"><span>${esc(y.ad)} <small>${esc(y.en || '')}</small></span><span class="y-kd">Zorluk ${esc(y.kd)}</span></button>`).join('') || '<p class="dm-bos-hucre">Sonuç yok.</p>';
+  return L.map(y => `<button class="y-satir${y.ad === dm.secYaratik ? ' aktif' : ''}" data-eylem="ySec" data-yad="${esc(y.ad)}"><span>${esc(y.ad)} <small>${esc(y.en || '')}</small></span><span class="y-kd">Zorluk ${esc(y.kd)}</span></button>`).join('') || `<p class="dm-bos-hucre">Sonuç yok.${yaSuzVar() || dm.yaratikKaynak ? ' <button type="button" class="dugme kucuk" data-eylem="ySuzSil">Süzgeçleri kaldır</button>' : ''}</p>`;
 }
-function ozelYaratikOku() {
+function ozelYaratikOku(taslak) { // taslak: yalnızca hesap için, ad denetimi yapılmaz
   const v = id => (document.getElementById(id) || {}).value?.trim() || '';
-  const ad = v('o-ad'); if (!ad) { alert('Ad gerekli.'); return null; }
-  if (YARATIKLAR.some(z => z.ad === ad)) { alert('Bu ad hazır bir yaratıkta kullanılıyor; farklı bir ad verin.'); return null; }
+  const ad = v('o-ad'); if (!taslak && !ad) { alert('Ad gerekli.'); return null; }
+  if (!taslak && YARATIKLAR.some(z => z.ad === ad)) { alert('Bu ad hazır bir yaratıkta kullanılıyor; farklı bir ad verin.'); return null; }
   const puan = ['STR', 'DEX', 'CON', 'INT', 'WIS', 'CHA'].map(k => parseInt(v('o-' + k)) || 10);
   const satirlar = id => v(id).split(/\r?\n/).map(x => x.trim()).filter(Boolean);
   const eylemler = satirlar('o-eylem').map(l => { const p = l.split('|').map(x => x.trim()); const at = p[1] ? parseInt(p[1].replace('−', '-')) : NaN; return [p[0] || 'Saldırı', p[3] || '', isNaN(at) ? null : at, p[2] || null]; });
@@ -514,7 +514,7 @@ function ozelYaratikOku() {
   const hp = parseInt(v('o-hp')) || (hpZar ? Math.round(ifadeOrtalama(hpZar)) : 1);
   const kd = v('o-kd') || '0';
   return { ad, en: '', kaynak: 'Özel', tur: v('o-tur') || 'Yaratık', zs: parseInt(v('o-zs')) || 10, zsNot: '', hp, hpZar, hiz: v('o-hiz') || '30 ft', puan, kd, xp: KD_XP[kd] ?? 0,
-    beceri: v('o-beceri'), duyu: v('o-duyu'), dil: v('o-dil'), ozellikler, eylemler };
+    beceri: v('o-beceri'), duyu: v('o-duyu'), dil: v('o-dil'), kurtarma: v('o-kurtarma'), direnc: v('o-direnc'), bagisik: v('o-bagisik'), durumBagisik: v('o-durumBagisik'), zayif: v('o-zayif'), ozellikler, eylemler };
 }
 function ifadeOrtalama(ifade) {
   let t = 0; String(ifade).replace(/\s+/g, '').replace(/([+-]?)(\d*)d(\d+)|([+-]?)(\d+)/g, (m, i1, a, y, i2, s) => { if (y) t += (i1 === '-' ? -1 : 1) * (+(a || 1)) * (+y + 1) / 2; else if (s) t += (i2 === '-' ? -1 : 1) * +s; return m; });
@@ -528,6 +528,7 @@ function yaratikHTML() {
     <section class="y-sol">
       <input id="y-ara" type="search" placeholder="Ara (ör. kurt, goblin, wolf)" value="${esc(dm.yaratikAra || '')}">
       <select id="y-kaynak"><option value="">Tümü (${tumYaratiklar().length})</option><option value="PHB"${dm.yaratikKaynak === 'PHB' ? ' selected' : ''}>PHB Ek D (familiar, binek, Vahşi Biçim)</option><option value="SRD"${dm.yaratikKaynak === 'SRD' ? ' selected' : ''}>Temel canavarlar</option><option value="Özel"${dm.yaratikKaynak === 'Özel' ? ' selected' : ''}>Kendi yaratıklarım</option></select>
+      ${yaSuzHTML()}
       <div id="y-liste" class="y-liste">${yaratikListeHTML()}</div>
     </section>
     <section class="y-sag">
@@ -538,7 +539,9 @@ function yaratikHTML() {
         ${oz ? '<button class="dugme" data-eylem="yOzelSil">Bu yaratığı sil</button>' : ''}
       </div>
       ${statBlokHTML(y)}
+      ${yaGucHTML(y)}
       <details class="y-ozel"${oz ? ' open' : ''}><summary>➕ Kendi yaratığını ekle${oz ? ' / düzenle' : ''}</summary>
+        ${yaYapHTML()}
         <div class="y-form">
           <label>Ad<input id="o-ad" value="${oz ? esc(y.ad) : ''}"></label>
           <label>Tür<input id="o-tur" placeholder="Orta insansı" value="${oz ? esc(y.tur) : ''}"></label>
@@ -546,11 +549,12 @@ function yaratikHTML() {
           <label>CP<input id="o-hp" type="number" value="${oz ? y.hp : ''}"></label>
           <label>CP zarı<input id="o-hpzar" placeholder="3d8+3" value="${oz ? esc(y.hpZar) : ''}"></label>
           <label>Hız<input id="o-hiz" placeholder="30 ft" value="${oz ? esc(y.hiz) : ''}"></label>
-          <label>Zorluk (KD)<input id="o-kd" placeholder="1/2" value="${oz ? esc(y.kd) : ''}"></label>
+          <label>Zorluk (KD)<span class="ya-kd"><input id="o-kd" placeholder="1/2" value="${oz ? esc(y.kd) : ''}"><button type="button" class="dugme kucuk" data-ya="kd" title="Can, ZS ve saldırılara bakıp zorluk önerir">Öner</button></span></label>
           ${YETENEKLER.map((k, i) => `<label>${YETENEK_KISA[k]}<input id="o-${k}" type="number" value="${oz ? y.puan[i] : 10}"></label>`).join('')}
           <label class="genis">Beceriler<input id="o-beceri" placeholder="Algı +3, Gizlilik +4" value="${oz ? esc(y.beceri) : ''}"></label>
           <label class="genis">Duyular<input id="o-duyu" placeholder="karanlık görüş 60 ft, pasif Algı 12" value="${oz ? esc(y.duyu) : ''}"></label>
           <label class="genis">Diller<input id="o-dil" value="${oz ? esc(y.dil) : ''}"></label>
+          ${[['kurtarma', 'Kurtarma', 'ÇEV +5, BİL +3'], ['direnc', 'Direnç', 'soğuk, ateş'], ['bagisik', 'Hasar bağışıklığı', 'zehir'], ['zayif', 'Zayıflık', 'ışıyan'], ['durumBagisik', 'Durum bağışıklığı', 'zehirlenmiş']].map(([k, a, p]) => `<label class="genis">${a}<input id="o-${k}" placeholder="${p}" value="${oz ? esc(y[k] || '') : ''}"></label>`).join('')}
           <label class="tam">Özellikler (her satır: Ad: açıklama)<textarea id="o-ozellik" rows="3">${oz ? esc(y.ozellikler.map(o => o[0] + ': ' + o[1]).join('\n')) : ''}</textarea></label>
           <label class="tam">Eylemler (her satır: Ad | isabet | hasar | açıklama) — ör. <code>Pala | +4 | 1d6+2 kesici | Yakın dövüş, 5 ft.</code><textarea id="o-eylem" rows="3">${oz ? esc(y.eylemler.map(a => [a[0], a[2] === null ? '' : isaret(a[2]), a[3] || '', a[1]].join(' | ')).join('\n')) : ''}</textarea></label>
         </div>
@@ -891,6 +895,7 @@ document.addEventListener('click', e => {
       break;
     }
     case 'ySec': dm.secYaratik = t.dataset.yad; break;
+    case 'ySuzSil': dm.yaratikKd = dm.yaratikTur = dm.yaratikKaynak = ''; break;
     case 'yGoster': { const y = yaratikBul(t.dataset.yad); if (y) modalAc(statBlokHTML(y, t.dataset.kim)); return; }
     case 'yZar': yaratikZar(yaratikBul(t.dataset.yad), t.dataset.tip, t.dataset.k, t.dataset.kim || t.dataset.yad); kayitCiz(); dmKaydet(); return;
     case 'yIniEkle': {
@@ -902,8 +907,8 @@ document.addEventListener('click', e => {
       break;
     }
     case 'yOzelKaydet': {
-      const y = ozelYaratikOku(); if (!y) return;
-      const eski = dm.ozelYaratiklar.find(x => x.ad === y.ad); if (eski) ['npc', 'guc', 'not', 'zsNot', 'direnc', 'kurtarma', 'buyuler'].forEach(a => { if (eski[a] !== undefined && !y[a]) y[a] = eski[a]; }); // formda olmayan alanlar
+      let y = ozelYaratikOku(); if (!y) return; y = yaKaydet(y);
+      const eski = dm.ozelYaratiklar.find(x => x.ad === y.ad); if (eski) { ['npc', 'guc', 'not', 'zsNot', 'buyuler', 'en', 'temel', 'ini'].forEach(a => { if (eski[a] !== undefined && !y[a]) y[a] = eski[a]; }); y.eylemler.forEach(e => { const o = (eski.eylemler || []).find(z => z[0] === e[0] && z[4]); if (o) e[4] = o[4]; }); } // formda olmayan alanlar
       dm.ozelYaratiklar = dm.ozelYaratiklar.filter(x => x.ad !== y.ad); dm.ozelYaratiklar.push(y); dm.secYaratik = y.ad; break;
     }
     case 'yOzelSil': if (confirm(dm.secYaratik + ' silinsin mi?')) { dm.ozelYaratiklar = dm.ozelYaratiklar.filter(x => x.ad !== dm.secYaratik); dm.secYaratik = 'Kurt'; } break;

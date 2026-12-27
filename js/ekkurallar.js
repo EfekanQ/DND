@@ -402,7 +402,7 @@ const SECIMLER = [
   ['kirbac', 'Su Kırbacı (Water Whip)', '2 ki: 30 ft içindeki yaratık ÇEV kurtarması yapar; başarısızsa 3d10 ezme (+1d10/ek ki) ve yere düşer ya da 25 ft sana çekilir; başarılıysa yarı hasar.', 3],
   ['kuzeyruzgar', 'Kuzey Rüzgârının Kıskacı (Clench of the North Wind)', '3 ki: Hold Person yaparsın.', 6],
   ['zirvegongu', 'Zirvenin Gongu (Gong of the Summit)', '3 ki: Shatter yaparsın.', 6],
-  ['dagsavunma', 'Ebedi Dağ Savunması (Eternal Mountain Defense)', '5 ki: kendine Stoneskin yaparsın.', 11],
+  ['dagsavunma', 'Ebedi Dağ Savunması (Eternal Mountain Defense)', '5 ki: kendine Stoneskin yaparsın.', 17],
   ['anka', 'Anka Kuşunun Alevleri (Flames of the Phoenix)', '4 ki: Fireball yaparsın.', 11],
   ['sis', 'Sis Duruşu (Mist Stance)', '4 ki: kendine Gaseous Form yaparsın.', 11],
   ['ruzgarbin', 'Rüzgâra Bin (Ride the Wind)', '4 ki: kendine Fly yaparsın.', 11],

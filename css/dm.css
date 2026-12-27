@@ -360,3 +360,11 @@ html.koyu .dm-mod-d.aktif { background: var(--y-vurgu); color: hsl(265 9% 8.0%);
 .kdm-alan { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 10px 0; padding: 8px 12px 10px; border: 1px solid var(--cizgi); border-radius: 10px; } .kdm-alan legend { padding: 0 6px; font-weight: 600; } .kdm-alan label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .kdm-sahip { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .kdm-sahip span { display: inline-flex; align-items: center; gap: 4px; padding: 2px 4px 2px 10px; border: 1px solid var(--cizgi); border-radius: 20px; } .kdm-sahip button { border: 0; background: none; color: inherit; font-size: 16px; cursor: pointer; }
 .kdm { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--cizgi); } .kdm h3 { margin: 0 0 8px; } .kdm > a.dugme { display: inline-block; margin-top: 8px; }
+/* Yaratıklar sekmesi araçları: süzgeç, metin yapıştırma, zorluk önerisi, güç ayarı */
+.ya-suz { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .ya-suz select { min-width: 0; width: 100%; }
+.ya-guc { margin-top: 10px; background: var(--y-yuzey); border: 1px solid var(--y-cizgi); border-radius: 8px; padding: 8px 10px; }
+:is(.ya-guc, .ya-yap) > summary { cursor: pointer; font-weight: 600; color: var(--y-vurgu-metin); }
+.ya-satir { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; } .ya-fark { margin: 8px 0 0; font-size: 13.5px; line-height: 1.55; }
+.ya-yap { margin: 10px 0 4px; } .ya-yap textarea { width: 100%; box-sizing: border-box; margin: 8px 0 6px; font-size: 13px; }
+.ya-sonuc { margin: 8px 0; padding: 8px 10px; border-radius: 8px; background: var(--y-yuzey2); font-size: 13.5px; } .ya-sonuc[hidden] { display: none; }
+.ya-kd { display: flex; gap: 4px; align-items: center; } .ya-kd input { flex: 1; min-width: 0; width: 100%; }

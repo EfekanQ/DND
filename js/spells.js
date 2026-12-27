@@ -39,7 +39,7 @@ const BUYU_HAM = [
    Fear/Il/BSKW; Feign Death/Ne/BCDW; Fireball/Ev/SW; Fly/Tr/SKW; Gaseous Form/Tr/SKW; Glyph of Warding/Ab/BCW; Haste/Tr/SW;
    Hunger of Hadar/Co/K; Hypnotic Pattern/Il/BSKW; Leomund's Tiny Hut/Ev/BW; Lightning Arrow/Tr/R; Lightning Bolt/Ev/SW;
    Magic Circle/Ab/CKPW; Major Image/Il/BSKW; Mass Healing Word/Ev/C; Meld into Stone/Tr/CD; Nondetection/Ab/BRW; Phantom Steed/Il/W;
-   Plant Growth/Tr/BDR; Protection from Energy/Ab/CDRSW; Remove Curse/Ab/CPKW; Revivify/Co/CP; Sending/Ev/BCW; Sleet Storm/Co/DSW;
+   Plant Growth/Tr/BDR; Protection from Energy/Ab/CDRSW; Remove Curse/Ab/CPKW; Revivify/Ne/CP; Sending/Ev/BCW; Sleet Storm/Co/DSW;
    Slow/Tr/SW; Speak with Dead/Ne/BC; Speak with Plants/Tr/BDR; Spirit Guardians/Co/C; Stinking Cloud/Co/BSW; Tongues/Di/BCSKW;
    Vampiric Touch/Ne/KW; Water Breathing/Tr/DRSW; Water Walk/Tr/CDRS; Wind Wall/Ev/DR`,
   // 4
@@ -55,7 +55,7 @@ const BUYU_HAM = [
    Cloudkill/Co/SW; Commune/Di/C; Commune with Nature/Di/DR; Cone of Cold/Ev/SW; Conjure Elemental/Co/DW; Conjure Volley/Co/R;
    Contact Other Plane/Di/KW; Contagion/Ne/CD; Creation/Il/SW; Destructive Wave/Ev/P; Dispel Evil and Good/Ab/CP;
    Dominate Person/En/BSW; Dream/Il/BKW; Flame Strike/Ev/C; Geas/En/BCDPW; Greater Restoration/Ab/BCD; Hallow/Ev/C;
-   Hold Monster/En/BSKW; Insect Plague/Co/CDS; Legend Lore/Di/BCW; Mass Cure Wounds/Co/BCD; Mislead/Il/BW; Modify Memory/En/BW;
+   Hold Monster/En/BSKW; Insect Plague/Co/CDS; Legend Lore/Di/BCW; Mass Cure Wounds/Ev/BCD; Mislead/Il/BW; Modify Memory/En/BW;
    Passwall/Tr/W; Planar Binding/Ab/BCDW; Raise Dead/Ne/BCP; Rary's Telepathic Bond/Di/W; Reincarnate/Tr/D; Scrying/Di/BCDKW;
    Seeming/Il/BSW; Swift Quiver/Tr/R; Telekinesis/Tr/SW; Teleportation Circle/Co/BSW; Tree Stride/Co/DR; Wall of Force/Ev/W;
    Wall of Stone/Ev/DSW`,
@@ -76,7 +76,7 @@ const BUYU_HAM = [
    Dominate Monster/En/BSKW; Earthquake/Ev/CDS; Feeblemind/En/BDKW; Glibness/Tr/BK; Holy Aura/Ab/C; Incendiary Cloud/Co/SW;
    Maze/Co/W; Mind Blank/Ab/BW; Power Word Stun/En/BSKW; Sunburst/Ev/DSW; Telepathy/Ev/W; Tsunami/Co/D`,
   // 9
-  `Astral Projection/Ne/CKW; Foresight/Di/BDKW; Gate/Co/CSW; Imprisonment/Ab/KW; Mass Heal/Co/C; Meteor Swarm/Ev/SW;
+  `Astral Projection/Ne/CKW; Foresight/Di/BDKW; Gate/Co/CSW; Imprisonment/Ab/KW; Mass Heal/Ev/C; Meteor Swarm/Ev/SW;
    Power Word Heal/Ev/B; Power Word Kill/En/BSKW; Prismatic Wall/Ab/W; Shapechange/Tr/DW; Storm of Vengeance/Co/D; Time Stop/Tr/SW;
    True Polymorph/Tr/BKW; True Resurrection/Ne/CD; Weird/Il/W; Wish/Co/SW`,
 ];
@@ -86,7 +86,7 @@ const RITUELLER = new Set(['Alarm', 'Comprehend Languages', 'Detect Magic', 'Det
   'Illusory Script', 'Purify Food and Drink', "Tenser's Floating Disk", 'Unseen Servant', 'Speak with Animals', 'Animal Messenger',
   'Augury', 'Beast Sense', 'Gentle Repose', 'Locate Animals or Plants', 'Magic Mouth', 'Silence', 'Feign Death', "Leomund's Tiny Hut",
   'Meld into Stone', 'Phantom Steed', 'Water Breathing', 'Water Walk', 'Divination', 'Commune', 'Commune with Nature',
-  'Contact Other Plane', "Rary's Telepathic Bond", 'Forbiddance']);
+  'Contact Other Plane', "Rary's Telepathic Bond", 'Forbiddance', "Drawmij's Instant Summons"]);
 
 /* Konsantrasyon gerektirenlerden sık kullanılanlar (sayfada K işareti için) */
 const KONSANTRASYON = new Set(['Bless', 'Bane', 'Faerie Fire', 'Hex', "Hunter's Mark", 'Shield of Faith', 'Entangle', 'Fog Cloud', 'Heroism',

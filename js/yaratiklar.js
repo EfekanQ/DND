@@ -22,7 +22,7 @@ Y('Yarasa', 'Bat', 'PHB', 'Minik hayvan', 12, '', 1, '1d4-1', '5 ft, uçma 30 ft
   [['Yankıyla Yön Bulma', 'Sağır kaldığında kör görüşünü kullanamaz.'], ['Keskin İşitme', 'İşitmeye dayalı Algı kontrollerinde avantaj.']],
   [['Isırık', 'Yakın dövüş, 5 ft, tek hedef.', 0, '1 delici']]);
 Y('Kara Ayı', 'Black Bear', 'PHB', 'Orta hayvan', 11, 'doğal zırh', 19, '3d8+6', '40 ft, tırmanma 30 ft', [15, 10, 14, 2, 12, 7], '1/2', { beceri: 'Algı +3', duyu: 'pasif Algı 13' },
-  [KESKIN_KOKU], [['Çoklu Saldırı', 'Bir ısırık ve bir pençe saldırısı yapar.'], ['Isırık', 'Yakın dövüş, 5 ft.', 3, '1d6+2 delici'], ['Pençeler', 'Yakın dövüş, 5 ft.', 3, '2d4+2 kesici']]);
+  [KESKIN_KOKU], [['Çoklu Saldırı', 'Bir ısırık ve bir pençe saldırısı yapar.'], ['Isırık', 'Yakın dövüş, 5 ft.', 4, '1d6+2 delici'], ['Pençeler', 'Yakın dövüş, 5 ft.', 4, '2d4+2 kesici']]);
 Y('Yaban Domuzu', 'Boar', 'PHB', 'Orta hayvan', 11, 'doğal zırh', 11, '2d8+2', '40 ft', [13, 11, 12, 2, 9, 5], '1/4', { duyu: 'pasif Algı 9' },
   [['Hücum', 'Düz bir çizgide en az 20 ft koşup aynı turda dişle vurursa +1d6 kesici; hedef KZ 11 GÜÇ kurtarmasında başarısız olursa yere düşer.'], ['Yılmaz (kısa/uzun dinlenmede yenilenir)', '7 veya daha az hasar onu 0 CP\'ye indirecekse 1 CP\'de kalır.']],
   [['Diş', 'Yakın dövüş, 5 ft.', 3, '1d6+1 kesici']]);
@@ -78,7 +78,7 @@ Y('Kuzgun', 'Raven', 'PHB', 'Minik hayvan', 12, '', 1, '1d4-1', '10 ft, uçma 50
   [['Taklit', 'Duyduğu basit sesleri (fısıltı, bebek ağlaması, hayvan sesi) taklit eder; fark etmek KZ 10 Sezgi kontrolü ister.']],
   [['Gaga', 'Yakın dövüş, 5 ft.', 4, '1 delici']]);
 Y('Binek Atı', 'Riding Horse', 'PHB', 'Büyük hayvan', 10, '', 13, '2d10+2', '60 ft', [16, 10, 12, 2, 11, 7], '1/4', { duyu: 'pasif Algı 10' },
-  [], [['Toynaklar', 'Yakın dövüş, 5 ft.', 2, '2d4+3 ezici']]);
+  [], [['Toynaklar', 'Yakın dövüş, 5 ft.', 5, '2d4+3 ezici']]);
 Y('Örümcek', 'Spider', 'PHB', 'Minik hayvan', 12, '', 1, '1d4-1', '20 ft, tırmanma 20 ft', [2, 14, 8, 1, 10, 2], '0', { beceri: 'Gizlilik +4', duyu: 'karanlık görüş 30 ft, pasif Algı 10' },
   ORUMCEK, [['Isırık', 'Yakın dövüş, 5 ft. Hedef KZ 9 DAY kurtarmasında başarısızsa 1d4 zehir hasarı alır.', 4, '1 delici']]);
 Y('Kaplan', 'Tiger', 'PHB', 'Büyük hayvan', 12, '', 37, '5d10+10', '40 ft', [17, 15, 14, 3, 12, 8], '1', { beceri: 'Algı +3, Gizlilik +6', duyu: 'karanlık görüş 60 ft, pasif Algı 13' },
@@ -155,7 +155,7 @@ Y('Dev Sıçan', 'Giant Rat', 'SRD', 'Küçük hayvan', 12, '', 7, '2d6', '30 ft
   [KESKIN_KOKU, SURU_TAKTIGI], [['Isırık', 'Yakın dövüş, 5 ft.', 4, '1d4+2 delici']]);
 Y('Gulyabani', 'Ghoul', 'SRD', 'Orta ölümsüz', 12, '', 22, '5d8', '30 ft', [13, 15, 10, 7, 10, 6], '1',
   { bagisik: 'zehir', durumBagisik: 'büyülenmiş, yorgunluk, zehirlenmiş', duyu: 'karanlık görüş 60 ft, pasif Algı 10', dil: 'Ortak' }, [],
-  [['Çoklu Saldırı', 'Bir ısırık ve bir pençe saldırısı yapar.'], ['Isırık', 'Yakın dövüş, 5 ft.', 2, '2d6+2 delici'],
+  [['Isırık', 'Yakın dövüş, 5 ft.', 2, '2d6+2 delici'],
     ['Pençeler', 'Yakın dövüş, 5 ft. Elf veya ölümsüz olmayan hedef KZ 10 DAY kurtarmasında başarısızsa 1 dakika felç olur (her turun sonunda tekrar dener).', 4, '2d4+2 kesici']]);
 Y('Ogre', 'Ogre', 'SRD', 'Büyük dev', 11, 'post zırh', 59, '7d10+21', '40 ft', [19, 8, 16, 5, 7, 7], '2', { duyu: 'karanlık görüş 60 ft, pasif Algı 8', dil: 'Ortak, Dev dili' },
   [], [['Büyük sopa', 'Yakın dövüş, 5 ft.', 6, '2d8+4 ezici'], ['Cirit', 'Yakın dövüş 5 ft veya fırlatma 30/120 ft.', 6, '2d6+4 delici']]);
@@ -194,7 +194,7 @@ Y('Wight', 'Wight', 'SRD', 'Orta ölümsüz', 14, 'çivili deri', 45, '6d8+18', 
   [['Çoklu Saldırı', 'İki uzun kılıç ya da iki uzun yay saldırısı; uzun kılıçlardan birinin yerine Yaşam Emme kullanabilir.'], ['Yaşam Emme', 'Yakın dövüş, 5 ft. Hedef KZ 13 DAY kurtarmasında başarısızsa azami CP\'si hasar kadar azalır; bununla ölen insansı 24 saat sonra zombi olarak kalkar.', 4, '1d6+2 nekrotik'],
     ['Uzun kılıç', 'Yakın dövüş, 5 ft. İki elle 1d10+2.', 4, '1d8+2 kesici'], ['Uzun yay', 'Menzilli, 150/600 ft.', 4, '1d8+2 delici']]);
 Y('Kurtadam', 'Werewolf', 'SRD', 'Orta insansı (şekil değiştiren)', 11, '12 kurt/melez biçiminde', 58, '9d8+18', '30 ft (kurt biçiminde 40 ft)', [15, 13, 14, 10, 11, 10], '3',
-  { beceri: 'Algı +4, Gizlilik +3', bagisik: 'gümüş olmayan ' + DIRENC_BUYUSUZ, duyu: 'pasif Algı 14', dil: 'Ortak (kurt biçiminde konuşamaz)' },
+  { beceri: 'Algı +4', bagisik: 'gümüş olmayan ' + DIRENC_BUYUSUZ, duyu: 'pasif Algı 14', dil: 'Ortak (kurt biçiminde konuşamaz)' },
   [['Şekil Değiştirme', 'Eylemle kurt, kurt-insan melezi veya insan biçimine geçer.'], KESKIN_ISITME_KOKU],
   [['Çoklu Saldırı', 'İnsan biçiminde iki mızrak; melez biçimde bir ısırık ve bir pençe (ya da iki mızrak).'], ['Isırık', 'Yakın dövüş, 5 ft. İnsansı hedef KZ 12 DAY kurtarmasında başarısızsa kurtadam laneti (likantropi) alır.', 4, '1d8+2 delici'],
     ['Pençeler', 'Yakın dövüş, 5 ft.', 4, '2d4+2 kesici'], ['Mızrak', 'Yakın dövüş 5 ft veya fırlatma 20/60 ft. İki elle 1d8+2.', 4, '1d6+2 delici']]);
@@ -221,7 +221,7 @@ Y('Çok Başlı Dev (Ettin)', 'Ettin', 'SRD', 'Büyük dev', 12, 'doğal zırh',
   [['Çoklu Saldırı', 'Bir savaş baltası ve bir topuz.'], ['Savaş baltası', 'Yakın dövüş, 5 ft.', 7, '2d8+5 kesici'], ['Topuz', 'Yakın dövüş, 5 ft.', 7, '2d8+5 delici']]);
 Y('Hayalet', 'Ghost', 'SRD', 'Orta ölümsüz', 11, '', 45, '10d8', '0 ft, uçma 40 ft (süzülme)', [7, 13, 10, 10, 12, 17], '4',
   { direnc: 'asit, ateş, şimşek, gök gürültüsü; ' + DIRENC_BUYUSUZ, bagisik: 'soğuk, nekrotik, zehir', durumBagisik: 'büyülenmiş, yorgunluk, korkmuş, yakalanmış, felçli, taşlaşmış, zehirlenmiş, yerde, kısıtlanmış', duyu: 'karanlık görüş 60 ft, pasif Algı 11', dil: 'yaşarken bildiği diller' },
-  [['Eterik Görüş', 'Eterik Düzlem\'i 60 ft görebilir.'], ['Cisimsiz Hareket', 'Yaratık ve nesnelerin içinden geçebilir.']],
+  [['Eterik Görüş', 'Eterik Düzlem\'i 60 ft görebilir.'], ['Cisimsiz Hareket', 'Yaratık ve nesnelerin içinden geçebilir (nesne içinde tur bitirirse 1d10 güç hasarı).']],
   [['Soldurucu Dokunuş', 'Yakın dövüş, 5 ft.', 5, '4d6+3 nekrotik'], ['Eterikleşme', 'Eterik Düzlem\'e geçer ya da geri döner.'],
     ['Dehşet Verici Yüz', '60 ft içinde görenler KZ 13 BİL kurtarmasında başarısızsa 1 dakika korkar; 5+ farkla başarısız olan 1d4×10 yıl yaşlanır.'], ['Ele Geçirme (6 ile yenilenir)', '5 ft içindeki insansı KZ 13 KAR kurtarmasında başarısızsa hayalet bedenini ele geçirir.']]);
 Y('Gladyatör', 'Gladiator', 'SRD', 'Orta insansı', 16, 'çivili deri, kalkan', 112, '15d8+45', '30 ft', [18, 15, 16, 10, 12, 15], '5',
@@ -236,7 +236,7 @@ Y('Tepe Devi', 'Hill Giant', 'SRD', 'Devasa dev', 13, 'doğal zırh', 105, '10d1
   [['Çoklu Saldırı', 'İki büyük sopa saldırısı.'], ['Büyük sopa', 'Yakın dövüş, 10 ft.', 8, '3d8+5 ezici'], ['Kaya', 'Menzilli, 60/240 ft.', 8, '3d10+5 ezici']]);
 Y('Hayalet Ruh (Wraith)', 'Wraith', 'SRD', 'Orta ölümsüz', 13, '', 67, '9d8+27', '0 ft, uçma 60 ft (süzülme)', [6, 16, 16, 12, 14, 15], '5',
   { direnc: 'asit, soğuk, ateş, şimşek, gök gürültüsü; gümüş olmayan ' + DIRENC_BUYUSUZ, bagisik: 'nekrotik, zehir', durumBagisik: 'büyülenmiş, yorgunluk, yakalanmış, felçli, taşlaşmış, zehirlenmiş, yerde, kısıtlanmış', duyu: 'karanlık görüş 60 ft, pasif Algı 12', dil: 'yaşarken bildiği diller' },
-  [['Cisimsiz Hareket', 'Yaratık ve nesnelerin içinden geçebilir.'], ['Güneş Işığı Hassasiyeti', 'Güneşte saldırılarda ve görmeye dayalı Algı kontrollerinde dezavantaj.']],
+  [['Cisimsiz Hareket', 'Yaratık ve nesnelerin içinden geçebilir (nesne içinde tur bitirirse 1d10 güç hasarı).'], ['Güneş Işığı Hassasiyeti', 'Güneşte saldırılarda ve görmeye dayalı Algı kontrollerinde dezavantaj.']],
   [['Yaşam Emme', 'Yakın dövüş, 5 ft. Hedef KZ 14 DAY kurtarmasında başarısızsa azami CP\'si hasar kadar azalır.', 6, '4d8+3 nekrotik'], ['Hortlak Yaratma', '10 ft içinde son 1 dakikada ölmüş bir insansıdan hortlak (Specter) yaratır (en fazla 7).']]);
 Y('Toprak Elementali', 'Earth Elemental', 'SRD', 'Büyük elemental', 17, 'doğal zırh', 126, '12d10+60', '30 ft, kazma 30 ft', [20, 8, 20, 5, 10, 5], '5',
   { zayif: 'gök gürültüsü', direnc: DIRENC_BUYUSUZ, bagisik: 'zehir', durumBagisik: 'yorgunluk, felçli, taşlaşmış, zehirlenmiş, bilinçsiz', duyu: 'karanlık görüş 60 ft, titreşim duyusu 60 ft, pasif Algı 10', dil: 'Toprak dili' },
@@ -317,7 +317,7 @@ Y('Taş Golem', 'Stone Golem', 'SRD', 'Büyük yapı', 17, 'doğal zırh', 178, 
 Y('Behir', 'Behir', 'SRD', 'Devasa ucube', 17, 'doğal zırh', 168, '16d12+64', '50 ft, tırmanma 40 ft', [23, 16, 18, 7, 14, 12], '11',
   { beceri: 'Algı +6, Gizlilik +7', bagisik: 'şimşek', duyu: 'karanlık görüş 90 ft, pasif Algı 16', dil: 'Ejder dili' }, [],
   [['Çoklu Saldırı', 'Bir ısırık ve bir sarılma.'], ['Isırık', 'Yakın dövüş, 10 ft.', 10, '3d10+6 delici'], ['Sarılma', 'Yakın dövüş, 5 ft. Büyük veya daha küçük hedef yakalanır (kaçış KZ 16) ve kısıtlanır.', 10, '2d10+6 ezici & 2d10+6 kesici', { d: ['Yakalanmış', 'Kısıtlanmış'], b: 3 }],
-    ['Şimşek Nefesi (5–6 ile yenilenir)', '20 ft uzunluk, 5 ft genişlik çizgi; KZ 16 ÇEV kurtarması: başarısızsa 12d10 şimşek, başarılıysa yarısı.', null, '12d10 şimşek'], ['Yutma', 'Yakaladığı orta veya küçük hedefi ısırıkla yutar: kör ve kısıtlanır, her tur 6d6 asit alır.']]);
+    ['Şimşek Nefesi (5–6 ile yenilenir)', '20 ft uzunluk, 5 ft genişlik çizgi; KZ 16 ÇEV kurtarması: başarısızsa 12d10 şimşek, başarılıysa yarısı.', null, '12d10 şimşek'], ['Yutma', 'Yakaladığı orta veya küçük hedefi ısırıkla yutar: kör ve kısıtlanır, her tur 6d6 asit alır. İçeriden tek turda 30 hasar gelirse behir tur sonunda Dayanıklılık kurtarması atar; 14\'ün altında kalırsa yuttuklarını kusar.']]);
 Y('Başbüyücü (Archmage)', 'Archmage', 'SRD', 'Orta insansı', 12, '15 mage armor ile', 99, '18d8+18', '30 ft', [10, 14, 12, 20, 15, 16], '12',
   { kurtarma: 'ZEK +9, BİL +6', beceri: 'Arkana +13, Tarih +13', direnc: 'büyülerden gelen hasar; büyüsüz ezici/delici/kesici (stoneskin ile)', duyu: 'pasif Algı 12', dil: 'altı dil',
     buyuler: ['Fire Bolt', 'Light', 'Mage Hand', 'Prestidigitation', 'Shocking Grasp', 'Detect Magic', 'Identify', 'Mage Armor', 'Magic Missile', 'Detect Thoughts', 'Mirror Image', 'Misty Step', 'Counterspell', 'Fly', 'Lightning Bolt', 'Banishment', 'Fire Shield', 'Stoneskin', 'Cone of Cold', 'Scrying', 'Wall of Force', 'Globe of Invulnerability', 'Teleport', 'Mind Blank', 'Time Stop'] },
@@ -329,7 +329,8 @@ Y('Vampir', 'Vampire', 'SRD', 'Orta ölümsüz (şekil değiştiren)', 16, 'doğ
     EFSANEVI_EYLEM('Hareket (fırsat saldırısı almadan), Silahsız Vuruş, Isırık (2 eylem).')],
   [['Çoklu Saldırı', 'İki saldırı; yalnızca biri ısırık olabilir.'], ['Silahsız Vuruş', 'Yakın dövüş, 5 ft. Hasar yerine yakalayabilir (kaçış KZ 18).', 9, '1d8+4 ezici'],
     ['Isırık', 'Yakın dövüş, 5 ft; isteyen, yakalanmış, etkisiz ya da kısıtlanmış hedefe. Nekrotik hasar kadar hedefin azami CP\'si azalır, vampir o kadar iyileşir.', 9, '1d6+4 delici & 3d6 nekrotik'],
-    ['Büyüleme', '30 ft içinde onu gören bir insansı KZ 17 BİL kurtarmasında başarısızsa 24 saat büyülenir.']]);
+    ['Büyüleme', '30 ft içinde onu gören bir insansı KZ 17 BİL kurtarmasında başarısızsa 24 saat büyülenir.'],
+    ['Gecenin Çocukları (günde 1)', 'Güneş yokken 2d4 yarasa ya da sıçan sürüsü, açık havada 3d6 kurt çağırır; 1d4 tur sonra gelir, 1 saat vampirin sözünü dinlerler.']]);
 Y('Fırtına Devi', 'Storm Giant', 'SRD', 'Devasa dev', 16, 'pullu zırh', 230, '20d12+100', '50 ft, yüzme 50 ft', [29, 14, 20, 16, 18, 18], '13',
   { kurtarma: 'GÜÇ +14, DAY +10, BİL +9, KAR +9', beceri: 'Arkana +8, Atletizm +14, Tarih +8, Algı +9', direnc: 'soğuk', bagisik: 'şimşek, gök gürültüsü', duyu: 'pasif Algı 19', dil: 'Ortak, Dev dili' },
   [['Amfibi', 'Havada ve suda nefes alır.'], ['Doğuştan Büyü', 'KAR (KZ 17). İstediği zaman: Detect Magic, Feather Fall, Levitate, Light. Günde 3: Control Weather, Water Breathing.']],
@@ -343,8 +344,8 @@ Y('Yetişkin Beyaz Ejderha', 'Adult White Dragon', 'SRD', 'Devasa ejder', 18, 'd
 Y('Yetişkin Kara Ejderha', 'Adult Black Dragon', 'SRD', 'Devasa ejder', 19, 'doğal zırh', 195, '17d12+85', '40 ft, uçma 80 ft, yüzme 40 ft', [23, 14, 21, 14, 13, 17], '14',
   { kurtarma: 'ÇEV +7, DAY +10, BİL +6, KAR +8', beceri: 'Algı +11, Gizlilik +7', bagisik: 'asit', duyu: 'kör görüş 60 ft, karanlık görüş 120 ft, pasif Algı 21', dil: 'Ortak, Ejder dili' },
   [['Amfibi', 'Havada ve suda nefes alır.'], EFSANEVI(), EFSANEVI_EYLEM('Algılama, Kuyruk saldırısı, Kanat Çırpma (2 eylem: KZ 19 ÇEV, 2d6+6 ezici ve yere düşme).')],
-  [['Çoklu Saldırı', 'Ürkütücü Heybet, ardından bir ısırık ve iki pençe.'], ['Isırık', 'Yakın dövüş, 10 ft.', 11, '2d10+6 delici & 2d8 asit'], ['Pençe', 'Yakın dövüş, 5 ft.', 11, '2d6+6 kesici'], ['Kuyruk', 'Yakın dövüş, 15 ft.', 11, '2d8+6 ezici'],
-    ['Ürkütücü Heybet', '120 ft içindeki düşmanlar KZ 16 BİL kurtarmasında başarısızsa 1 dakika korkar.'], ['Asit Nefesi (5–6 ile yenilenir)', '60 ft uzunluk, 5 ft genişlik çizgi; KZ 18 ÇEV kurtarması: başarısızsa 13d8 asit, başarılıysa yarısı.', null, '13d8 asit']]);
+  [['Çoklu Saldırı', 'Ürkütücü Heybet, ardından bir ısırık ve iki pençe.'], ['Isırık', 'Yakın dövüş, 10 ft.', 11, '2d10+6 delici & 1d8 asit'], ['Pençe', 'Yakın dövüş, 5 ft.', 11, '2d6+6 kesici'], ['Kuyruk', 'Yakın dövüş, 15 ft.', 11, '2d8+6 ezici'],
+    ['Ürkütücü Heybet', '120 ft içindeki düşmanlar KZ 16 BİL kurtarmasında başarısızsa 1 dakika korkar.'], ['Asit Nefesi (5–6 ile yenilenir)', '60 ft uzunluk, 5 ft genişlik çizgi; KZ 18 ÇEV kurtarması: başarısızsa 12d8 asit, başarılıysa yarısı.', null, '12d8 asit']]);
 Y('Mumya Lordu', 'Mummy Lord', 'SRD', 'Orta ölümsüz', 17, 'doğal zırh', 97, '13d8+39', '20 ft', [18, 10, 17, 11, 18, 16], '15',
   { kurtarma: 'DAY +8, ZEK +5, BİL +9, KAR +8', beceri: 'Tarih +5, Din +5', zayif: 'ateş', bagisik: 'nekrotik, zehir; ' + DIRENC_BUYUSUZ, durumBagisik: 'büyülenmiş, yorgunluk, korkmuş, felçli, zehirlenmiş', duyu: 'karanlık görüş 60 ft, pasif Algı 14', dil: 'yaşarken bildiği diller',
     buyuler: ['Sacred Flame', 'Thaumaturgy', 'Command', 'Guiding Bolt', 'Shield of Faith', 'Hold Person', 'Silence', 'Spiritual Weapon', 'Animate Dead', 'Dispel Magic', 'Divination', 'Guardian of Faith', 'Contagion', 'Insect Plague', 'Harm'] },

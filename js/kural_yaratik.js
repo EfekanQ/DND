@@ -41,6 +41,8 @@ function yrAlan(m) {
   if (/alanına girdiği her|indiği alandaki|Alanındaki her|yaratıkların üstüne iner/.test(m)) return { herkes: true, ft: 0 };
   r = /(\d+) ft içinde(?:ki)?\s+(?!bir )([^;:.]{0,60}?)(?:her |(?:ler|lar)(?=[ ,;]))/.exec(m); return r ? { herkes: true, ft: +r[1], dusman: /düşman|yaratıklar/.test(r[0]) } : null;
 }
+/* özelliğin ek hasar zarı metninden okunur; yazmıyorsa hazır yaratıktaki değer */
+const ozelZar = (y, re, yok) => (/\+(\d+d\d+)/.exec(((y.ozellikler || []).find(o => re.test(o[0])) || [])[1] || '') || [])[1] || yok;
 const yrYen = ad => { const r = /(\d)(?:[–-]\d)?\s*ile yenilenir/.exec(ad || ''); return r ? +r[1] : 0; };
 const yrGun = ad => +((/günde (\d+)/.exec(ad || '') || [])[1] || 0);
 /* erim ve menzil (ft) */
@@ -119,9 +121,9 @@ if (KR_DM) {
       if (zm === 'avantaj' && (r = /avantajlıysa hasar (\d+d\d+[+]\d+)/.exec(T))) { P[0] = `${r[1]} ${tur0}`; N.push('avantajlı'); }
       if (zm === 'avantaj' && (r = /avantajlıysa \+(\d+d\d+) (\S+?)\.?$/.exec(T))) { P.push(`${r[1]} ${r[2]}`); N.push(`avantajlı +${r[1]}`); }
       const K = yrKosu(x, a); if (K && K.acik && K.zar) { P.push(K.zar); N.push(`${K.ad} +${K.zar}`); }
-      if (ozel(y, /^Savaş Üstünlüğü/) && dostYan(x, h.ad) && turBir(x, 'su')) { P.push(`2d6 ${tur0}`); N.push('Savaş Üstünlüğü +2d6'); }
-      if (ozel(y, /^Sinsi Saldırı/) && (zm === 'avantaj' || (zm !== 'dezavantaj' && dostYan(x, h.ad))) && turBir(x, 'ss')) { P.push(`4d6 ${tur0}`); N.push('Sinsi Saldırı +4d6'); }
-      if (ozel(y, /^Sürpriz Saldırı/) && dm.ini.tur === 1 && (satirOf(h) || {}).sasir) { P.push(`2d6 ${tur0}`); N.push('Sürpriz Saldırı +2d6'); }
+      if (ozel(y, /^Savaş Üstünlüğü/) && dostYan(x, h.ad) && turBir(x, 'su')) { const z = ozelZar(y, /^Savaş Üstünlüğü/, '2d6'); P.push(`${z} ${tur0}`); N.push('Savaş Üstünlüğü +' + z); }
+      if (ozel(y, /^Sinsi Saldırı/) && (zm === 'avantaj' || (zm !== 'dezavantaj' && dostYan(x, h.ad))) && turBir(x, 'ss')) { const z = ozelZar(y, /^Sinsi Saldırı/, '4d6'); P.push(`${z} ${tur0}`); N.push('Sinsi Saldırı +' + z); }
+      if (ozel(y, /^Sürpriz Saldırı/) && dm.ini.tur === 1 && (satirOf(h) || {}).sasir) { const z = ozelZar(y, /^Sürpriz Saldırı/, '2d6'); P.push(`${z} ${tur0}`); N.push('Sürpriz Saldırı +' + z); }
     }
     const R = yHasarAt(P.join(' & '), krt); if (R && N.length) R.detay += ` (${N.join(', ')})`; return R;
   };
