@@ -814,6 +814,16 @@ function grupIni() {
   });
   iniSirala(); dm.ini.sira = 0; dm.ini.tur = 1;
 }
+/* tek düğme: oyuncular ve oyuncuların gördüğü bekleyen yaratıklar (sis kapalıysa bekleyenlerin hepsi) sıraya girer */
+const savasBaslar = () => !dm.ini.liste.length || (dm.karakterler.length > 0 && !dm.ini.liste.some(x => x.kid));
+function savasBaslat() {
+  const G = bkGorunen(), B = bkListe(); let L = B.filter(x => !G || G.has(x.ad)).map(x => x.ad);
+  if (!L.length && B.length && !dm.ini.liste.length) { if (!confirm(`Oyuncular bekleyen yaratıkların hiçbirini görmüyor.\n${B.map(x => x.ad).join(', ')}\n\nYine de hepsi savaşa girsin mi?`)) return; L = B.map(x => x.ad); }
+  if (!L.length && !dm.ini.liste.length && !dm.karakterler.length) { gaBilgi('Önce 📋 Karşılaşma penceresinden yaratık seçin.'); if (dm.masaPop !== 'hazir') masaPopAc('hazir'); return; }
+  if (dm.karakterler.length && !dm.ini.liste.some(x => x.kid)) grupIni();
+  if (L.length) bkSok(L);
+  dm.ini.sira = 0; dm.ini.tur = 1;
+}
 function buyuDetayGoster(ad) {
   // açık karakter sayfasındaki büyü o karakterin sürümüyle, geri kalanı (yaratıklar) 2014 metniyle gösterilir
   const k0 = acikSayfa && dm.karakterler.find(k => k.id === acikSayfa); const sf = document.getElementById('sayfa');
@@ -956,6 +966,7 @@ document.addEventListener('click', e => {
       });
       break;
     }
+    case 'savasBaslat': savasBaslat(); break;
     case 'grupIni': grupIni(); if (dm.sekme !== 'inisiyatif' && dm.sekme !== 'masa') dm.sekme = 'inisiyatif'; break;
     case 'canavarEkle': {
       const ad = document.getElementById('m-ad').value.trim() || 'Canavar';
@@ -1196,8 +1207,8 @@ function masaHTML() {
     <aside class="masa-sol">
       <section class="masa-kutu">
         <div class="masa-ust"><b>⚔ Tur ${dm.ini.tur || 1}</b><span><button class="dugme kucuk" data-eylem="iniOnceki" title="Önceki sıra">◀</button> <button class="dugme ana kucuk" data-eylem="iniSonraki">Sıradaki ▶</button></span></div>
-        ${L.length ? `<ol class="masa-ini">${satir}</ol>` : `<p class="bilgi">${(hrDm().bekleyen || []).length ? 'Savaş başlamadı. Yaratıklar haritada bekliyor; oyuncular onları görünce <b>⚔ Görünenleri savaşa sok</b>, ardından <b>⚔ Oyuncu inisiyatifi</b> deyin.' : 'Savaş başlamadı. Haritanın üstündeki <b>📋 Karşılaşma</b> düğmesinden yaratık seçin.'}</p>`}
-        <div class="masa-alt"><button class="dugme kucuk" data-eylem="grupIni">⚔ Oyuncu inisiyatifi</button> <button class="dugme kucuk" data-masa-pop="hazir" title="Yaratık hazırla, savaş listesini düzenle, TP paylaştır">📋 Karşılaşma</button></div>
+        ${L.length ? `<ol class="masa-ini">${satir}</ol>` : `<p class="bilgi">${(hrDm().bekleyen || []).length ? 'Savaş başlamadı. Yaratıklar haritada bekliyor; oyuncular onları görünce <b>⚔ Savaşı başlat</b> deyin: herkes inisiyatif atar, sıra kurulur.' : 'Savaş başlamadı. Haritanın üstündeki <b>📋 Karşılaşma</b> düğmesinden yaratık seçin.'}</p>`}
+        <div class="masa-alt">${savasBaslar() ? '<button class="dugme ana masa-basla" data-eylem="savasBaslat" title="Oyuncular ve gördükleri yaratıklar inisiyatif atar, sıraya girer">⚔ Savaşı başlat</button>' : dm.karakterler.length ? '<button class="dugme kucuk" data-eylem="grupIni" title="Oyuncuların inisiyatifi yeniden atılır, tur 1\'e döner">🎲 Oyuncu inisiyatifini yeniden at</button>' : ''} <button class="dugme kucuk" data-masa-pop="hazir" title="Yaratık hazırla, savaş listesini düzenle, TP paylaştır">📋 Karşılaşma</button></div>
       </section>
       ${L.length ? `<section class="dm-arac sp masa-sp">${siradakiPanel()}</section>` : ''}
     </aside>

@@ -216,15 +216,16 @@ b.d { border-color: transparent; }
   <p>Arka planı seçin (ya da "özel" arka plan oluşturun). Beceri, alet ve dil yeterlilikleri eklenir. Çakışan bir beceri varsa yerine başka bir beceri seçmeniz istenir.</p>
 
   <h2>6. Ekipman</h2>
-  <h3>A) Başlangıç ekipmanı</h3>
+  <p>Bölümde yalnızca elinizdekiler görünür: <b>Kuşanılı</b> ve <b>Çantada</b>. <b class="d">Kuşan</b> / <b class="d">Çıkar</b> ile giyip çıkarın, ✕ ile silin, ⓘ ile açıklamasına bakın.</p>
+  <h3>🎒 Başlangıç seti</h3>
   <ol>
     <li>Sınıfınızın ekipmanı "a) … veya b) …" seçenekleriyle listelenir. Her satırda bir seçenek işaretleyin.</li>
     <li>"Bir savaş silahı" gibi seçeneklerde açılır listeden silahı seçin.</li>
-    <li><b class="d">Seçilenleri envantere ekle</b>'ye basın: silahlar silah listesine, zırh ve kalkan kuşanılanlara, diğerleri eşya listesine girer.</li>
+    <li><b class="d">Seçilenleri envantere ekle</b>'ye basın: silahlar, zırh ve kalkan kuşanılır, diğerleri çantanıza girer.</li>
     <li>İsterseniz ekipman yerine <b class="d">Yerine altın al</b> ile başlangıç altınını zarla atın.</li>
   </ol>
-  <h3>B) Alışveriş</h3>
-  <p>"Eşya satın al" listesinde tüm silah, zırh ve eşyalar fiyatlarıyla bulunur. Arama kutusuyla süzün, <b class="d">Al</b>'a basın: fiyat kesenizden düşer, para üstü verilir, eşya eklenir.</p>
+  <h3>＋ Eşya ekle</h3>
+  <p>Açılan pencerede tüm silah, zırh ve eşyalar bulunur; arama kutusu ve <b>Silahlar / Zırhlar / Eşyalar</b> düğmeleriyle süzün. <b class="d">Ekle</b> ücretsiz verir, <b class="d">Satın al</b> fiyatı kesenizden düşer. Listede olmayan eşyayı arama kutusuna yazıp en alttaki düğmeyle kendi adıyla ekleyin.</p>
   <h3>Büyülü eşyalar, yük, yoldaşlar</h3>
   <ul>
     <li><b>✨ Büyülü eşyalar:</b> katalogdan +1/+2/+3 silah ve zırh, yüzükler, değnekler... seçin ya da özel eşya tanımlayın. Bonuslar saldırı, hasar ve ZS'ye eklenir. Bağlanma (attunement) isteyen eşyalar "bağlı" işaretliyse çalışır (en fazla 3).</li>
@@ -237,7 +238,7 @@ b.d { border-color: transparent; }
   <h2>7. Büyüler</h2>
   <ol>
     <li>Büyü yapan bir sınıfsanız büyü bölümü açılır. Bilinen ya da hazırlanabilecek cantrip ve büyü sayısı yazılır.</li>
-    <li>Büyülerin yanındaki kutuları işaretleyin. Bir büyünün adına tıklarsanız yapılış süresi, menzil, bileşenler, süre ve kısa açıklama açılır.</li>
+    <li>Bölümde yalnızca seçtiğiniz büyüler durur. <b class="d">＋ Büyü seç</b> tüm listeyi aramalı bir pencerede açar; kutuları işaretleyin. <b class="d">✨ Benim için seç</b> boş kalan hakları sınıfınıza uygun büyülerle doldurur, seçtikleriniz kalır. Bir büyünün adına tıklarsanız yapılış süresi, menzil, bileşenler, süre ve kısa açıklama açılır.</li>
     <li>Fazla ya da eksik seçim yaparsanız özet panelindeki "Kontrol edin" kutusunda uyarı görürsünüz.</li>
   </ol>
 
@@ -297,7 +298,8 @@ b.d { border-color: transparent; }
     <li>Üstteki <b class="d">🎲 Oyun sayfası</b>'ye basın.</li>
     <li>Geniş ekranda (1200 px ve üstü) oyun düzeni açılır: ortada karakter sayfası, sağda zar paneli, altta eylem çubuğu.</li>
     <li>Çok büyün varsa çubuk sadeleşir: saldırıların açıkta durur, <b class="d">Cantrip</b>, <b class="d">1. sv</b>, <b class="d">2. sv</b>… düğmeleri o seviyenin büyülerini yukarı açar. Noktalar kalan yuvalarındır. Eylemler, Sınıf ve Eşyalar da böyle açılır; Esc ya da dışarı tıklamak kapatır.</li>
-    <li>Forma dönmek için aynı düğmeye tekrar basın.</li>
+    <li>Sayfa <b class="d">📄 Tümü</b> ile, her şey alt alta açılır. Üstteki düğmeler tek bölüme geçirir: <b class="d">🎯 Beceriler</b>, <b class="d">⚔ Saldırı ve büyü</b>, <b class="d">🎒 Eşya</b>, <b class="d">📜 Özellikler</b>, <b class="d">🐾 Yoldaşlar</b> (varsa), <b class="d">📝 Kişilik ve notlar</b>. Can, zırh ve hız her bölümün başındadır. PDF her zaman tam sayfadır.</li>
+    <li>Forma dönmek için <b class="d">← Karakteri düzenle</b>'ye basın.</li>
   </ol>
 
   <h2>Tıkla, zar at</h2>
@@ -683,13 +685,13 @@ b.d { border-color: transparent; }
 <!-- ============================ SAVAŞ MASASI ============================ -->
 <section class="sayfa" id="masa">
   <h1>🗺 Savaş Masası ve harita</h1>
-  <p class="giris">DM Paneli'ndeki <b>⚔ Savaş Masası</b> sekmesi savaşın tamamını tek ekranda toplar: harita bütün ekranı kaplar; araçlar ve inisiyatif listesi solda, pencere açan düğmeler üstte, sahneler altta haritanın üzerinde durur. Sağdaki zar kaydını kenarındaki <b class="d">›</b> düğmesiyle kapatıp haritaya daha çok yer açabilirsiniz. Telefonda bölümler alt alta dizilir.</p>
+  <p class="giris">DM Paneli'ndeki <b>⚔ Savaş Masası</b> sekmesi savaşın tamamını tek ekranda toplar: harita bütün ekranı kaplar; araçlar ve inisiyatif listesi solda, pencere açan düğmeler üstte, sahneler altta haritanın üzerinde durur. Sağdaki zar kaydını kenarındaki <b class="d">›</b> düğmesiyle kapatıp haritaya daha çok yer açabilirsiniz; öbür sekmelerde bu panel kapalı durur, sağ kenardaki <b class="d">‹ 🎲 Zar kaydı</b> ile açılır. Telefonda bölümler alt alta dizilir.</p>
 
   <h2>Savaş Masası düzeni</h2>
   <p>Harita ortadadır. Haritanın üstünde dört düğme vardır; birine basınca haritanın üzerinde bir pencere açılır, aynı düğmeye tekrar basınca, ✕ ile ya da <kbd>Esc</kbd> ile kapanır:</p>
   <ul>
     <li><b class="d">📋 Karşılaşma</b>: yaratıkları hazırlama (1) ve süren savaşın listesi (2).</li>
-    <li><b class="d">👥 Jetonlar</b>: jeton boyutu, gizleme, görsel ve kalıcı alanlar.</li>
+    <li><b class="d">👥 Jetonlar</b>: her satırda gizleme ve savaşa sokma; boyut, görsel, ışık, kilit ve çoğaltma satırın sonundaki <b class="d">⋯</b> menüsünde.</li>
     <li><b class="d">🗺 Harita</b>: harita resmi, ızgara, işaretler, sahneler ve rastgele zindan.</li>
     <li><b class="d">❓ Yardım</b>: kısa kullanım, panelin turu ve öğretici.</li>
   </ul>
@@ -709,7 +711,7 @@ b.d { border-color: transparent; }
     <li><b>1 · Hazırla</b> sekmesindeki arama kutusuna yazın (ör. "gob", "ejder") ve yaratığa tıklayın: listeye girer. Sayısını satırdaki <b>− / +</b> ile değiştirin. Listenin altında bu grubun ne kadar zorlanacağı yazar; oyuncu sayısı ve seviyesi paneldeki karakterlerden alınır.</li>
     <li>Kendiniz seçmek istemezseniz zorluk ve tür belirleyip <b class="d">🎲 Benim için seç</b>'e basın. "Grup yorgunsa kolaylaştır" açıksa yıpranmış gruba zorluk düşürülür.</li>
     <li><b class="d">⚔ Savaşa sok</b> yaratıkların inisiyatifini atar ve pencereyi <b>2 · Savaş</b> sekmesine geçirir.</li>
-    <li>Oyuncular listede yoksa orada çıkan <b class="d">⚔ Oyuncuların inisiyatifini at</b> düğmesine basın.</li>
+    <li>Haritanın solundaki <b class="d">⚔ Savaşı başlat</b>'a basın: oyuncular inisiyatif atar, haritada bekleyen ve oyuncuların gördüğü yaratıklar da sıraya girer.</li>
   </ol>
   <p>Savaş sürerken biri katılırsa <b>2 · Savaş</b> sekmesindeki <b>＋ Savaşa sonradan biri katılsın</b> satırını açın. Yaratık seçerseniz değerler dolar; listede olmayan biri için adını ve CP'sini yazın (CP "2d6" gibi zar da olabilir). Tur kuralları ve elle TP aynı sekmede <b>⚙ Diğer</b> altındadır.</p>
 
@@ -786,7 +788,7 @@ b.d { border-color: transparent; }
   <h2>Jetonda durum simgeleri ve taşınan ışık</h2>
   <ul>
     <li>Bir jetonun durumu (Zehirlenmiş 🤢, Yerde ⤵, Korkmuş 😱, Bilinçsiz 💤…) ve konsantrasyonu 🔮 jetonun altında küçük simgelerle görünür; oyuncular da görür. Üzerine gelince tam liste çıkar.</li>
-    <li><b class="d">👥 Jetonlar</b> penceresinde her jetonun yanındaki <b>🔦</b> düğmesi taşıdığı ışığı değiştirir: 🕯 mum (5 ft) → 🔥 meşale (40 ft) → 🏮 fener (60 ft) → yok. Savaş sisi açıksa ışık jetonla birlikte yürür, çevresini oyunculara açar. Işık yanınca beliren <b>💡</b> düğmesi rengini, yarıçapını, açısını ve titremesini ayarlar.</li>
+    <li><b class="d">👥 Jetonlar</b> penceresinde her jetonun satırındaki <b>⋯</b> menüsünde <b>🔦 Işık ver</b> düğmesi taşıdığı ışığı değiştirir: 🕯 mum (5 ft) → 🔥 meşale (40 ft) → 🏮 fener (60 ft) → yok. Savaş sisi açıksa ışık jetonla birlikte yürür, çevresini oyunculara açar. Işık yanınca beliren <b>💡</b> düğmesi rengini, yarıçapını, açısını ve titremesini ayarlar.</li>
   </ul>
 
   <h2>Birden çok jetonu birlikte taşımak ve geri almak</h2>
@@ -834,7 +836,7 @@ b.d { border-color: transparent; }
   <ul>
     <li><b>Hepsini beklet:</b> Savaş Masası'nda listenin altındaki <b>⚙ Savaş seçenekleri</b> → <b>⏸ Hepsini beklet</b> (oyuncular listede kalır).</li>
     <li><b>Görünmeyenleri beklet:</b> aynı yerdedir; savaş sisi açıksa, oyuncuların göremediği yaratıkları sıradan çıkarır.</li>
-    <li><b>Görünenleri savaşa sok:</b> oyuncular bir odaya girip yaratıkları görünce bu düğmeye basın. Yalnızca görünenlere inisiyatif atılır ve sıraya eklenirler; mevcut sıra bozulmaz.</li>
+    <li><b>Görünenleri savaşa sok:</b> oyuncular bir odaya girip yaratıkları görünce, savaş sürüyorsa bu düğmeye basın (savaş başlamadıysa <b>⚔ Savaşı başlat</b> aynı işi görür). Yalnızca görünenlere inisiyatif atılır ve sıraya eklenirler; mevcut sıra bozulmaz.</li>
     <li><b>Odaya göre:</b> rastgele zindanda 🏰 Zindan odaları panelinde, bekleyen yaratığı olan odada <b>⚔ sayı</b> düğmesi çıkar; basınca o odadakiler savaşa girer.</li>
     <li><b>Elle seçerek:</b> Shift ile jetonları seçin (ya da Shift ile kutu çizin), alttaki şeritten <b>⚔ Savaşa sok</b> ya da <b>⏸ Beklet</b> deyin. Tek bir jeton için Jetonlar listesindeki ⚔ / ⏸ düğmesi de olur.</li>
     <li>Savaş sisi kapalıyken bekleyen yaratıklar oyunculara hiç gösterilmez; sis açıksa yalnızca sisin açtığı yerdekiler görünür.</li>
@@ -994,7 +996,7 @@ b.d { border-color: transparent; }
   <h3>🖼 Yaratık ve NPC görselleri</h3>
   <ul>
     <li><b>Hazır resimler:</b> kitaptaki bütün yaratıkların jetonunda kendiliğinden bir resim çıkar; sayılı yaratıklarda numara köşede yazar. Kendi eklediğiniz yaratıklar türüne göre (ejder, ölümsüz, dev…) resim alır. İkonlar: <a href="https://game-icons.net" target="_blank" rel="noopener">game-icons.net</a> (Lorc, Delapouite, Skoll, Caro Asercion, Cathelineau, DarkZaitzev, Carl Olsen, Faithtoken, Sparker, sbed), <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>; renkleri değiştirildi.</li>
-    <li><b class="d">👥 Jetonlar</b> penceresinde yaratığın yanındaki <b class="d">🖼</b> ile kendi görselinizi seçin (hazır resmin yerine geçer); aynı türdeki tüm jetonlarda (ör. bütün Goblinler) görünür.</li>
+    <li><b class="d">👥 Jetonlar</b> penceresinde yaratığın satırındaki <b class="d">⋯</b> → <b class="d">🖼 Görsel</b> ile kendi görselinizi seçin (hazır resmin yerine geçer); aynı türdeki tüm jetonlarda (ör. bütün Goblinler) görünür.</li>
     <li>Kampanya defterindeki bir NPC'ye görsel eklerseniz, aynı adla inisiyatife giren yaratığın jetonu da o görseli kullanır.</li>
     <li>Oyuncuların kendi karakter görselleri jetonlarında kendiliğinden görünür. Görseli olmayan oyuncu jetonuna (ör. dosyadan yüklediğiniz karakter) listedeki 🖼 ile siz görsel koyabilirsiniz; oyuncu kendi görselini yüklerse onunki kullanılır.</li>
     <li>Kare görsel seçerken jeton düzenleyici açılır: sürükleyerek kaydırın, tekerlekle yakınlaştırın.</li>
@@ -1026,6 +1028,7 @@ b.d { border-color: transparent; }
   </ul>
 
   <h2>📜 Araçlar sekmesi</h2>
+  <p>Sekme "Ne yapmak istiyorsunuz?" kartlarıyla açılır; bir karta basınca yalnızca o araç açılır. Öbür araçlara üstteki düğmelerden geçilir, açık olana yeniden basınca kartlara dönülür.</p>
   <h3>Ganimet</h3>
   <ol>
     <li>Zorluk aralığı (KD 0–4 … 17+) ve tür (bireysel / hazine istifi) seçip <b class="d">Üret</b>.</li>

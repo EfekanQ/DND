@@ -111,10 +111,22 @@ if (typeof ozPanel === 'function' && sadeOyuncu()) {
     return p;
   };
 }
-const SADE_GIT = [['❤ Can', /Mevcut Can/], ['⚔ Saldırı', /^Saldırılar/], ['🎯 Beceri', /^Beceriler/], ['🎒 Eşya', /^Ekipman/], ['📜 Özellik', /^Özellikler ve/], ['✨ Büyü', null]];
+/* oyun sayfası bölüm bölüm açılır; can, zırh ve hız her bölümün başında durur. Yazdırma ve PDF her zaman tam sayfadır */
+const SADE_GIT = [['tum', '📄 Tümü'], ['beceri', '🎯 Beceriler'], ['saldiri', '⚔ Saldırı<span class="sg-buyu"> ve büyü</span>'], ['esya', '🎒 Eşya'], ['ozellik', '📜 Özellikler'], ['yoldas', '🐾 Yoldaşlar'], ['not', '📝 Kişilik ve notlar']];
+function sadeBolumAc(k, yukari) {
+  const s = document.getElementById('sayfa'); if (!SADE_GIT.some(x => x[0] === k)) k = 'tum';
+  s.dataset.bolum = k;
+  document.querySelectorAll('[data-sd-bolum]').forEach(b => { const v = b.dataset.sdBolum === k; b.classList.toggle('aktif', v); b.setAttribute('aria-pressed', v); });
+  if (yukari) { const u = document.getElementById('sayfa-ust'), y = u.getBoundingClientRect().top + window.scrollY; if (window.scrollY > y) window.scrollTo(0, y); }
+}
+/* sayfadaki bir parçanın hangi bölümde göründüğü */
+function sadeBolumu(e) {
+  const V = [['.sy-buyu, .s-saldiri', 'saldiri'], ['.s-ekipman, .s-buyulu', 'esya'], ['.s-kaynaklar, .s-ozellikler', 'ozellik'], ['.sy-yoldas', 'yoldas'], ['.sy-aciklama', 'tum'], ['.sy-ozet', 'not']]; const r = e && V.find(([q]) => e.closest(q)); return r ? r[1] : 'beceri';
+}
 function sadeGitCubugu() {
   const s = document.getElementById('sayfa'); if (!s || document.getElementById('sayfa-git')) return;
-  s.insertAdjacentHTML('beforebegin', `<div id="sayfa-ust"><nav id="sayfa-git" aria-label="Sayfanın bölümleri">${SADE_GIT.map(([a], i) => `<button type="button" data-sd-bolum="${i}">${a}</button>`).join('')}</nav></div>`);
+  s.insertAdjacentHTML('beforebegin', `<div id="sayfa-ust"><nav id="sayfa-git" aria-label="Sayfanın bölümleri">${SADE_GIT.map(([k, a]) => `<button type="button" data-sd-bolum="${k}">${a}</button>`).join('')}</nav></div>`);
+  sadeBolumAc('tum');
   new MutationObserver(sadeSerit).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   window.addEventListener('resize', sadeSerit);
 }
@@ -129,11 +141,6 @@ if (typeof esOyuncuSerit === 'function') {
   // eslint-disable-next-line no-global-assign
   esOyuncuSerit = function () { const r = _es.apply(this, arguments); sadeSerit(); return r; };
 }
-function sadeBolumEl(i) {
-  if (!SADE_GIT[i][1]) { const b = document.querySelector('#sayfa .s-bizgara'); return b && b.closest('.sayfa'); }
-  const k = [...document.querySelectorAll('#sayfa .s-kutu-ad')].find(x => SADE_GIT[i][1].test(x.textContent.trim())); return k && k.closest('.s-kutu');
-}
-
 /* ------------------------------------------------------------ DM: ÜÇ ADIMDA BAŞLAYIN */
 function sadeDmBasla() {
   const acik = ES.durum === 'acik';
@@ -179,7 +186,7 @@ document.addEventListener('click', e => {
   const g = t.closest('[data-sd-git]');
   if (g) { const a = sadeBolum(g.textContent); if (a) a.click(); return; }
   const b = t.closest('[data-sd-bolum]');
-  if (b) { const h = sadeBolumEl(+b.dataset.sdBolum); if (h) window.scrollTo({ top: h.getBoundingClientRect().top + window.scrollY - document.getElementById('sayfa-ust').offsetHeight - 8, behavior: 'smooth' }); return; }
+  if (b) { sadeBolumAc(b.dataset.sdBolum, true); return; }
   if (t.closest('[data-hz-bos]')) { document.getElementById('modal').hidden = true; if (!sadeBosMu(ch)) { const k = yeniKarakter(); if (HZ.kural === '2024') kuralDegistir(k, '2024'); yeniKayit(k); } else if ((ch.kural || '2014') !== HZ.kural) kuralDegistir(ch, HZ.kural); sadeIs('form'); window.scrollTo(0, 0); return; }
   const d = t.closest('[data-sd]'); if (!d) return;
   const is = d.dataset.sd;
@@ -252,11 +259,16 @@ if (sadeOyuncu()) {
   });
 }
 
-/* ------------------------------------------------------------ DM: Savaş Masası'nın yan paneli kapanabilir */
+/* ------------------------------------------------------------ DM: yan panel (zar kaydı) kapanabilir */
+let sagAc = () => false;
 if (typeof dm !== 'undefined' && typeof kayitCiz === 'function') window.addEventListener('DOMContentLoaded', () => {
   const b = document.createElement('button'); b.id = 'sag-kapat'; b.type = 'button';
-  const uygula = () => { document.body.classList.toggle('sag-kapali', !!dm.sagKapali); b.textContent = dm.sagKapali ? '‹' : '›'; b.title = dm.sagKapali ? 'Zar kaydını aç' : 'Zar kaydını kapat'; b.setAttribute('aria-label', b.title); };
-  b.onclick = () => { dm.sagKapali = !dm.sagKapali; dmKaydet(); uygula(); window.dispatchEvent(new Event('resize')); };
+  /* Savaş Masası'nda açık başlar, öbür sekmelerde kapalı; ikisi ayrı ayrı hatırlanır */
+  const kapali = () => dm.sekme === 'masa' ? !!dm.sagKapali : !dm.sagDiger;
+  const uygula = () => { const k = kapali(); document.body.classList.toggle('sag-kapali', k); b.innerHTML = k ? '‹<span>🎲 Zar kaydı</span>' : '›'; b.title = k ? 'Zar kaydını aç' : 'Zar kaydını kapat'; b.setAttribute('aria-label', b.title); };
+  sagAc = ac => { if (kapali() === !ac) return false; if (dm.sekme === 'masa') dm.sagKapali = !ac; else dm.sagDiger = ac; dmKaydet(); uygula(); window.dispatchEvent(new Event('resize')); return true; };
+  b.onclick = () => sagAc(kapali());
+  const _c = ciz; ciz = function () { const r = _c.apply(this, arguments); uygula(); return r; };
   document.body.appendChild(b); uygula();
 });
 

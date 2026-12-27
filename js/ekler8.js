@@ -362,7 +362,7 @@ if (E8_DM && typeof masaHTML === 'function') {
     const B = []; if (bk) { let y = bk.replace(/<button[^>]*data-bk="(?:gorunmeyenBeklet|hepsiBeklet)"[\s\S]*?<\/button>/g, m => { B.push(m.replace('⏸ Hepsi<', '⏸ Hepsini beklet<')); return ''; }); if (!/<button/.test(y)) y = ''; h = h.replace(bk, () => y); }
     /* 📋 Karşılaşma haritanın üstünde zaten var; oyuncular sıraya girmediyse inisiyatif düğmesi açıkta kalır */
     let ic = alt.slice(alt.indexOf('>') + 1, -6).replace(/<button[^>]*data-masa-pop="hazir"[\s\S]*?<\/button>/, ''), on = '';
-    if (dm.karakterler.length && !dm.ini.liste.some(x => x.kid)) ic = ic.replace(/<button[^>]*data-eylem="grupIni"[\s\S]*?<\/button>/, m => { on = m; return ''; });
+    if (savasBaslar()) ic = ic.replace(/<button[^>]*data-eylem="savasBaslat"[\s\S]*?<\/button>/, m => { on = m; return ''; });
     return h.replace(alt, () => `${on ? `<div class="masa-alt">${on}</div>` : ''}<details class="masa-diger" data-katlanir="savasDiger"${(dm.katlar || {}).savasDiger ? ' open' : ''}><summary>⚙ Savaş seçenekleri</summary><div class="masa-alt">${ic}${B.join('')}</div></details>`);
   };
 }

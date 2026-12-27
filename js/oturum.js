@@ -625,7 +625,7 @@ document.addEventListener('click', e => {
   if (t.dataset.bkBeklet) { bkBeklet([t.dataset.bkBeklet]); return; }
   if (t.dataset.bkSec) { const k = t.closest('.hr-alan'); const S = [...csSet(k)]; if (t.dataset.bkSec === 'sok') bkSok(S); else bkBeklet(S); csSet(k).clear(); csBoya(k); return; }
   const a = t.dataset.bk;
-  if (a === 'gorunenSok') { const G = bkGorunen(); if (!G) { alert('Bunun için savaş sisinin açık olması gerekir (🌫 Görüş). Sis kapalıyken Shift ile jetonları seçip "⚔ Savaşa sok" deyin.'); return; } const L = bkListe().filter(x => G.has(x.ad)).map(x => x.ad); if (!L.length) { alert('Oyuncuların gördüğü bekleyen yaratık yok.'); return; } bkSok(L); return; }
+  if (a === 'gorunenSok') { const G = bkGorunen(); const L = bkListe().filter(x => !G || G.has(x.ad)).map(x => x.ad); if (!L.length) { alert('Oyuncuların gördüğü bekleyen yaratık yok.'); return; } bkSok(L); return; }
   if (a === 'gorunmeyenBeklet') { const G = bkGorunen(); if (!G) { alert('Bunun için savaş sisinin açık olması gerekir. Sis kapalıyken Shift ile jetonları seçip "⏸ Beklet" deyin.'); return; } const L = dm.ini.liste.filter(x => !x.kid && !x.esId && !G.has(x.ad)).map(x => x.ad); if (!L.length) { alert('Görünmeyen savaştaki yaratık yok.'); return; } if (confirm(`${L.length} yaratık (oyuncuların göremedikleri) beklemeye alınsın mı?\n${L.join(', ')}`)) bkBeklet(L); return; }
   if (a === 'hepsiBeklet') { const L = dm.ini.liste.filter(x => !x.kid && !x.esId).map(x => x.ad); if (L.length && confirm(`Savaştaki ${L.length} yaratığın hepsi beklemeye alınsın mı? (Haritada kalırlar.)`)) bkBeklet(L); }
 });
@@ -637,7 +637,7 @@ if (typeof masaHTML === 'function') {
     const B = bkListe(); const sav = dm.ini.liste.filter(x => !x.kid && !x.esId).length; if (!B.length && !sav) return h;
     const sis = !!hrDm().sis;
     const sat = `<div class="bk-sat"><span title="Haritada duran ama savaş sırasında olmayan yaratıklar">⏸ Beklemede: <b>${B.length}</b></span>
-      ${B.length ? `<button type="button" class="dugme kucuk ana" data-bk="gorunenSok" title="${sis ? 'Oyuncuların şu an gördüğü bekleyen yaratıklara inisiyatif atar ve sıraya sokar' : 'Savaş sisi kapalı: Shift ile jetonları seçip Savaşa sok deyin'}">⚔ Görünenleri savaşa sok</button>` : ''}
+      ${B.length && !savasBaslar() ? `<button type="button" class="dugme kucuk ana" data-bk="gorunenSok" title="${sis ? 'Oyuncuların şu an gördüğü bekleyen yaratıklara inisiyatif atar ve sıraya sokar' : 'Bekleyen yaratıklara inisiyatif atar ve sıraya sokar'}">⚔ ${sis ? 'Görünenleri' : 'Bekleyenleri'} savaşa sok</button>` : ''}
       ${sav ? `<button type="button" class="dugme kucuk" data-bk="gorunmeyenBeklet" title="Savaştaki yaratıklardan oyuncuların göremediklerini beklemeye alır">⏸ Görünmeyenleri beklet</button><button type="button" class="dugme kucuk" data-bk="hepsiBeklet" title="Savaştaki tüm yaratıkları beklemeye al (oyuncular listede kalır)">⏸ Hepsi</button>` : ''}</div>`;
     return h.replace(/(<div class="masa-ust">[\s\S]*?<\/span><\/div>)/, '$1' + sat);
   };

@@ -875,7 +875,7 @@ html.koyu .sd-sec.ana { background: #3a2a14; border-color: #d9a944; } @media scr
 }
 @media print { #sayfa-ust, .acilir { display: none !important; } }
 .masa-cd.yardim b { display: none; }
-body:not(:has(#sayfa .s-bizgara)) [data-sd-bolum="5"] { display: none; }
+body:not(:has(#sayfa .sy-buyu)) .sg-buyu, body:not(:has(#sayfa .sy-yoldas)) [data-sd-bolum="yoldas"] { display: none; }
 /* Karşılaşma penceresi: 1 Hazırla · 2 Savaş */
 .ks-sekme { display: flex; gap: 6px; margin-bottom: 12px; border-bottom: 2px solid rgba(201,162,39,.45); } @media screen { .ks-sekme { border-bottom: 2px solid rgba(148, 136, 170, 0.45); } }
 .ks-sekme button { flex: 1; font: inherit; font-weight: 700; color: inherit; padding: 9px 10px; border: 0; border-bottom: 3px solid transparent; background: transparent; cursor: pointer; opacity: .7; border-radius: 8px 8px 0 0; }

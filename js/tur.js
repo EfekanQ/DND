@@ -8,7 +8,7 @@ const TUR_BOLUM = [
     { b: 'Panelin beş sekmesi', m: '<b>Grup</b> oyuncuların durumu, <b>Savaş Masası</b> harita ve savaş, <b>Yaratıklar</b> canavar kitabı, <b>Araçlar</b> ganimet ve NPC üretici, <b>Kampanya</b> not defterinizdir. Oyunun çoğu Savaş Masası\'nda geçer.', h: '#sekmeler > .sekme' },
     { b: 'Hangi kurallarla oynuyorsunuz?', m: 'Kampanyaya başlamadan <b>2014</b> ya da <b>5.5 (2024)</b> seçin. Yaratıklar, durumlar ve tur kuralları buna göre değişir; öbür sürümle yapılmış karakterlerde uyarı çıkar.', h: '[data-dm-kural]' },
     { b: 'Oyuncuları çağırın', m: 'Bu düğmeye basın, <b>Oturumu başlat</b> deyin ve çıkan bağlantıyı oyunculara gönderin. Hesap gerekmez. Katılan oyuncunun kartı Grup sekmesine kendiliğinden gelir, haritayı kendi ekranında görür.', h: '.es-dugme' },
-    { b: 'Zar ve zar kaydı', m: 'Zarlarınızı <b>🎲 Zar at</b> ile atın. Üstünden avantaj ya da dezavantaj seçilir; <b>Gizli atış</b> açıkken sonucu yalnızca siz görürsünüz. Oyuncuların attıkları da bu listeye düşer.', h: '#zar-kaydi' }
+    { b: 'Zar ve zar kaydı', m: 'Zarlarınızı <b>🎲 Zar at</b> ile atın. Üstünden avantaj ya da dezavantaj seçilir; <b>Gizli atış</b> açıkken sonucu yalnızca siz görürsünüz. Oyuncuların attıkları da bu listeye düşer. Panel Savaş Masası dışında kapalı durur; sağ kenardaki <b>‹ 🎲 Zar kaydı</b> ile açılır.', h: '#zar-kaydi', sag: true }
   ]],
   ['👥', 'Grubu yönetmek', [
     { b: 'Oyuncu eklemek', m: 'Çevrimiçi oynarken bir şey yapmanız gerekmez. İnternetsiz oynuyorsanız oyuncunun verdiği dosyayı ya da bu tarayıcıda kayıtlı bir karakteri buradan ekleyin.', s: 'grup', h: '[data-eylem="ice"], [data-eylem="ktListe"]' },
@@ -26,10 +26,10 @@ const TUR_BOLUM = [
   ]],
   ['⚔', 'Savaşı oynatmak', [
     { b: 'Yaratıkları seçmek', m: '<b>1 · Hazırla</b> sekmesinde yaratığı arayıp tıklayın, sayısını <b>− / +</b> ile ayarlayın. Altta gruba ne kadar zor geleceği yazar. Uğraşmak istemezseniz <b>🎲 Benim için seç</b>. Hazır olunca <b>⚔ Savaşa sok</b>: jetonlar haritaya, adlar sıra listesine gelir.', s: 'masa', p: 'hazir', k: 'hazirla', h: '.masa-pop-hazir' },
-    { b: 'Sıra listesi', m: '<b>⚔ Oyuncu inisiyatifi</b> oyuncuları da sıraya sokar. Bir ada basınca o kişi hedef seçilir; haritadaki jetonuna basmak da aynı işi görür.', s: 'masa', h: '.masa-sol .masa-kutu' },
+    { b: 'Sıra listesi', m: '<b>⚔ Savaşı başlat</b> deyince oyuncular ve gördükleri yaratıklar inisiyatif atıp sıraya girer. Bir ada basınca o kişi hedef seçilir; haritadaki jetonuna basmak da aynı işi görür.', s: 'masa', h: '.masa-sol .masa-kutu' },
     { b: 'Turu ilerletmek', m: 'Sırası gelenin işi bitince <b>Sıradaki ▶</b> deyin. Oyuncular kendi ekranında sıranın onlara geldiğini görür. Yanlış bastıysanız <b>◀</b> geri götürür.', s: 'masa', h: '.masa-ust [data-eylem]' },
     { b: 'Yaratıkla saldırmak', m: 'Sıra yaratıktayken hedefi seçip saldırı düğmesine basın; isabet ederse hasar kendiliğinden düşer. Büyü için adını yazıp <b>✨ Yap</b> deyin. Oyuncular saldırılarını kendi ekranından atar.', s: 'masa', h: ['.masa-sp', '.masa-sol', '.masa-sol .masa-kutu'], bos: 'Saldırı düğmeleri savaş başlayınca burada, sıra listesinin altında çıkar.' },
-    { b: 'Jetonlar', m: 'Jetonun boyutunu ve resmini değiştirin, oyunculardan gizleyin, ışık verin, kilitleyin ya da çoğaltın. Savaşa girmeyen köylü gibi bir <b>NPC jetonu</b> da en alttan konur.', s: 'masa', p: 'jeton', h: '.masa-pop-jeton' },
+    { b: 'Jetonlar', m: '<b>👁</b> jetonu oyunculardan gizler, <b>⚔</b> bekleyeni savaşa sokar. Boyut, resim, ışık, kilit ve çoğaltma satırın sonundaki <b>⋯</b> menüsündedir. Savaşa girmeyen köylü gibi bir <b>NPC jetonu</b> da en alttan konur.', s: 'masa', p: 'jeton', h: '.masa-pop-jeton' },
     { b: 'Savaşı bitirmek', m: '<b>⚙ Savaş seçenekleri</b> içindeki <b>🏁 Savaşı bitir</b> özeti açar; TP ve ganimeti oradan dağıtırsınız. Sürpriz kontrolü ve aynı tür yaratıkları tek sırada oynatma da buradadır.', s: 'masa', d: '.masa-diger .masa-alt', h: ['.masa-diger', '.masa-sol .masa-kutu'], bos: 'Bu satır savaş sürerken listenin altında çıkar.' }
   ]],
   ['🎭', 'Oyun sırasında', [
@@ -39,7 +39,7 @@ const TUR_BOLUM = [
   ]],
   ['📚', 'Hazırlık ve kayıt', [
     { b: 'Yaratık kitabı', m: 'Soldan arayıp seçin; özellikleri ve saldırıları sağda açılır, düğmelerinden zar atılır. Listede yoksa en alttaki <b>➕ Kendi yaratığını ekle</b> ile yenisini yapın.', s: 'yaratik', h: ['.y-sol', '#uygulama main'] },
-    { b: 'Araçlar', m: 'Ganimet, NPC ve isim üretin; <b>📺 Oyunculara göster</b> ile mektup ya da resim açın; yolculukta rastgele karşılaşma atın. Oturum günlüğü de bu sekmededir.', s: 'araclar', h: '.dm-duzen > :first-child' },
+    { b: 'Araçlar', m: 'Ne yapmak istediğinizi seçin, o araç açılır. Ganimet, NPC ve isim üretin; <b>📺 Oyunculara göster</b> ile mektup ya da resim açın; yolculukta rastgele karşılaşma atın. Oturum günlüğü de bu sekmededir.', s: 'araclar', h: '.dm-duzen > :first-child' },
     { b: 'Kampanya defteri', m: 'Yerleri, kişileri, görevleri ve sırları burada tutun. Paylaştığınız kayıtların oyunculara yazdığınız kısmı onlarda da görünür; DM notunuz hiç gitmez.', s: 'defter', h: '.dm-duzen > :first-child' },
     { b: 'Yedek almayı unutmayın', m: 'Her şey bu tarayıcıda saklanır. Arada bir Grup sekmesinde bu düğmeye basıp <b>💾 Tüm verileri yedekle</b> deyin: karakterler, sahneler ve notlar tek dosyaya iner.', s: 'grup', h: '[data-eylem="ktListe"]' }
   ]]
@@ -65,6 +65,7 @@ function turHazirla(a, once) {
   if (yenile) { dmKaydet(); ciz(); window.scrollTo(0, 0); }
   if (dm.sekme === 'masa' && (dm.masaPop || '') !== (a.p || '')) masaPopAc(a.p || '');
   if (once && once.g && once.g !== a.g) turGrupKapat();
+  if (a.sag) TUR.sag = sagAc(true) || TUR.sag; else if (TUR.sag) { TUR.sag = false; sagAc(false); }
   if (a.g && !turGorunen('.hx-alt').length) { const b = document.querySelector(`[data-hxg="${a.g}"]`); if (b) b.click(); }
   if (a.d) { const e = document.querySelector(a.d), k = e && e.closest('details'); if (k && !k.open) { k.open = true; TUR.acilan = a.d; } }
   const { L } = turHedef(a); if (L[0]) { const r = L[0].getBoundingClientRect(); if (innerWidth <= 820 || r.top < 0 || r.top > innerHeight - 60) L[0].scrollIntoView({ block: innerWidth <= 820 ? 'start' : 'nearest' }); if (innerWidth <= 820 && L[0].getBoundingClientRect().top < 40) window.scrollBy(0, -60); }
@@ -77,6 +78,7 @@ function turGit(i) {
 function turBasla(i) { if (dm.deneme) { alert('Öğretici açık. Tur için önce karttaki "Bitir" düğmesine basın.'); return; } masaPopAc(''); setTimeout(() => turGit(i || 0), 30); }
 function turKapat() {
   const a = TUR_ADIM[TUR.i]; TUR.i = -1; ['tur-isik', 'tur-kart'].forEach(k => { const e = document.getElementById(k); if (e) e.remove(); });
+  if (TUR.sag) { TUR.sag = false; sagAc(false); }
   if (a) { if (a.g) turGrupKapat(); if (TUR.acilan) { const d = document.querySelector(TUR.acilan), k = d && d.closest('details'); if (k) k.open = false; TUR.acilan = null; } if (dm.masaPop) masaPopAc(''); }
 }
 function turBitir(son) { turKapat(); if (son) { dm.turAdim = 0; dm.masaIpucuKapali = true; dm.sekme = 'masa'; dm.masaPop = 'yardim'; dmKaydet(); ciz(); esBildirimGoster('🎉 Tur bitti. Öğretici ile bir oturumu oynayarak alıştırma yapabilirsiniz.'); } }

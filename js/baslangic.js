@@ -186,7 +186,6 @@ function baslangicBolumu(s) {
   const apB = k24 && +d.g.ap === 1; const adet = secilen.filter(x => !x.para).length;
   const apRadyo = i => k24 ? `<label class="bs-radyo"><input type="radio" name="bs-gap" data-bs-grup="ap" value="${i}"${apB === !!i ? ' checked' : ''}> ${'ab'[i]})</label>` : '';
   return `<div class="bs-kutu">
-    <h3>A) Başlangıç ekipmanı</h3>
     <div class="bs-mod"${k24 ? ' style="display:none"' : ''}>
       <label><input type="radio" name="bs-mod" data-bs-mod="esya"${esyaMod ? ' checked' : ''}> Sınıf ve arka plan ekipmanını al</label>
       ${altin ? `<label><input type="radio" name="bs-mod" data-bs-mod="altin"${esyaMod ? '' : ' checked'}> Yerine altın al (${altin[0]}d4${altin[1] > 1 ? ' × ' + altin[1] : ''} ap)</label>` : ''}
@@ -199,7 +198,7 @@ function baslangicBolumu(s) {
       <label class="bs-esya"><input type="checkbox" data-bs-kutu="ap.para"${d.kapali['ap.para'] ? '' : ' checked'}${apB ? ' disabled' : ''}> Kese: <b>${s.ap.para} ap</b></label></div>${k24 ? `<span class="bs-veya">veya</span><div class="bs-secenek${apB ? ' secili' : ''}">${apRadyo(1)}<span class="bs-esya">Kese: <b>${AP24_ALTIN} ap</b></span></div>` : ''}</div>
     <p class="bs-alt">Seçilen: ${adet} eşya · değeri ${bsParaYaz(toplam)}
       <button type="button" class="dugme kucuk ana" data-bs-eylem="ekle">${d.alindi ? 'Tekrar envantere ekle' : 'Seçilenleri envantere ekle'}</button>${d.alindi ? ' <span class="bs-tamam">✓ Eklendi</span>' : ''}</p>`
-    : `<p class="bilgi">Kurala göre altın alırsan sınıf ve arka plan ekipmanından vazgeçersin. Altını at, sonra yandaki dükkândan alışveriş yap.</p>
+    : `<p class="bilgi">Kurala göre altın alırsan sınıf ve arka plan ekipmanından vazgeçersin. Altını at, sonra <b>＋ Eşya ekle</b> penceresinden satın al.</p>
     <p class="bs-alt"><button type="button" class="dugme kucuk ana" data-bs-eylem="altin">🎲 ${altin[0]}d4${altin[1] > 1 ? ' × ' + altin[1] : ''} at ve keseye ekle</button>${d.altinSonuc ? ` <span class="bs-tamam">Atılan: ${d.altinSonuc} ap</span>` : ''}</p>`}
   </div>`;
 }
@@ -215,35 +214,40 @@ function bsDukkanListe() {
   return L;
 }
 function bsAraUygula(kok) {
-  const q = BS.ara.trim().toLocaleLowerCase('tr');
-  (kok || document).querySelectorAll('.bs-dukkan [data-bs-ad]').forEach(r => { r.hidden = !!q && !r.dataset.bsAd.includes(q); });
+  const q = BS.ara.trim().toLocaleLowerCase('tr'), kat = typeof FS !== 'undefined' ? FS.kat : '';
+  (kok || document).querySelectorAll('.bs-dukkan [data-bs-ad]').forEach(r => { r.hidden = (!!q && !r.dataset.bsAd.includes(q)) || (!!kat && r.dataset.bsTur !== kat); });
   (kok || document).querySelectorAll('.bs-dukkan .bs-kat').forEach(h => {
     let n = h.nextElementSibling, var_ = false;
     while (n && !n.classList.contains('bs-kat')) { if (!n.hidden) var_ = true; n = n.nextElementSibling; }
     h.hidden = !var_;
   });
+  (kok || document).querySelectorAll('.fs-ozel').forEach(o => { o.hidden = !q; const b = o.querySelector('b'); if (b) b.textContent = BS.ara.trim(); });
 }
 function dukkanBolumu() {
-  const cuzdan = bsCuzdan(ch), q = BS.ara.trim().toLocaleLowerCase('tr');
+  const cuzdan = bsCuzdan(ch), s = hesapla(ch), ekip = (ch.ekipman || '').toLocaleLowerCase('tr');
   let kat = '';
-  const satirlar = bsDukkanListe().filter(x => !q || x.ad.toLocaleLowerCase('tr').includes(q)).map(x => {
+  const satirlar = bsDukkanListe().map(x => {
     const bas = x.kat !== kat ? `<div class="bs-kat">${(kat = x.kat)}</div>` : '';
-    const yetmez = x.f != null && x.f > cuzdan;
-    return `${bas}<div class="bs-urun" data-bs-ad="${esc(x.ad.toLocaleLowerCase('tr'))}">
-      <span class="bs-urun-ad">${esc(x.ad)} <button type="button" class="bilgi-d" data-esya="${esc(x.ad)}" title="Açıklama">ⓘ</button></span>
-      <small>${x.a != null ? x.a + ' lb' : ''}</small>
+    const yetmez = x.f != null && x.f > cuzdan, [tur, id] = [x.id[0], x.id.slice(2)];
+    const w = tur === 's' && SILAHLAR.find(u => u.id === id), z = tur === 'z' && ZIRHLAR.find(u => u.id === id);
+    const var_ = w ? (ch.silahlar || []).includes(id) : z ? ch.zirh === id : tur === 'k' ? ch.kalkan : ekip.split('\n').some(u => bsAdet(u.trim()).ad === x.ad.toLocaleLowerCase('tr'));
+    const yet = w ? s.silahP.has(w.kat) || s.silahP.has(w.id) : z ? s.zirhP.has(z.tur) : tur === 'k' ? s.zirhP.has('shield') : true;
+    const alt = [w ? `${silahKural(w, ch).zar} ${w.hasarTuru || ''}` : z ? `ZS ${z.zs}` : tur === 'k' ? '+2 ZS' : '', x.a != null ? x.a + ' lb' : ''].filter(Boolean).join(' · ');
+    return `${bas}<div class="bs-urun${yet ? '' : ' soluk'}" data-bs-ad="${esc(x.ad.toLocaleLowerCase('tr'))}" data-bs-tur="${tur === 'k' ? 'z' : tur}">
+      <span class="bs-urun-ad">${esc(x.ad)} <button type="button" class="bilgi-d" data-esya="${esc(x.ad)}" title="Açıklama">ⓘ</button>${var_ ? ' <em class="fs-var">✓ sende var</em>' : ''}${yet ? '' : ' <em class="fs-uyari">⚠ yeterliliğin yok</em>'}</span>
+      <small>${esc(alt)}</small>
       <b class="bs-fiyat">${esc(x.fiyatMetin || bsParaYaz(x.f))}</b>
-      <button type="button" class="dugme kucuk" data-bs-al="${x.id}"${yetmez ? ' disabled title="Paran yetmiyor"' : ''}>Al</button></div>`;
+      <button type="button" class="dugme kucuk" data-fs="ekle" data-fs-ekle="${x.id}" title="Para ödemeden ekle">Ekle</button>
+      <button type="button" class="dugme kucuk" data-bs-al="${x.id}"${yetmez ? ' disabled title="Paran yetmiyor"' : ' title="Fiyatı kesenden düşer"'}>Satın al</button></div>`;
   }).join('');
   return `<div class="bs-kutu bs-dukkan">
-    <h3>B) Eşya satın al</h3>
-    <p class="bs-alt">Kesende: <b>${bsParaYaz(cuzdan)}</b> <small>(ap altın · gp gümüş · bp bakır; fiyat keseden düşülür, para üstü gümüş/bakır olarak verilir)</small></p>
+    <p class="bs-alt"><span><b>Ekle</b> ücretsizdir; <b>Satın al</b> fiyatı kesenden düşer. Kesende: <b>${bsParaYaz(cuzdan)}</b> <small>(ap altın · gp gümüş · bp bakır)</small></span></p>
+    <div class="fs-kat" role="group" aria-label="Tür">${[['', 'Hepsi'], ['s', 'Silahlar'], ['z', 'Zırhlar'], ['e', 'Eşyalar']].map(([k, a]) => `<button type="button" class="dugme kucuk${FS.kat === k ? ' ana' : ''}" data-fs="kat" data-kat="${k}" aria-pressed="${FS.kat === k}">${a}</button>`).join('')}</div>
     <input type="search" class="bs-ara" data-bs-ara placeholder="Ara (ör. iksir, ip, kılıç)" value="${esc(BS.ara)}">
     <div class="bs-liste">${satirlar}</div>
+    <p class="fs-ozel"${BS.ara.trim() ? '' : ' hidden'}>Listede yok mu? <button type="button" class="dugme kucuk" data-fs="ozel">“<b>${esc(BS.ara.trim())}</b>” adıyla ekle</button></p>
   </div>`;
 }
-
-function ekipmanBolumleri(s) { return `<div class="bs-iki">${baslangicBolumu(s)}${dukkanBolumu()}</div>`; }
 
 /* ---- Olaylar ---- */
 function bsDegisim(t) {
@@ -274,7 +278,7 @@ document.addEventListener('click', e => {
     const id = al.dataset.bsAl, x = bsDukkanListe().find(u => u.id === id);
     if (!x) return;
     if (x.f != null && !bsOde(ch, x.f)) { alert('Kesendeki para yetmiyor.'); return; }
-    bsEnvantereKoy(ch, x.ad);
+    if (typeof fsEkle === 'function') FS.not = `✓ ${x.ad} ${fsEkle(ch, x.ad)}`; else bsEnvantereKoy(ch, x.ad);
     ciz(true);
     return;
   }
@@ -284,7 +288,7 @@ document.addEventListener('click', e => {
     const L = bsSecilenler(ch, s), altin = L.reduce((t, x) => t + (x.para || 0), 0); L.filter(x => !x.para).forEach(x => bsEnvantereKoy(ch, x.ad));
     if (altin) { ch.para = ch.para || {}; ch.para.gp = (+ch.para.gp || 0) + altin; }
     if (!d.kapali['ap.para'] && !(K24(ch) && +d.g.ap === 1)) { ch.para = ch.para || {}; ch.para.gp = (+ch.para.gp || 0) + (+s.ap.para || 0); }
-    d.alindi = true;
+    d.alindi = true; if (typeof FS !== 'undefined') FS.acik = '';
     ciz(true);
   }
   if (ey.dataset.bsEylem === 'altin') {

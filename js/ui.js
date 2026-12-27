@@ -254,35 +254,9 @@ function formOlustur(s) {
   if (s.ustalikSayi) {
     const ad = id => { const w = SILAHLAR.find(x => x.id === id); return `${w.ad} — ${USTALIK[SILAH_USTALIK[id]].ad}`; };
     let x = ''; for (let i = 0; i < s.ustalikSayi; i++) { const v = (ch.ustalik || [])[i] || ''; x += `<select data-k="ustalik.${i}">${secenekler(s.ustalikAday.filter(id => id === v || !(ch.ustalik || []).includes(id)).map(id => [id, ad(id)]), v, '— silah seç —')}</select>`; }
-    ustalikH = `<h3 class="bs-baslik">Silah ustalığı (Weapon Mastery)</h3>${alan(`Ustalaştığın silahlar (${s.ustalik.length}/${s.ustalikSayi})`, `<div class="coklu">${x}</div>`, 'Uzun dinlenmede değiştirilebilir. Etkisi, silahı aşağıdan kuşanınca saldırı notlarında ve Özellikler listesinde görünür.')}${s.ustalik.length ? `<ul class="ustalik-liste">${[...new Set(s.ustalik.map(id => SILAH_USTALIK[id]))].map(k => `<li><b>${USTALIK[k].ad}</b> (${k24FeatAd(k)}): ${esc(USTALIK[k].aciklama(s))}</li>`).join('')}</ul>` : ''}`;
+    ustalikH = `<h3 class="bs-baslik">Silah ustalığı (Weapon Mastery)</h3>${alan(`Ustalaştığın silahlar (${s.ustalik.length}/${s.ustalikSayi})`, `<div class="coklu">${x}</div>`, 'Uzun dinlenmede değiştirilebilir. Etkisi, silahı kuşanınca saldırı notlarında ve Özellikler listesinde görünür.')}${s.ustalik.length ? `<ul class="ustalik-liste">${[...new Set(s.ustalik.map(id => SILAH_USTALIK[id]))].map(k => `<li><b>${USTALIK[k].ad}</b> (${k24FeatAd(k)}): ${esc(USTALIK[k].aciklama(s))}</li>`).join('')}</ul>` : ''}`;
   }
-  const silahGrup = (kat, tur, baslik) => `<div class="silah-grup"><h4>${baslik}</h4>${SILAHLAR.filter(w => w.kat === kat && w.tur === tur && (!w.k24 || s.k24)).map(w => silahKural(w, ch)).map(w => {
-    const uz = s.silahP.has(w.kat) || s.silahP.has(w.id);
-    const oz = esyaOzet(w.ad);
-    const etiket = w.ozl.map(o => o.split(':')[0]).map(o => OZELLIK_AD[o] || '').filter(Boolean).join(', ');
-    return `<div class="silah-satir"><label class="kutu ${uz ? '' : 'soluk'}" title="${esc(oz ? oz.metin : '')}"><input type="checkbox" data-silah="${esc(w.id)}"${(ch.silahlar || []).includes(w.id) ? ' checked' : ''}> ${esc(w.ad)}${etiket ? ` <em class="silah-ozl">${esc(etiket)}</em>` : ''} <small>${w.zar}${w.menzil ? ' · ' + w.menzil : ''}</small></label><button type="button" class="bilgi-d" data-esya="${esc(w.ad)}" title="Açıklama">ⓘ</button></div>`;
-  }).join('')}</div>`;
-  h.push(`<section class="kart"><h2><span>6</span> Ekipman</h2>
-  ${ekipmanBolumleri(s)}
-  <h3 class="bs-baslik">Kuşanılanlar</h3><div class="izgara">
-    ${alan('Zırh', sec('zirh', ZIRHLAR.map(z => [z.id, z.tur === 'none' ? z.ad : `${z.ad} — ZS ${z.zs}${z.cevSinir === null ? ' + ÇEV' : z.cevSinir ? ' + ÇEV (en çok 2)' : ''} (${ZIRH_TUR_AD[z.tur]})${s.zirhP.has(z.tur) ? '' : ' ⚠'}`])), s.zirh.tur !== 'none' ? `${esc(esyaOzet(s.zirh.ad)?.metin || '')} <button type="button" class="bilgi-d" data-esya="${esc(s.zirh.ad)}" title="Açıklama">ⓘ</button>` : 'Zırhsız ZS = 10 + ÇEV (sınıf özellikleri değiştirebilir).')}
-    ${alan('Kalkan', `<label class="kutu"><input type="checkbox" data-k="kalkan"${ch.kalkan ? ' checked' : ''}> Kalkan (+2 ZS)${s.zirhP.has('shield') ? '' : ' ⚠ yeterlilik yok'}</label> <button type="button" class="bilgi-d" data-esya="Kalkan" title="Açıklama">ⓘ</button>`)}
-  </div>
-  ${ustalikH}
-  <p class="bilgi">Silahlar (soluk olanlarda yeterliliğiniz yok). ⓘ düğmesi silahın açıklamasını açar; üzerine gelince kısa özet görünür.</p>
-  <div class="silahlar">${silahGrup('simple', 'melee', 'Basit yakın dövüş')}${silahGrup('simple', 'ranged', 'Basit menzilli')}${silahGrup('martial', 'melee', 'Savaş yakın dövüş')}${silahGrup('martial', 'ranged', 'Savaş menzilli')}</div>
-  ${buyuluEsyaBolumu(s)}
-  ${yoldasBolumu(s)}
-  <div class="izgara">
-    <div>${alan('Diğer ekipman (her satıra bir eşya)', uzunMetin('ekipman', '', 6), 'Adet için başa sayı yazın: "20 ok", "3 iyileşme iksiri".')}
-    ${yukBilgi(s)}
-    <div class="esya-ekle"><input type="text" id="form-yeni-esya" list="esya-oneri" placeholder="Katalogdan eşya ekle (ör. Meşale)"><button type="button" class="dugme kucuk" data-eylem="formEsyaEkle">Ekle</button></div>
-    <p class="bilgi">${(ch.ekipman || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean).map(x => `<button type="button" class="esya-cip" data-esya="${esc(x)}">${esc(x)}</button>`).join(' ') || 'Eşyaya tıklayınca özellikleri görünür.'}</p>
-    <label class="kutu"><input type="checkbox" data-k="esyaAciklamaPdf"${ch.esyaAciklamaPdf !== false ? ' checked' : ''}> PDF'e ekipman açıklamaları sayfasını ekle</label></div>
-    <div>${alan('Para', `<div class="para">${['pp', 'gp', 'ep', 'sp', 'cp'].map(p => `<span>${{ pp: 'PP', gp: 'AP', ep: 'EP', sp: 'GP', cp: 'BP' }[p]} ${sayi('para.' + p, 0, 99999)}</span>`).join('')}</div>`, 'PP platin · AP altın · EP elektrum · GP gümüş · BP bakır')}
-    ${alan(`Ek diller (virgülle) — ${s.ekDilSayisi} seçim hakkı`, metin('diller', 'ör. Cüce dili, Ejder dili'), `Sabit: ${s.dillerSabit.join(', ')}`)}
-    ${alan('Seçilen araç / müzik aleti / oyun takımı', metin('araclar', 'ör. Lavta, Zar takımı'), s.araclar.filter(a => a !== (ch.araclar || '').trim()).join(', ') || '')}</div>
-  </div></section>`);
+  h.push(ekipmanKarti(s, ustalikH));
 
   /* 7. Büyüler */
   h.push(buyuBolumu(s));
@@ -370,7 +344,7 @@ function buyuluEsyaBolumu(s) {
     const et = s.buyuluEsyalar[i];
     const k = BUYULU_BUL[e.id] || BUYULU_BUL.ozel;
     let ek = '';
-    if (k.tur === 'silah') ek += alan('Hangi silah', `<select data-k="buyuluEsyalar.${i}.hedef">${secenekler(silahOps, e.hedef || '', '— silah seç —')}</select>`, silahOps.length ? '' : 'Önce yukarıdan silah işaretleyin.');
+    if (k.tur === 'silah') ek += alan('Hangi silah', `<select data-k="buyuluEsyalar.${i}.hedef">${secenekler(silahOps, e.hedef || '', '— silah seç —')}</select>`, silahOps.length ? '' : 'Önce ＋ Eşya ekle ile silah alın.');
     if (k.id === 'ozel') {
       ek += alan('Ad', `<input type="text" data-k="buyuluEsyalar.${i}.ad" value="${esc(e.ad || '')}" placeholder="ör. Alev Dili">`);
       ek += alan('ZS +', `<input type="number" data-k="buyuluEsyalar.${i}.zs" value="${esc(e.zs ?? '')}" min="0" max="5">`);
@@ -440,6 +414,7 @@ function buyuBolumu(s, bEk) {
   const harf = b.liste;
   const kitapModu = b.hazirlik === 'spellbook';
   const secim = (bEk ? yolOku(ch, b.ekYol) : ch.buyuler) || {};
+  const pid = 'buyu' + (bEk ? ':' + b.ekYol : '');
   const kok = bEk ? ` data-bkok="${b.ekYol}"` : '';
   const genis = new Set(b.genisListe);
   const herZamanAdlar = new Set(b.herZaman.map(x => x.ad));
@@ -455,7 +430,7 @@ function buyuBolumu(s, bEk) {
   };
   const uygun = bb => bb.siniflar.includes(harf) || (b.ekHarf && bb.seviye > 0 && [...b.ekHarf].some(x => bb.siniflar.includes(x))) || genis.has(bb.ad) || ch.digerListeler || (secim[bb.ad] && secim[bb.ad].s);
   let liste = '';
-  for (let l = 0; l <= b.maxSeviye; l++) {
+  for (let l = 0; FS.acik === pid && l <= b.maxSeviye; l++) {
     const bs = BUYULER.filter(x => x.seviye === l && uygun(x));
     if (l > 0 && b.tur === 'pact' && l > b.pakt.seviye) continue; // Arkanum: Sınıf bölümünde seçilir
     if (l === 0 && !b.cantripSayisi) continue;
@@ -474,12 +449,12 @@ function buyuBolumu(s, bEk) {
     <p class="bilgi">Büyü yeteneği: <b>${YETENEK_AD[b.yetenek]}</b> · Kurtarma KZ: <b>${b.dc}</b> · Büyü saldırısı: <b>${isaret(b.atak)}</b> · ${yuva}${yuvaNot}</p>
     <p class="bilgi sayac">${sayac.join(' · ')}</p>
     ${b.not ? `<p class="bilgi">${esc(b.not)}</p>` : ''}
-    ${b.hazirlik === 'prepared' ? '<p class="bilgi">Hazırlıklı büyücü: işaretledikleriniz bugünkü hazırlanmış büyülerinizdir (alan/yemin büyüleri sayılmaz).</p>' : ''}
-    ${kitapModu ? '<p class="bilgi">Büyücü: "Kitap" büyü kitabınızdakileri, "Hazır" o gün hazırladıklarınızı belirtir.</p>' : ''}
-    ${bEk ? '' : `<label class="kutu"><input type="checkbox" data-k="buyuAciklamaPdf"${ch.buyuAciklamaPdf !== false ? ' checked' : ''}> PDF'e büyü açıklamaları sayfasını ekle</label><br>
-    <p class="bilgi">Büyü adına tıklayınca ne yaptığı görünür.</p>
-    <label class="kutu"><input type="checkbox" data-k="digerListeler"${ch.digerListeler ? ' checked' : ''}> Diğer sınıfların büyülerini de göster (Büyülü Sırlar vb.)</label>`}
-    ${liste}
+    ${b.hazirlik === 'prepared' ? '<p class="bilgi">Hazırlıklı büyücü: seçtikleriniz bugünkü hazırlanmış büyülerinizdir (alan/yemin büyüleri sayılmaz).</p>' : ''}
+    ${kitapModu ? '<p class="bilgi">Büyücü: listedekiler büyü kitabınızda durur; "Hazır" işaretliler o gün hazırladıklarınızdır.</p>' : ''}
+    <div class="fs-cubuk"><button type="button" class="dugme ana" data-fs="ac" data-id="${esc(pid)}">＋ Büyü seç</button>${!bEk && typeof hzBuyuler === 'function' && fsBuyuEksik(b) ? '<button type="button" class="dugme" data-fs="buyuDoldur" title="Boş kalan büyü haklarını sınıfına uygun büyülerle doldurur; seçtiklerin kalır">✨ Benim için seç</button>' : ''}</div>
+    ${fsBuyulerim(b, secim, kok, kitapModu, bEk)}
+    ${bEk ? '' : `<label class="kutu"><input type="checkbox" data-k="buyuAciklamaPdf"${ch.buyuAciklamaPdf !== false ? ' checked' : ''}> PDF'e büyü açıklamaları sayfasını ekle</label>`}
+    ${FS.acik === pid ? fsPencere(pid, `＋ Büyü seç${b.sinifAd && (bEk || (s.ekBuyu || []).length) ? ' — ' + esc(b.sinifAd) : ''}`, `${liste}<p class="fs-bos fs-yok" hidden>Bu aramaya uyan büyü yok.</p>`, `<div class="fp-ara"><p class="bilgi sayac">${sayac.join(' · ')}</p><input type="search" data-fs-buyuara placeholder="Büyü ara (ad, okul ya da açıklama)" aria-label="Büyü ara" value="${esc(FS.buyuAra)}">${bEk ? '' : `<label class="kutu"><input type="checkbox" data-k="digerListeler"${ch.digerListeler ? ' checked' : ''}> Diğer sınıfların büyülerini de göster (Büyülü Sırlar vb.)</label>`}</div>`) : ''}
   </section>`;
 }
 
@@ -642,10 +617,11 @@ function ciz(formuDaYenile = true) {
   const s = hesapla(ch);
   if (formuDaYenile) {
     const form = document.getElementById('form');
-    const kaydirma = window.scrollY;
+    const kaydirma = window.scrollY, fp = fsOnce();
     const acik = new Set([...form.querySelectorAll('details')].filter(d => d.open).map(d => d.querySelector('summary').textContent));
     form.innerHTML = formOlustur(s);
     form.querySelectorAll('details').forEach(d => { if (acik.has(d.querySelector('summary').textContent)) d.open = true; });
+    fsSonra(fp);
     window.scrollTo(0, kaydirma);
   }
   kuralCiz();
@@ -746,10 +722,6 @@ function olaylariBagla() {
     }
     if (eylem === 'yoSil') { ch.yoldaslar.splice(+e.target.dataset.i, 1); ciz(true); }
     if (eylem === 'beSil') { ch.buyuluEsyalar.splice(+e.target.dataset.i, 1); ciz(true); }
-    if (eylem === 'formEsyaEkle') {
-      const g = document.getElementById('form-yeni-esya');
-      if (g && g.value.trim()) { ch.ekipman = ((ch.ekipman || '').trim() ? ch.ekipman.trim() + '\n' : '') + g.value.trim(); ciz(true); }
-    }
     if (eylem === 'ekipmanEkle') {
       const s = hesapla(ch);
       const ek = [s.sinif.ekipman, s.ap.ekipman].filter(Boolean).join(', ').split(/,\s*/).join('\n');

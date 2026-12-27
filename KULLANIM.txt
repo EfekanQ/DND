@@ -105,24 +105,27 @@ DİĞER
   düşünce bonus saldırı hakkını bildirir.
 
 BAŞLANGIÇ EKİPMANI VE ALIŞVERİŞ
-  Ekipman bölümü iki kısımdır:
-  A) Başlangıç ekipmanı: sınıfınızın ekipmanı "a) ... veya b) ..." seçenekleriyle listelenir.
+  Ekipman bölümünde yalnızca elinizdekiler görünür: Kuşanılı ve Çantada.
+  "🎒 Başlangıç seti": sınıfınızın ekipmanı "a) ... veya b) ..." seçenekleriyle listelenir.
      Her satırda bir seçenek işaretleyin, istemediğiniz eşyanın tikini kaldırın; "bir savaş
      silahı" gibi seçeneklerde açılır listeden silah seçin. Arka plan eşyaları ve kesesi de
-     burada. "Seçilenleri envantere ekle" silahları silah listesine, zırh/kalkanı kuşanılanlara,
-     diğerlerini eşya listesine ekler. İsterseniz "Yerine altın al" ile ekipman yerine
-     sınıfınızın başlangıç altınını zarla atın.
-  B) Eşya satın al: tüm silah, zırh ve eşyalar fiyatlarıyla listelenir. Arama kutusuyla
-     süzün, "Al" fiyatı kesenizden düşer (para üstü gümüş/bakır olarak verilir) ve eşyayı ekler.
+     burada. "Seçilenleri envantere ekle" silah, zırh ve kalkanı kuşandırır, diğerlerini
+     çantanıza koyar. İsterseniz "Yerine altın al" ile sınıfınızın başlangıç altınını atın.
+  "＋ Eşya ekle": tüm silah, zırh ve eşyalar aramalı bir pencerede. "Ekle" ücretsizdir,
+     "Satın al" fiyatı kesenizden düşer (para üstü gümüş/bakır olarak verilir). Listede
+     olmayan eşyayı arama kutusuna yazıp kendi adıyla ekleyin.
+  Büyüler bölümü de böyledir: yalnızca seçtikleriniz durur, "＋ Büyü seç" listeyi açar.
 
 EŞYA AÇIKLAMALARI
   Ekipman bölümündeki (ve oyun sayfasındaki) eşya adına tıklayın: fiyat, ağırlık, silah/zırh
-  özellikleri ve kısa açıklama açılır. "Katalogdan eşya ekle" kutusu öneri listesi sunar.
+  özellikleri ve kısa açıklama açılır. (Formda eşyanın yanındaki ⓘ aynı işi görür.)
   PDF'in son sayfasında tüm ekipmanın açıklamaları da yazılır (Ekipman bölümündeki
   "PDF'e ekipman açıklamaları sayfasını ekle" kutusuyla kapatılabilir).
 
 OYUN SAYFASI (OYUN SIRASINDA)
-  "🎲 Oyun sayfası" ile karakter sayfasını açın. Sarı alanlar düzenlenebilir:
+  "🎲 Oyun sayfası" ile karakter sayfasını açın. Sayfanın tamamı ("Tümü") açılır;
+  üstteki düğmeler tek bölüme geçirir: Beceriler, Saldırı ve büyü, Eşya, Özellikler,
+  Yoldaşlar, Kişilik ve notlar (PDF her zaman tam sayfadır). Sarı alanlar düzenlenebilir:
     * OYUN DÜZENİ (geniş ekran, 1200 px ve üstü): oyun sayfası kendiliğinden oyun tarzı düzende
       açılır. Ortada karakter sayfası, sağda zar kaydı, altta eylem çubuğu durur.
       Çok büyün varsa çubukta her büyü seviyesi tek düğmedir (noktalar kalan yuvalar);
@@ -546,7 +549,7 @@ DM PANELİ
     ⚠ Tuzak) ve haritada kareleri sürükleyerek boyayın; "🧽 Sil" ile sürüklediğiniz alandaki
     işaretler silinir, "✋ Bitti" jeton taşımaya döner. "gizli" işaretliyse (tuzaklar
     varsayılan olarak gizli) işareti yalnızca siz görürsünüz. İşaretin üstüne gelince kısa
-    kural notu çıkar. JETON BOYUTU: Jetonlar listesinde −/+ ile Minik'ten Muazzam'a kadar
+    kural notu çıkar. JETON BOYUTU: Jetonlar listesinde "⋯" menüsündeki −/+ ile Minik'ten Muazzam'a kadar
     boyut değişir (Enlarge/Reduce, Polymorph...).
     TUR KURALLARI: Karşılaşma > 2 · Savaş > Diğer'deki "Tur kuralları" (ve oturum panelindeki "Tur kurallarını
     uygula") işaretliyken oyuncular sırası gelmeden ya da eylemi / bonusu / hareketi bitince
@@ -594,7 +597,7 @@ DM PANELİ
     büyü saldırısı bonusu. İnisiyatifteki yaratığın bloğunda yuva daireleri tıklanarak
     harcanır / geri alınır; "✨ seç" büyüyü Savaş sayfasında hazırlar.
   * Zar penceresi (sağ sütunda "Zar at"; taşınabilir): "2d6+3" gibi ifadeler ve hızlı d4–d100 düğmeleri.
-  * Araçlar sekmesi:
+  * Araçlar sekmesi (kartlardan birini seçin, o araç açılır):
     GANİMET: zorluk aralığı (KD 0–4 ... 17+) ve tür (bireysel / hazine istifi) seçip "Üret".
     Para, değerli taş/sanat eşyası ve büyülü eşyalar çıkar. "Gruba eşit böl" paraları oyuncuların
     kesesine ekler; eşyanın yanındaki "Ver" seçili karaktere verir (büyülü eşyalar karakterin
