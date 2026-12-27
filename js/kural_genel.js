@@ -226,8 +226,8 @@ if (!KR_DM) {
   }; }
 
   /* ---- şifacı çantası */
-  const CANTA = /şifacı çantası|healer'?s kit/i, cantaBul = c => ozEkipmanSatirlari(c.ch).findIndex(x => CANTA.test(satirAdet(x).ad));
-  const cantaHarca = c => { const i = cantaBul(c), o = gnO(c); if (i < 0) return ''; o.gnCanta = (+o.gnCanta || 0) + 1; if (o.gnCanta < 10) return ` · çantada ${10 - o.gnCanta} kullanım`; o.gnCanta = 0; ozSatirAzalt(c.ch, i); return ' · çanta bitti'; };
+  const CANTA = /şifacı çantası|healer'?s kit/i, cantaBul = c => ozEkipmanSatirlari(c.ch).findIndex(x => !ozTur(x) && CANTA.test(satirAdet(x).ad));
+  const cantaHarca = c => { const i = cantaBul(c), n = i < 0 ? '' : kulAzalt(c.ch, i); return n && ' · çanta: ' + n; };
   const cantaVar = c => cantaBul(c) >= 0 || (alert('Ekipmanında şifacı çantası yok.'), false);
   function dengele(c) {
     const s = hesapla(c.ch), hn = !s.k24 && tpHunerVar(s, 'healer'); if (!cantaVar(c) || !ekoIzin(c, 'e', 'şifacı çantası')) return;

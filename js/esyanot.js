@@ -19,9 +19,11 @@ function esyaOzetNotlu(c, metin) {
 const enMetinHTML = t => esc(t).replace(/\n/g, '<br>');
 /* ---------- tür */
 const enAd = metin => { const o = ozKendi(metin); return o ? o.ad : satirAdet(String(metin || '').trim()).ad; };
+/* katalogdakinin aynısı mı: "ok" = "Ok (20)", "günlük erzak" = "Erzak" */
+const enHazir = ad => { const a = kuKucuk(ad).replace(/^günlük /, ''); return ESYA_KATALOG.some(x => !x.ozel && (kuKucuk(x.ad) === a || x.anahtarlar.includes(a))); };
 /* tür seçilebilir mi: sitede hazır olanın, kitabın ve DM'in tanımladığı eşyanın türü zaten bellidir */
 function enTurOlur(c, metin) {
-  const ad = enAd(metin), k = icAdS(ad); if (!k || /^📖 /.test(ad) || IC_HAZIR.e.has(k) || ksBul(c, metin) && !ozKendi(metin)) return false;
+  const ad = enAd(metin), k = icAdS(ad); if (!k || /^📖 /.test(ad) || IC_HAZIR.e.has(k) || ksBul(c, metin) && !ozKendi(metin) || enHazir(ad) && !ozKendi(metin)) return false;
   if (!IC_DM && !IC.kendi.e.some(x => icAdS(x.ad) === k) && IC.dmden.e.some(x => icAdS(x.ad) === k)) return false;
   return !!ozKendi(metin) || ozEkipmanSatirlari(c).includes(String(metin).trim());
 }
@@ -75,9 +77,18 @@ const EN_NOT = { silah: 'Kuşanınca saldırılarına eklenir.', zirh: 'Kuşanı
     const h = tur ? `<h3>${esc(metin)}</h3><p class="modal-alt"><b>${esc(IC_TUR.find(z => z[0] === o.t)[1])}</b> · ${esc(icTurYazi(o))}</p>${o.sarj ? `<p class="modal-alt">⚡ ${esc(icSarjYazi(o))}</p>` : ''}${EN_NOT[o.t] ? `<p class="modal-not">${EN_NOT[o.t]}</p>` : ''}${o.metin ? `<p class="modal-metin">${enMetinHTML(o.metin)}</p>` : ''}` : esyaBul(metin) || !sahip ? _html(metin) : `<h3>${esc(metin)}</h3>${n ? '' : '<p class="modal-alt">Bu eşyanın henüz bir açıklaması yok. Silah, zırh, yüzük ya da iksir gibi bir şeyse türünü de seçebilirsin.</p>'}`;
     if (!sahip) return h;
     const T = enTurOlur(c, metin), g = T && !tur && esyaBul(metin) ? `<h3>${esc(metin)}</h3><p class="modal-alt">Adı buna benziyor:</p>${h.replace('<h3>', '<h4>').replace('</h3>', '</h4>')}` : h;
-    return `${g}<div class="en-kutu" data-en="${esc(metin)}">${n ? `<p class="modal-metin">${enMetinHTML(n)}</p>` : ''}<button type="button" class="dugme kucuk" data-en-is="ac">✎ ${T ? 'Türünü ve açıklamasını düzenle' : n ? 'Açıklamayı düzenle' : esyaBul(metin) ? 'Kendi notunu ekle' : 'Açıklama yaz'}</button></div>`;
+    const K = ozEkipmanSatirlari(c).includes(String(metin).trim()) && kulBilgi(c, metin), son = !T && !tur && esyaBul(metin) && satirAdet(metin).adet > 1 ? g.replace(/<h3>[^]*?<\/h3>/, () => `<h3>${esc(metin)}</h3>`) : g;
+    const kal = K ? `<div class="en-kul" data-en="${esc(metin)}"><span>Kalan kullanım: <b>${K.max - K.kul}</b> / ${K.max}</span><button type="button" class="dugme kucuk" data-en-kul="1" title="Bir kullanım düş"${K.max - K.kul <= 1 ? ' disabled' : ''}>−1</button><button type="button" class="dugme kucuk" data-en-kul="-1" title="Bir kullanım geri ekle"${K.kul < 1 ? ' disabled' : ''}>+1</button></div>` : '';
+    return `${son}${kal}<div class="en-kutu" data-en="${esc(metin)}">${n ? `<p class="modal-metin">${enMetinHTML(n)}</p>` : ''}<button type="button" class="dugme kucuk" data-en-is="ac">✎ ${T ? 'Türünü ve açıklamasını düzenle' : n ? 'Açıklamayı düzenle' : esyaBul(metin) ? 'Kendi notunu ekle' : 'Açıklama yaz'}</button></div>`;
   };
 }
+/* kalan kullanımı elle düzeltmek (eylem harcamaz) */
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-en-kul]'); if (!b) return; const ad = b.closest('.en-kul').dataset.en, c = enKisi(), K = c && kulBilgi(c, ad); if (!K) return;
+  kulAyarla(c, ad, Math.max(0, Math.min(K.max - 1, K.kul + +b.dataset.enKul)));
+  if (IC_DM) { document.getElementById('sayfa').innerHTML = sayfaOlustur(c, hesapla(c)); dmKaydet(); } else ciz(false);
+  document.getElementById('modal-icerik').innerHTML = esyaDetayHTML(ad);
+});
 /* eşya karakter sayfasından mı açıldı (mağaza ve başlangıç seti düğmelerinde düzenleme çıkmaz) */
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-esya]'); if (t) EN.sayfadan = !!t.closest('#sayfa'); }, true);
 document.addEventListener('click', e => {

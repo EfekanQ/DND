@@ -67,7 +67,7 @@ function fsSil(ne) {
   else if (ne === 'kalkan') { ch.kalkan = false; delete ch.kalkanOz; }
   else if (ne.startsWith('taki:')) ch.takili = (ch.takili || []).filter(x => x !== ne.slice(5));
   else if (ne.startsWith('silah:')) ch.silahlar = (ch.silahlar || []).filter(x => x !== ne.slice(6));
-  else { const L = ozEkipmanSatirlari(ch); L.splice(+ne.slice(6), 1); ch.ekipman = L.join('\n'); }
+  else { const L = ozEkipmanSatirlari(ch); const giden = L.splice(+ne.slice(6), 1)[0]; ch.ekipman = L.join('\n'); kulTemizle(ch, giden); }
 }
 
 /* ------------------------------------------------------------ BÜYÜLER */

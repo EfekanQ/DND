@@ -1148,7 +1148,7 @@ document.getElementById('sayfa').addEventListener('click', e => {
   } else if (e.target.closest('[data-ks-kusan], [data-ks-cikar]')) { if (!ksTik(k.ch, e.target)) return;
   } else if (e.target.closest('[data-esya-sil]')) {
     const satir = (k.ch.ekipman || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
-    satir.splice(+e.target.closest('[data-esya-sil]').dataset.esyaSil, 1); k.ch.ekipman = satir.join('\n');
+    const giden = satir.splice(+e.target.closest('[data-esya-sil]').dataset.esyaSil, 1)[0]; k.ch.ekipman = satir.join('\n'); kulTemizle(k.ch, giden);
   } else if (e.target.closest('[data-esya-ekle]')) {
     const g = document.querySelector('#sayfa [data-yeni-esya]');
     if (g && g.value.trim()) k.ch.ekipman = ((k.ch.ekipman || '').trim() ? k.ch.ekipman.trim() + '\n' : '') + g.value.trim();

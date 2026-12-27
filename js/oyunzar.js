@@ -91,6 +91,25 @@ function ozSarfTur(satir) {
   return SARF_RE.test(trKucuk(a.ad)) || a.adet > 1 ? 'sarf' : '';
 }
 function ozEkipmanSatirlari(ch) { return (ch.ekipman || '').split('\n').map(x => x.trim()).filter(Boolean); }
+/* bir tanesi birden çok kez kullanılan eşya (şifacı çantası, kendi eşyan): { max, kul } ya da null. Sayılan, açık olan tanedir */
+const OZ_CANTA = /şifacı çantası|healer'?s kit/i;
+function kulBilgi(ch, satir) {
+  const o = ch.oyun || {}, x = ozTur(satir) && ozKendi(satir), sinir = (v, m) => Math.max(0, Math.min(m - 1, +v || 0));
+  if (x) return x.t === 'sarf' && x.kul > 1 ? { max: x.kul, kul: sinir((o.kulS || {})[trKucuk(x.ad)], x.kul) } : null;
+  return OZ_CANTA.test(satirAdet(satir).ad) && !/^✨/.test(satir) ? { max: 10, kul: sinir(o.gnCanta, 10) } : null;
+}
+function kulAyarla(ch, satir, kul) {
+  const o = ch.oyun = ch.oyun || {}, x = ozTur(satir) && ozKendi(satir);
+  if (!x) o.gnCanta = kul; else { o.kulS = o.kulS || {}; if (kul) o.kulS[trKucuk(x.ad)] = kul; else delete o.kulS[trKucuk(x.ad)]; }
+}
+/* bir kullanım düşer; biterse sıradaki tane açılır ya da satır silinir. Kalanı anlatan metni döndürür */
+function kulAzalt(ch, i) {
+  const x = ozEkipmanSatirlari(ch)[i], k = kulBilgi(ch, x); if (!k) { const n = ozSatirAzalt(ch, i); return n > 0 ? 'kalan ' + n : 'bitti'; }
+  if (k.kul + 1 < k.max) { kulAyarla(ch, x, k.kul + 1); return `${k.max - k.kul - 1} kullanım kaldı`; }
+  kulAyarla(ch, x, 0); const n = ozSatirAzalt(ch, i); return n > 0 ? `biri bitti, ${n} tane kaldı` : 'bitti';
+}
+/* elden çıkan eşyanın sayacı da silinir, yenisi dolu başlar */
+function kulTemizle(ch, satir) { if (satir && kulBilgi(ch, satir) && !ozEkipmanSatirlari(ch).some(x => trKucuk(satirAdet(x).ad) === trKucuk(satirAdet(satir).ad))) kulAyarla(ch, satir, 0); }
 /* bir satırın adedini bir azaltır (biterse satırı siler); kalan adedi döndürür */
 function ozSatirAzalt(ch, i) {
   const L = ozEkipmanSatirlari(ch); const x = L[i]; if (x === undefined) return -1;
@@ -117,8 +136,7 @@ function ozSarfKullan(i) {
     const ic = ozTur(x) === 'iksir', not = ozTur(x) ? [typeof esyaNotu === 'function' ? esyaNotu(c.ch, x) : '', ozKendi(x).metin].filter(Boolean).join(' · ') : '';
     g.ad = (ic ? '🧪 İçildi: ' : 'Kullanıldı: ') + a.ad; g.detay = esc(not); if (ic) g.toplam = '✓';
   }
-  const kalan = ozSatirAzalt(c.ch, i);
-  g.detay += (g.detay ? ' · ' : '') + (kalan > 0 ? 'kalan ' + kalan : 'bitti');
+  g.detay += (g.detay ? ' · ' : '') + kulAzalt(c.ch, i);
   ozEkle(g);
   if (c.kayit) c.kayit(g.ad, g);
   c.kaydet(); c.yenile();

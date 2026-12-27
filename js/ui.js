@@ -848,7 +848,7 @@ function olaylariBagla() {
     if (t.closest('[data-esya-sil]')) {
       const i = +t.closest('[data-esya-sil]').dataset.esyaSil;
       const satirlar = (ch.ekipman || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
-      satirlar.splice(i, 1); ch.ekipman = satirlar.join('\n');
+      const giden = satirlar.splice(i, 1)[0]; ch.ekipman = satirlar.join('\n'); kulTemizle(ch, giden);
       ciz(false); return;
     }
     if (t.closest('[data-esya-ekle]')) {
