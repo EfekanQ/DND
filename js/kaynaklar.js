@@ -38,8 +38,19 @@ function kaynaklarHesapla(ch, s) {
   if (h('healer')) ekle('sifaci', 'Şifacı çantası iyileştirmesi', 1, 'kisa', 'kişi başı');
   // büyülü eşya şarjları
   (s.buyuluEsyalar || []).forEach((e, i) => { if (e.sarj > 0 && (!e.bagGerek || e.bag)) ekle('sarj' + i, e.ad.replace(/ \(.*\)/, '') + ' şarjı', e.sarj, 'uzun', e.yenile || '', e.sarj > 10); });
+  oeSarjlar(ch).filter(x => x.kus).forEach(x => ekle(x.r.id, x.r.ad, x.r.max, x.r.yenilenme, x.r.not, false, x.r));
   return k;
 }
+/* kendi eşyalarının şarjları (icerik.js); kus: kuşanılı mı. Kaynak kimliği eşyanın adından gelir, çıkarıp takınca şarj dolmaz */
+const oeKimlik = ad => 'oe' + [...trKucuk(ad)].reduce((h, z) => (Math.imul(h, 31) + z.codePointAt(0)) >>> 0, 7).toString(36);
+function oeSarjlar(ch) {
+  if (typeof IC === 'undefined' || !IC.e.size) return [];
+  const kus = new Set([...(ch.silahlar || []).filter(x => x.startsWith('oz:')).map(x => x.slice(3)), ...(String(ch.zirh).startsWith('oz:') ? [ch.zirh.slice(3)] : []), ...(ch.kalkan && ch.kalkanOz ? [ch.kalkanOz] : []), ...(ch.takili || [])]);
+  const L = [...new Set([...kus, ...(ch.ekipman || '').split('\n').map(x => (ozKendi(x) || {}).ad).filter(Boolean)])];
+  return L.map(ad => { const x = ozKendi(ad); return x && x.sarj ? { kus: kus.has(ad), x, r: { id: oeKimlik(x.ad), ad: x.ad, max: x.sarj, yenilenme: { kisa: 'kisa', hic: 'hic' }[x.yen] || 'uzun', not: [x.yen === 'zar' ? x.yenZar + ' döner' : '', x.gucAd || x.buyu || ''].filter(Boolean).join(' · '), eko: x.eko, esya: x.ad, aciklama: [x.gucAd, x.buyu && x.buyu + ' büyüsünü yapar', x.sarfi > 1 ? x.sarfi + ' şarj gider' : ''].filter(Boolean).join(' · ') || 'Eşyanın gücünü kullan' } } : null; }).filter(Boolean);
+}
+/* dinlenmede yenilenecekler: kuşanılı olmayan eşyanın şarjı da dolar */
+const oeDinlenen = (ch, s) => { const L = s.kaynaklar || []; return [...L, ...oeSarjlar(ch).map(x => x.r).filter(r => !L.some(z => z.id === r.id))]; };
 
 /* goliath soyunun yeteneği: ateş ve buz isabetten sonra zar panelinden eklenir (oyun24.js, ek24Tum) */
 function devSoyu24(s) {
@@ -116,7 +127,8 @@ function kaynakYenile(ch, s, tur) {
   o.kaynak = o.kaynak || {}; o.kalan = o.kalan || {};
   o.ofkeli = false; // dinlenince öfke biter
   if (tur === 'uzun') delete o.kehanet; // Kehanet zarları her uzun dinlenmede yeniden atılır
-  (s.kaynaklar || []).forEach(r => {
+  oeDinlenen(ch, s).forEach(r => {
+    if (r.yenilenme === 'hic') return;
     if (tur === 'uzun' || r.yenilenme === 'kisa') { delete o.kaynak[r.id]; delete o.kalan[r.id]; }
     else if (r.kisa1) { // 5.5: kısa dinlenmede bir hak döner
       if (o.kaynak[r.id] > 0) o.kaynak[r.id]--;

@@ -22,14 +22,15 @@ function fsEsyalarim(s) {
   const cikar = ne => `<button type="button" class="dugme kucuk" data-fs="cikar" data-ks-cikar="${esc(ne)}" title="Çıkar, çantaya koy">Çıkar</button>`;
   const at = (ne, ad) => `<button type="button" class="sp-sil" data-fs="sil" data-ne="${esc(ne)}" title="Sil" aria-label="${esc(ad)}: sil">✕</button>`;
   if (s.zirh.tur !== 'none') giyili.push(sat(s.zirh.ad, `ZS ${s.zirh.zs}${s.zirh.cevSinir === null ? ' + ÇEV' : s.zirh.cevSinir ? ' + ÇEV (en çok 2)' : ''}`, fsBilgiD(s.zirh.ad) + cikar('zirh') + at('zirh', s.zirh.ad), s.zirhP.has(s.zirh.tur) ? '' : yok));
-  if (ch.kalkan) giyili.push(sat('Kalkan', '+2 ZS', fsBilgiD('Kalkan') + cikar('kalkan') + at('kalkan', 'Kalkan'), s.zirhP.has('shield') ? '' : yok));
+  if (ch.kalkan) giyili.push(sat(ch.kalkanOz || 'Kalkan', `+${2 + (s.kalkanArti || 0)} ZS`, fsBilgiD(ch.kalkanOz || 'Kalkan') + cikar('kalkan') + at('kalkan', ch.kalkanOz || 'Kalkan'), s.zirhP.has('shield') ? '' : yok));
   (ch.silahlar || []).forEach(id => {
     const w0 = SILAHLAR.find(x => x.id === id); if (!w0) return; const w = silahKural(w0, ch);
     const oz = w.ozl.map(o => OZELLIK_AD[o.split(':')[0]] || '').filter(Boolean).join(', ');
     giyili.push(sat(w.ad, `${esc(w.zar)} ${esc(w.hasarTuru || '')}${w.menzil ? ` · ${esc(w.menzil)} ft` : ''}${oz ? ' · ' + esc(oz) : ''}`, fsBilgiD(w.ad) + cikar('silah:' + id) + at('silah:' + id, w.ad), s.silahP.has(w.kat) || s.silahP.has(w.id) ? '' : yok));
   });
+  (ch.takili || []).forEach(ad => { const x = ozKendi(ad); giyili.push(sat(ad, x && x.t === 'taki' ? esc(icTurYazi(x).replace('Takılıyken ', '')) : '', fsBilgiD(ad) + cikar('taki:' + ad) + at('taki:' + ad, ad))); });
   ozEkipmanSatirlari(ch).forEach((x, i) => {
-    const b = ksBul(ch, x), kus = b && !(b.tur === 'kalkan' && ch.kalkan) && !(b.tur === 'silah' && (ch.silahlar || []).includes(b.v.id));
+    const b = ksBul(ch, x), kus = b && !ksVar(ch, b);
     canta.push(sat(x, '', (typeof kpBul === 'function' && kpBul(ch, x) ? `<button type="button" class="dugme kucuk" data-esya="${esc(x)}" title="Kitabı aç">📖 Oku</button>` : fsBilgiD(x)) + (kus ? `<button type="button" class="dugme kucuk" data-fs="kusan" data-ks-kusan="${i}" title="Giy ya da eline al">Kuşan</button>` : '') + at('satir:' + i, x)));
   });
   const buyulu = (s.buyuluEsyalar || []).map((e, i) => sat((e && (e.ad || (e.k && e.k.ad))) || (BUYULU_BUL[(ch.buyuluEsyalar[i] || {}).id] || {}).ad || 'Büyülü eşya', '', '<button type="button" class="dugme kucuk" data-fs="ac" data-id="buyulu">Düzenle</button>'));
@@ -63,7 +64,8 @@ function fsEkle(ch, ad) {
 }
 function fsSil(ne) {
   if (ne === 'zirh') ch.zirh = 'none';
-  else if (ne === 'kalkan') ch.kalkan = false;
+  else if (ne === 'kalkan') { ch.kalkan = false; delete ch.kalkanOz; }
+  else if (ne.startsWith('taki:')) ch.takili = (ch.takili || []).filter(x => x !== ne.slice(5));
   else if (ne.startsWith('silah:')) ch.silahlar = (ch.silahlar || []).filter(x => x !== ne.slice(6));
   else { const L = ozEkipmanSatirlari(ch); L.splice(+ne.slice(6), 1); ch.ekipman = L.join('\n'); }
 }

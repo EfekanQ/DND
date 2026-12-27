@@ -184,7 +184,8 @@ function yukHesapla(ch, s) {
   const sat = [];
   const ekle = (ad, lb, adet = 1) => { toplam += lb * adet; sat.push({ ad, lb, adet }); };
   if (s.zirh.tur !== 'none') ekle(s.zirh.ad, (ZIRH_EK[s.zirh.id] || [0, 0])[1]);
-  if (ch.kalkan) ekle('Kalkan', 6);
+  if (ch.kalkan) { const k = ozKendi(ch.kalkanOz); ekle(k ? k.ad : 'Kalkan', k ? k.kg : 6); }
+  (s.takili || []).forEach(x => { if (x.kg) ekle(x.ad, x.kg); });
   (ch.silahlar || []).forEach(id => { const w = SILAHLAR.find(x => x.id === id); if (w && !(typeof ksCantadaSayili === 'function' && ksCantadaSayili(ch, w))) ekle(w.ad, (SILAH_EK[id] || [0, 0])[1]); }); // "4 Cirit" satırı eldekini de sayar
   (ch.ekipman || '').split(/\r?\n/).map(x => x.trim()).filter(Boolean).forEach(x => {
     const { adet, ad } = satirAdet(x);

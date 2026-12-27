@@ -214,7 +214,7 @@ if (typeof ozBuyuYap === 'function' && typeof ekoBuyu === 'function') {
 if (typeof ozSarfKullan === 'function') {
   const _sk = ozSarfKullan; ozSarfKullan = function (i) {
     const c = tpBaglam(); const x = c && ozEkipmanSatirlari(c.ch)[i]; const o = c && c.ch.oyun || {};
-    const tur = x && K24(c.ch) ? 'b' : 'e'; const say = x && iyilesmeIksiri(satirAdet(x).ad) && !(typeof o.hp === 'number' && o.hp <= 0); // 0 CP'de iksiri başkası içirir
+    const tur = x && K24(c.ch) ? 'b' : 'e'; const say = x && (iyilesmeIksiri(satirAdet(x).ad) || ozTur(x) === 'iksir') && !(typeof o.hp === 'number' && o.hp <= 0); // 0 CP'de iksiri başkası içirir
     if (say && !ekoIzin(c, tur, 'İksir içme')) return;
     const r = _sk.apply(this, arguments); if (say) ekoHarca(c, tur, 'İksir'); return r;
   };

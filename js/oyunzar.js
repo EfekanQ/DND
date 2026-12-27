@@ -71,8 +71,8 @@ function saldiriDurumModu(saldiran, hedef, yakin) {
 /* ---------- sarf malzemeleri: iksir, cephane, parşömen, erzak... */
 const SARF_RE = /iksir|potion|parşömen|scroll|\bok\b|oklar|arbalet oku|cıvata|iğne|mermi|kurşun|erzak|meşale|\bmum\b|yağ|ration|torch|arrow|bolt|bullet|needle|dart|cirit|javelin|panzehir|antitoxin|asit|acid|kutsal su|holy water|ateş şişesi|alchemist/i;
 const trKucuk = t => String(t).toLocaleLowerCase('tr-TR');
-const IKSIR_ZAR = ad => (ad = trKucuk(ad), /destansı|supreme/i.test(ad) ? '10d4+20' : /üstün|superior/i.test(ad) ? '8d4+8' : /büyük|greater/i.test(ad) ? '4d4+4' : '2d4+2');
-const iyilesmeIksiri = ad => /iksir|potion/i.test(trKucuk(ad)) && /iyileşme|şifa|healing/i.test(trKucuk(ad));
+const IKSIR_ZAR = ad => (ozTur(ad) === 'iksir' ? ozKendi(ad).zar : (ad = trKucuk(ad), /destansı|supreme/i.test(ad) ? '10d4+20' : /üstün|superior/i.test(ad) ? '8d4+8' : /büyük|greater/i.test(ad) ? '4d4+4' : '2d4+2'));
+const iyilesmeIksiri = ad => ozTur(ad) ? ozTur(ad) === 'iksir' && !!ozKendi(ad).zar : /iksir|potion/i.test(trKucuk(ad)) && /iyileşme|şifa|healing/i.test(trKucuk(ad));
 /* fırlatılan eşyalar: h14/h24 hasar (2014 saldırı zarı, 5.5 ÇEV kurtarması) */
 const ESYA_FIRLAT = [
   [/asit|acid/, { h14: '2d6 asit', h24: '2d6 asit', not14: 'doğaçlama menzilli saldırı (ÇEV)', not24: 'kurtaramayan 2d6 asit alır' }],
@@ -81,8 +81,9 @@ const ESYA_FIRLAT = [
   [/(^|şişe )yağ( şişesi)?$|^oil\b/, { not14: 'isabette hedef yağlanır: 1 dakika içinde ateş hasarı alırsa 5 ateş daha', not24: 'kurtaramayan 1 dakika yağlı kalır: ateş hasarı alırsa 5 ateş daha', sor: 'Yağ şişesini hedefe fırlatıyor musun?\n\nTamam: fırlat. İptal: yakıt olarak kullan (yalnızca adedi düşer).' }],
   [/^(ağ|net)$/, { menzil: 15, kisa: 5, savas: true, durum: ['Kısıtlanmış'], not14: 'isabette Büyük ya da daha küçük hedef Kısıtlanmış olur (DM işaretler); KZ 10 GÜÇ kontrolü ya da 5 kesme hasarı kurtarır', not24: 'kurtaramayan Kısıtlanmış olur; KZ 10 GÜÇ (Atletizm) kurtarır' }],
 ];
-function ozFirlatEsya(ad) { const a = trKucuk(ad); if (/iksir|potion|parşömen|scroll/.test(a)) return null; const x = ESYA_FIRLAT.find(z => z[0].test(a)); return x ? x[1] : null; }
+function ozFirlatEsya(ad) { const o = ozTur(ad) && ozKendi(ad); if (o) { if (o.t !== 'firlat') return null; const h = `${o.zar} ${o.tur}`; return { h14: h, h24: h, menzil: o.atis, not14: 'doğaçlama menzilli saldırı (ÇEV)', not24: `kurtaramayan ${h} alır` }; } const a = trKucuk(ad); if (/iksir|potion|parşömen|scroll/.test(a)) return null; const x = ESYA_FIRLAT.find(z => z[0].test(a)); return x ? x[1] : null; }
 function ozSarfTur(satir) {
+  const o = ozTur(satir); if (o && o !== 'silah') return ['iksir', 'firlat', 'sarf'].includes(o) ? o : '';
   if (/^✨/.test(satir)) return '';
   const a = satirAdet(satir);
   if (iyilesmeIksiri(a.ad)) return 'iksir';
@@ -112,7 +113,10 @@ function ozSarfKullan(i) {
     const sonra = Math.min(s.hp, once + r.toplam);
     o.hp = sonra; if (once === 0 && sonra > 0) { o.olumB = 0; o.olumF = 0; }
     g.ad = '🧪 ' + a.ad; g.toplam = r.toplam; g.detay = esc(r.detay) + ` · CP ${once} → ${sonra}`;
-  } else { g.ad = 'Kullanıldı: ' + a.ad; }
+  } else {
+    const ic = ozTur(x) === 'iksir', not = ozTur(x) ? [typeof esyaNotu === 'function' ? esyaNotu(c.ch, x) : '', ozKendi(x).metin].filter(Boolean).join(' · ') : '';
+    g.ad = (ic ? '🧪 İçildi: ' : 'Kullanıldı: ') + a.ad; g.detay = esc(not); if (ic) g.toplam = '✓';
+  }
   const kalan = ozSatirAzalt(c.ch, i);
   g.detay += (g.detay ? ' · ' : '') + (kalan > 0 ? 'kalan ' + kalan : 'bitti');
   ozEkle(g);
@@ -122,6 +126,7 @@ function ozSarfKullan(i) {
 /* menzilli silahla saldırınca uygun cephaneyi bir azaltır */
 const CEPHANE = [[/tüfek|tabanca|musket|pistol/i, /kurşun/i, 'kurşun'], [/arbalet|crossbow/i, /^(?!.*kılıf).*(arbalet ok|cıvata|bolt)/i, 'arbalet oku'], [/yay|bow/i, /^(?!.*(arbalet|kılıf)).*(\bok\b|oklar|arrow)/i, 'ok'], [/sapan|sling/i, /mermi|bullet/i, 'mermi'], [/üfleme|blowgun/i, /iğne|needle/i, 'iğne']];
 function ozCephane(c, silahAd) {
+  { const w = SILAHLAR.find(z => z.ozel && z.baz && trKucuk(silahAd).includes(trKucuk(z.ad))), b = w && SILAHLAR.find(z => z.id === w.baz); if (b) silahAd = b.ad; }
   const t = CEPHANE.find(x => x[0].test(trKucuk(silahAd))); if (!t) return '';
   const L = ozEkipmanSatirlari(c.ch); const i = L.findIndex(x => t[1].test(trKucuk(x))); if (i < 0) return '';
   const satirAd = satirAdet(L[i]).ad;

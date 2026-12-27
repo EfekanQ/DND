@@ -88,7 +88,7 @@ function gnGunes(ch) { return !!(ch.oyun || {}).gnGunes && gnGunesli(hesapla(ch)
 
 /* ======================= dinlenme ======================= */
 { const _ky = kaynakYenile; kaynakYenile = function (ch, s, tur) {
-  const o0 = ch.oyun || {}, S = tur !== 'uzun' ? [] : (s.kaynaklar || []).filter(r => /^sarj\d+$/.test(r.id) && /^\d*d\d+/.test(r.not || '')).map(r => [r, r.sayi ? (parseInt((o0.kalan || {})[r.id]) >= 0 ? r.max - parseInt(o0.kalan[r.id]) : 0) : +(o0.kaynak || {})[r.id] || 0]);
+  const o0 = ch.oyun || {}, S = tur !== 'uzun' ? [] : oeDinlenen(ch, s).filter(r => /^(sarj\d+$|oe)/.test(r.id) && /^\d*d\d+/.test(r.not || '')).map(r => [r, r.sayi ? (parseInt((o0.kalan || {})[r.id]) >= 0 ? r.max - parseInt(o0.kalan[r.id]) : 0) : +(o0.kaynak || {})[r.id] || 0]);
   const x = _ky.apply(this, arguments), o = ch.oyun = ch.oyun || {}; delete o.gnSifaci; delete o.gnAsci; if (tur === 'uzun') delete o.gnHiz;
   /* şarjlar şafakta zar kadar döner */
   S.forEach(([r, kul]) => { if (!(kul > 0)) return; const y = Math.max(0, kul - ozIfade(/^\d*d\d+([+-]\d+)?/.exec(r.not)[0]).toplam); if (!y) return; if (r.sayi) o.kalan[r.id] = r.max - y; else o.kaynak[r.id] = y; });
@@ -189,7 +189,7 @@ if (!KR_DM) {
 
   /* ---- kurtarma kartı: Kalkan Ustası */
   const kalkanli = (c, s, v) => tpHunerVar(s, 'shield master') && c.ch.kalkan && v.etki === 'kurtarma' && v.yet === 'DEX' && !krEtkisiz(ozDurumlar(c.ch).durumlar);
-  const kalkanN = s => 2 + Math.max(0, ...(s.buyuluEsyalar || []).filter(e => e.tur === 'kalkan' && (!e.bagGerek || e.bag)).map(e => e.bonus || 0));
+  const kalkanN = s => 2 + Math.max(s.kalkanArti || 0, ...(s.buyuluEsyalar || []).filter(e => e.tur === 'kalkan' && (!e.bagGerek || e.bag)).map(e => e.bonus || 0));
   const tepkiVar = c => (ekoAl(c).t || 0) < 1 && !krTepkiYok(c);
   { const _ts = tpSecenekler; tpSecenekler = function (k, c, s) {
     const L = _ts.apply(this, arguments), v = k.v; if (k.bitti || k.gonderildi || !kalkanli(c, s, v)) return L;
@@ -259,9 +259,9 @@ if (!KR_DM) {
   /* ---- iksir, zehir, serpilen eşyalar */
   const SERP = [[/demir diken|caltrops/i, { ad: '📍 Demir dikenler', kz: 15, zar: '1 delme', not14: 'Başaramayan durur; 1 CP iyileşene dek hızı −10 ft.', not24: 'Başaramayanın hızı sonraki turunun başına dek 0.' }], [/^bilye|ball bearing/i, { ad: '⚪ Bilyeler', kz: 10, durumlar: ['Yerde'], not14: 'Yarı hızla yürüyen etkilenmez.', not24: '' }], [/av kapanı|hunting trap/i, { ad: '🪤 Av kapanı', kz: 13, zar: '1d4 delme', not14: 'Başaramayan durur; KZ 13 GÜÇ ile kurtulana dek 3 ft\'ten uzağa gidemez.', not24: 'Hızı sonraki turunun başına dek 0; KZ 13 GÜÇ (Atletizm) ile kurtulana dek 3 ft\'ten uzağa gidemez.' }]];
   const serp = ad => (SERP.find(x => x[0].test(ad)) || [])[1], IKSIR = [[/panzehir|antitoxin/i, 'Panzehir', 0], [/temel zehir|zehir şişesi|basic poison/i, 'Temel zehir', 0], [/ateş direnci|fire resistance/i, 'Ateş Direnci İksiri', 0], [/ateş nefesi|fire breath/i, 'Ateş Nefesi İksiri', 3]], parsomen = ad => /parşömen|scroll/i.test(ad) && /büyü|spell|cantrip|\d\s*\.\s*s[ev]/i.test(ad);
-  { const _st = ozSarfTur; ozSarfTur = function (x) { const r = _st.apply(this, arguments); if (r || /^✨/.test(x)) return r; const ad = satirAdet(x).ad; return CANTA.test(ad) || serp(ad) || IKSIR.some(y => y[0].test(ad)) ? 'sarf' : r; }; }
+  { const _st = ozSarfTur; ozSarfTur = function (x) { const r = _st.apply(this, arguments); if (r || /^✨/.test(x) || ozTur(x)) return r; const ad = satirAdet(x).ad; return CANTA.test(ad) || serp(ad) || IKSIR.some(y => y[0].test(ad)) ? 'sarf' : r; }; }
   { const _sk = ozSarfKullan; ozSarfKullan = function (i) {
-    const c = tpBaglam(), x = c && ozEkipmanSatirlari(c.ch)[i]; if (!x) return _sk.apply(this, arguments); const ad = satirAdet(x).ad, k24 = K24(c.ch);
+    const c = tpBaglam(), x = c && ozEkipmanSatirlari(c.ch)[i]; if (!x) return _sk.apply(this, arguments); const ad = satirAdet(x).ad, k24 = K24(c.ch); if (ozTur(x)) return _sk.apply(this, arguments);
     if (CANTA.test(ad)) return dengele(c); if (parsomen(ad)) return parsomenYap(c, x);
     const I = IKSIR.find(y => y[0].test(ad)), S = serp(ad), azalt = () => { const L = ozEkipmanSatirlari(c.ch), j = L[i] === x ? i : L.indexOf(x), n = j >= 0 ? ozSatirAzalt(c.ch, j) : 0; return n > 0 ? 'kalan ' + n : 'bitti'; };
     if (I) { const eko = k24 ? 'b' : 'e'; if (!ekoIzin(c, eko, ad)) return undefined; etkiKendim(c, I[1], I[2]); ekoHarca(c, eko, ad); return ykBitir(c, { ad: `🧪 ${ad}`, toplam: '✓', detay: esc(`${etkiYazi({ etki: true, ad: I[1], n: I[2] })} · ${azalt()}`) }); }

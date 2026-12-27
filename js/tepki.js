@@ -991,7 +991,7 @@ function ykHarca(c, r, n = 1) {
 function ykPanelHTML() {
   const c = tpBaglam(); if (!c) return '';
   const s = hesapla(c.ch); const cevrim = typeof ES !== 'undefined' && ES.durum === 'acik';
-  const L = (s.kaynaklar || []).filter(r => !(r.id === 'vahsi' && typeof vahsiSinir === 'function' && vahsiSinir(s)) && !(r.id === 'kanal' && typeof kanalSecenek === 'function' && kanalSecenek(s).length)); void cevrim;
+  const L = (s.kaynaklar || []).filter(r => !r.esya && !(r.id === 'vahsi' && typeof vahsiSinir === 'function' && vahsiSinir(s)) && !(r.id === 'kanal' && typeof kanalSecenek === 'function' && kanalSecenek(s).length)); void cevrim;
   const barb = s.sinifSv ? s.sinifSv('barbarian') : (c.ch.sinif === 'barbarian' ? s.seviye : 0);
   if (barb >= 20 && !s.k24 && !L.some(r => r.id === 'ofke')) L.unshift({ id: 'ofke', ad: 'Öfke (Rage)', max: Infinity, sinirsiz: true, not: 'hasar +4' });
   const o = Object.assign({}, c.ch.oyun || {}); if (!L.some(r => r.id === 'ofke')) o.ofkeli = false; if (typeof o.ofkeli === 'boolean') OZ.ek.ofke = o.ofkeli;

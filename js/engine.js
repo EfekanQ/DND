@@ -44,6 +44,13 @@ function yeniKarakter() {
   };
 }
 
+/* oyuncunun türünü seçtiği kendi eşyası (icerik.js); satır adetli olabilir. ozTur: 'silah' | 'zirh' | 'kalkan' | 'taki' | 'iksir' | 'firlat' | 'sarf' | '' */
+function ozKendi(satir) {
+  if (!satir || typeof IC === 'undefined' || !IC.e.size) return null;
+  const s = String(satir).trim(), b = t => IC.e.get(t.trim().toLocaleLowerCase('tr-TR')), a = satirAdet(s).ad;
+  return b(s) || b(a) || b(a.replace(/ \(Gizlilikte dezavantaj\)$/, '')) || null;
+}
+const ozTur = satir => { const x = ozKendi(satir); return x && x.t !== 'esya' ? x.t : ''; };
 function altirkGetir(ch) {
   const irk = IRKLAR[ch.irk] || IRKLAR.human;
   return irk.altirklar[ch.altirk] || Object.values(irk.altirklar)[0];
@@ -101,8 +108,11 @@ function hesapla(ch) {
   const huner = k => s.hunerler.some(h => h.anahtar === k); const epikY = s.k24 ? s.hunerler.filter(h => h.h && h.h.epik && h.yet).map(h => h.yet) : [];
   s.huner = huner;
   s.buyuluEsyalar = (ch.buyuluEsyalar || []).map(buyuluEtki);
-  const etkin = s.buyuluEsyalar.filter(e => !e.bagGerek || e.bag);
-  const bagli = s.buyuluEsyalar.filter(e => e.bagGerek && e.bag).length;
+  s.takili = (ch.takili || []).map(ad => ozKendi(ad)).filter(x => x && x.t === 'taki'); // kendi takıların (icerik.js)
+  const etkin = [...s.buyuluEsyalar.filter(e => !e.bagGerek || e.bag), ...s.takili.map(x => ({ tur: 'taki', ad: x.ad, bonus: 0, zs: x.zsN || 0, kurtarma: x.krt || 0, buyuAtak: x.byu || 0, yetArti: x.yet || {} }))];
+  const taTop = k => s.takili.reduce((t, x) => t + (x[k] || 0), 0), kalkanOz = ch.kalkan && ozKendi(ch.kalkanOz);
+  s.kalkanArti = (kalkanOz && kalkanOz.t === 'kalkan' && kalkanOz.art) || 0;
+  const bagli = s.buyuluEsyalar.filter(e => e.bagGerek && e.bag).length + s.takili.filter(x => x.bag).length;
   if (bagli > 3) s.uyarilar.push(`${bagli} eşyaya bağlanılmış; en fazla 3 eşyaya bağlanılabilir.`);
 
   /* ---- yetenek puanları */
@@ -158,6 +168,7 @@ function hesapla(ch) {
     if (p > ust) { s.uyarilar.push(`${YETENEK_AD[y]} ${ust} sınırını aşıyor; ${ust} olarak alındı.`); p = ust; }
     p = Math.min(30, p + epikY.filter(x => x === y).length); // epik nimet 20 sınırını aşabilir
     etkin.forEach(e => { if (e.yetenek && e.yetenek[y] && e.yetenek[y] > p) p = e.yetenek[y]; });
+    etkin.forEach(e => { if (e.yetArti && e.yetArti[y]) p = Math.max(1, Math.min(30, p + e.yetArti[y])); });
     s.puan[y] = p; s.mod[y] = modu(p);
   });
   ekS.forEach(e => { if (!mcOnKosulTamam(e.id, s.puan) || !mcOnKosulTamam(ch.sinif, s.puan)) s.uyarilar.push(`Çok sınıf ön koşulu: ${sinif.ad} için ${mcOnKosulMetin(ch.sinif)}, ${e.sinif.ad} için ${mcOnKosulMetin(e.id)} gerekir.`); });
@@ -259,7 +270,7 @@ function hesapla(ch) {
       if (L('druid') && sc('ilkelDuzen', 'bilge') && (b === 'arcana' || b === 'nature')) bonus += bil;
       if (altVar('ranger', 'feywanderer') && y === 'CHA') bonus += bil;
     }
-    s.beceri[b] = { bonus, uzman, uzmanlik: uzm.has(b) && uzman };
+    s.beceri[b] = { bonus: bonus + s.takili.reduce((t, x) => t + (x.bec === b ? x.becN : 0), 0), uzman, uzmanlik: uzm.has(b) && uzman };
   });
   s.pasifAlgi = 10 + s.beceri.perception.bonus;
   s.pasifSezgi = 10 + s.beceri.insight.bonus;
@@ -308,7 +319,7 @@ function hesapla(ch) {
   } else {
     let sinir = zirh.cevSinir;
     if (zirh.tur === 'medium' && huner('medium armor master')) sinir = 3;
-    const cev = sinir === null ? s.mod.DEX : Math.min(s.mod.DEX, sinir);
+    const cev = zirh.tur === 'heavy' ? 0 : sinir === null ? s.mod.DEX : Math.min(s.mod.DEX, sinir);
     zs = zirh.zs + cev;
     s.zsAciklama = zirh.ad;
     const zb = Math.max(0, ...etkin.filter(e => e.tur === 'zirh').map(e => e.bonus));
@@ -318,7 +329,7 @@ function hesapla(ch) {
     if (stilVar('defense')) { zs += 1; s.zsAciklama += ', Savunma stili'; }
   }
   if (kalkan) {
-    const kb = Math.max(0, ...etkin.filter(e => e.tur === 'kalkan').map(e => e.bonus));
+    const kb = Math.max(s.kalkanArti, ...etkin.filter(e => e.tur === 'kalkan').map(e => e.bonus));
     /* yeterliliksiz kalkan: 5.5'te ZS vermez, 2014'te zırh gibi ceza verir */
     const kYet = zirhP.has('shield');
     if (kYet || !s.k24) { zs += 2 + kb; s.zsAciklama += kb ? ` + ${'+' + kb} kalkan` : ' + kalkan'; }
@@ -340,6 +351,7 @@ function hesapla(ch) {
   if (altVar('paladin', 'glory') && L('paladin') >= 7) hiz += 10;
   if (huner('mobile') || huner('speedy')) hiz += 10;
   if (huner('boon of speed')) hiz += 30;
+  hiz += taTop('hiz');
   s.yuk = yukHesapla(ch, s);
   if (s.yuk.toplam > s.yuk.kapasite) s.uyarilar.push(`Yük ${s.yuk.toplam} lb, taşıma kapasitesi ${s.yuk.kapasite} lb: aşırı yüklü (hız 5 ft'e düşer).`), s.asiriYuk = true, hiz = Math.min(hiz, 5), s.yukDurum = 'Aşırı yüklü: hız 5 ft.';
   else if (ch.yukVaryant && s.yuk.toplam > s.yuk.agir) { hiz -= 20; s.agirYuk = true; s.yukDurum = 'Ağır yüklü: hız −20 ft; GÜÇ/ÇEV/DAY kontrol, saldırı ve kurtarmalarında dezavantaj.'; }
@@ -377,7 +389,7 @@ function hesapla(ch) {
   (ch.silahlar || []).forEach(id => {
     const w = silahKural(SILAHLAR.find(x => x.id === id), ch);
     if (!w) return;
-    const uzman = silahP.has(w.kat) || silahP.has(w.id);
+    const uzman = silahP.has(w.kat) || silahP.has(w.id) || (!!w.baz && silahP.has(w.baz));
     let yet = w.tur === 'ranged' ? 'DEX' : 'STR';
     if (w.ozl.includes('finesse')) yet = s.mod.DEX > s.mod.STR ? 'DEX' : 'STR';
     let zar = w.zar;
@@ -398,7 +410,8 @@ function hesapla(ch) {
     if (w.menzil) ozl.push('menzil ' + w.menzil + ' ft');
     if (!uzman) notlar.push('yeterlilik yok');
     if (kalkan && w.ozl.includes('two-handed')) notlar.push('iki el ister: önce kalkanı çıkar');
-    const bb = Math.max(0, ...etkin.filter(e => e.tur === 'silah' && e.hedef === w.id).map(e => e.bonus));
+    const bb = Math.max(w.art || 0, ...etkin.filter(e => e.tur === 'silah' && e.hedef === w.id).map(e => e.bonus));
+    atak += taTop('atk'); hasarBonus += taTop('hsr');
     if (bb) { atak += bb; hasarBonus += bb; notlar.push('büyülü'); }
     if (s.k24 && huner('great weapon master') && w.ozl.includes('heavy')) { hasarBonus += s.pb; notlar.push(`Büyük Silah Ustası +${s.pb} (Saldırı eyleminde)`); }
     if (!s.k24 && huner('great weapon master') && w.tur === 'melee' && w.ozl.includes('heavy')) notlar.push('BSU: −5 isabet/+10 hasar');
@@ -413,7 +426,7 @@ function hesapla(ch) {
     const firlar = w.ozl.includes('thrown'), frEk = firlar && stilVar('thrown') ? 2 : 0; if (frEk) notlar.push('Fırlatma stili: atınca +2 hasar');
     if (frEk && w.tur === 'ranged') hasarBonus += 2;
     const frHasar = hasarBonus + (w.tur === 'ranged' ? 0 : frEk);
-    s.saldirilar.push({ firlat: firlar ? { menzil: w.menzil, hasar: `${zar}${frHasar ? isaret(frHasar) : ''} ${w.hasarTuru}` } : null, guc, ustalik: ustK, tip: w.tur === 'ranged' ? 'ranged' : 'melee', finesse: w.ozl.includes('finesse'), ad: (bb ? `+${bb} ` : '') + w.ad, en: w.id, atak, hasar: `${zar}${hasarBonus ? isaret(hasarBonus) : ''} ${w.hasarTuru}`, not: [...ozl, ...notlar].join(', '), dez: agirDez, gwf: w.tur === 'melee' && w.ozl.includes('two-handed') && stilVar('gwf') });
+    s.saldirilar.push({ firlat: firlar ? { menzil: w.menzil, hasar: `${zar}${frHasar ? isaret(frHasar) : ''} ${w.hasarTuru}` } : null, guc, ustalik: ustK, tip: w.tur === 'ranged' ? 'ranged' : 'melee', finesse: w.ozl.includes('finesse'), ad: (bb && !/\+\d/.test(w.ad) ? `+${bb} ` : '') + w.ad, en: w.id, atak, hasar: `${zar}${hasarBonus ? isaret(hasarBonus) : ''} ${w.hasarTuru}`, not: [...ozl, ...notlar].join(', '), dez: agirDez, gwf: w.tur === 'melee' && w.ozl.includes('two-handed') && stilVar('gwf') });
     /* çok yönlü silah iki elle: kalkan yokken ayrı satır */
     const cy = (w.ozl.find(o => o.startsWith('versatile')) || '').split(':')[1];
     if (cy && !kalkan) {

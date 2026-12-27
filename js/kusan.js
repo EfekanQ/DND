@@ -5,6 +5,8 @@
 const kuKucuk = t => String(t || '').toLocaleLowerCase('tr-TR').replace(/\s*\([^)]*\)\s*$/, '').trim();
 /* çanta satırı kuşanılabilir mi → { tur: 'zirh' | 'kalkan' | 'silah', v, adet } */
 function ksBul(ch, satir) {
+  const o = ozTur(satir) && ozKendi(satir);
+  if (o) { const adet = satirAdet(satir).adet, v = o.t === 'silah' ? SILAHLAR.find(w => w.id === 'oz:' + o.ad) : o.t === 'zirh' ? ZIRHLAR.find(z => z.id === 'oz:' + o.ad) : o; return ['silah', 'zirh', 'kalkan', 'taki'].includes(o.t) && v ? { tur: o.t, v, adet } : null; }
   if (/^[✨+]/.test(String(satir).trim())) return null;
   const a = satirAdet(satir), ad = kuKucuk(a.ad), es = x => kuKucuk(x.ad) === ad || kuKucuk(x.id) === ad;
   if (ad === 'kalkan' || ad === 'shield') return { tur: 'kalkan', adet: a.adet };
@@ -19,6 +21,8 @@ function ksCantaya(ch, ad) {
   if (i < 0) L.push(ad); else { const a = satirAdet(L[i]); L[i] = `${a.adet + 1} ${a.ad}`; }
   ch.ekipman = L.join('\n');
 }
+/* zaten kuşanılı mı (aynısından ikinci kez kuşanılmaz) */
+const ksVar = (ch, b) => (b.tur === 'kalkan' && !!ch.kalkan) || (b.tur === 'silah' && (ch.silahlar || []).includes(b.v.id)) || (b.tur === 'taki' && (ch.takili || []).includes(b.v.ad));
 /* savaşta kalkan bir eylemdir, zırh dakikalar sürer; silah serbesttir. Vazgeçilirse false */
 const KS_SURE = { light: ['1 dakika', '1 dakika'], medium: ['5 dakika', '1 dakika'], heavy: ['10 dakika', '5 dakika'] };
 function ksIzin(tur, zirh, cikar) {
@@ -29,31 +33,38 @@ function ksIzin(tur, zirh, cikar) {
 }
 function ksKusan(ch, i) {
   const L = ozEkipmanSatirlari(ch), b = L[i] !== undefined && ksBul(ch, L[i]); if (!b) return false;
-  if (b.tur === 'kalkan' && ch.kalkan) return false;
-  if (b.tur === 'silah' && (ch.silahlar || []).includes(b.v.id)) return false;
+  if (ksVar(ch, b)) return false;
   if (!ksIzin(b.tur, b.v)) return false;
   if (!(b.tur === 'silah' && ksSayili(b.v, b.adet))) ozSatirAzalt(ch, i);
-  if (b.tur === 'kalkan') ch.kalkan = true;
+  if (b.tur === 'kalkan') { ch.kalkan = true; if (b.v) ch.kalkanOz = b.v.ad; else delete ch.kalkanOz; }
+  else if (b.tur === 'taki') ch.takili = [...(ch.takili || []), b.v.ad];
   else if (b.tur === 'silah') ch.silahlar = [...(ch.silahlar || []), b.v.id];
   else { const eski = ZIRHLAR.find(z => z.id === ch.zirh && z.id !== 'none'); ch.zirh = b.v.id; if (eski) ksCantaya(ch, eski.ad); }
   return true;
 }
-/* ne: 'zirh' | 'kalkan' | 'silah:<id>' */
+/* ne: 'zirh' | 'kalkan' | 'silah:<id>' | 'taki:<ad>' */
 function ksCikar(ch, ne) {
-  if (ne === 'kalkan') { if (!ch.kalkan || !ksIzin('kalkan', null, true)) return false; ch.kalkan = false; ksCantaya(ch, 'Kalkan'); return true; }
+  if (ne === 'kalkan') { if (!ch.kalkan || !ksIzin('kalkan', null, true)) return false; ch.kalkan = false; ksCantaya(ch, ch.kalkanOz || 'Kalkan'); delete ch.kalkanOz; return true; }
+  if (ne.startsWith('taki:')) { const ad = ne.slice(5); if (!(ch.takili || []).includes(ad)) return false; ch.takili = ch.takili.filter(x => x !== ad); ksCantaya(ch, ad); return true; }
   if (ne === 'zirh') { const z = ZIRHLAR.find(x => x.id === ch.zirh && x.id !== 'none'); if (!z || !ksIzin('zirh', z, true)) return false; ch.zirh = 'none'; ksCantaya(ch, z.ad); return true; }
   const id = ne.slice(6), w = SILAHLAR.find(x => x.id === id); if (!w || !(ch.silahlar || []).includes(id)) return false;
   ch.silahlar = ch.silahlar.filter(x => x !== id);
   if (!ksCantadaSayili(ch, w)) ksCantaya(ch, w.ad);
   return true;
 }
+/* şarjlı eşyanın "Kullan" düğmesi (kuşanılıyken) */
+function ksGucDugme(ch, s, ne) {
+  if (typeof dm !== 'undefined') return '';
+  const ad = ne === 'zirh' ? (String(ch.zirh).startsWith('oz:') ? ch.zirh.slice(3) : '') : ne === 'kalkan' ? ch.kalkanOz : ne.startsWith('silah:oz:') ? ne.slice(9) : ne.startsWith('taki:') ? ne.slice(5) : '', r = ad && (s.kaynaklar || []).find(x => x.esya === ad); if (!r) return '';
+  const k = ykKalan({ ch }, r); return ` <button type="button" class="oyun-only s-sarf" data-yk="kullan:${r.id}" data-ad="${esc(ad)}" data-kalan="${k}/${r.max}"${k < 1 ? ' disabled' : ''} title="${esc(r.aciklama)}">⚡ Kullan ${k}/${r.max}</button>`;
+}
 /* sayfadaki ekipman listesinin düğmeleri; k: { cikar: 'zirh' } ya da { satir: i, ad } */
 function ksDugme(ch, s, k) {
-  if (k.cikar) return ` <button type="button" class="oyun-only s-sarf s-kusanili" data-ks-cikar="${esc(k.cikar)}" title="Kuşanılı. Tıkla: çıkar, çantaya koy">✓ Çıkar</button>`;
+  if (k.cikar) return ksGucDugme(ch, s, k.cikar) + ` <button type="button" class="oyun-only s-sarf s-kusanili" data-ks-cikar="${esc(k.cikar)}" title="Kuşanılı. Tıkla: çıkar, çantaya koy">✓ Çıkar</button>`;
   const b = ksBul(ch, k.ad); if (!b) return '';
-  if ((b.tur === 'kalkan' && ch.kalkan) || (b.tur === 'silah' && (ch.silahlar || []).includes(b.v.id))) return '';
-  const yet = b.tur === 'silah' || !s.zirhP || s.zirhP.has(b.tur === 'kalkan' ? 'shield' : b.v.tur) ? '' : ' ⚠ yeterliliğin yok';
-  return ` <button type="button" class="oyun-only s-sarf s-kusan" data-ks-kusan="${k.satir}" title="${b.tur === 'silah' ? 'Eline al: saldırılarına eklenir' : b.tur === 'kalkan' ? 'Tak: ZS +2' : 'Giy: ' + (ch.zirh && ch.zirh !== 'none' ? 'üstündeki zırh çantaya döner' : 'ZS değişir')}${yet}">Kuşan</button>`;
+  if (ksVar(ch, b)) return '';
+  const yet = b.tur === 'silah' || b.tur === 'taki' || !s.zirhP || s.zirhP.has(b.tur === 'kalkan' ? 'shield' : b.v.tur) ? '' : ' ⚠ yeterliliğin yok';
+  return ` <button type="button" class="oyun-only s-sarf s-kusan" data-ks-kusan="${k.satir}" title="${b.tur === 'silah' ? 'Eline al: saldırılarına eklenir' : b.tur === 'kalkan' ? 'Tak: ZS +' + (2 + ((b.v && b.v.art) || 0)) : b.tur === 'taki' ? 'Tak: ' + esc(icTurYazi(b.v)) + '. Zırhın üstünde kalır' : 'Giy: ' + (ch.zirh && ch.zirh !== 'none' ? 'üstündeki zırh çantaya döner' : 'ZS değişir')}${yet}">Kuşan</button>`;
 }
 /* iki elli silahla saldırırken kalkan takılı olamaz; oyuncu yine de derse o silah için bir daha sorulmaz */
 const KS_IKI = new Set();

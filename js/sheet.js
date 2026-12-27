@@ -42,8 +42,9 @@ function sayfaOlusturIc(ch, s) {
   const bosSatir = Math.max(0, 6 - s.saldirilar.length);
   const ekipmanListe = [], kusanili = []; // kusanili[i]: listenin başındaki kuşanılmış eşyanın yeri
   if (s.zirh.tur !== 'none') ekipmanListe.push(s.zirh.ad + (s.gizliDez ? ' (Gizlilikte dezavantaj)' : '')), kusanili.push('zirh');
-  if (ch.kalkan) ekipmanListe.push('Kalkan'), kusanili.push('kalkan');
+  if (ch.kalkan) ekipmanListe.push(ch.kalkanOz || 'Kalkan'), kusanili.push('kalkan');
   (ch.silahlar || []).forEach(id => { const w = SILAHLAR.find(x => x.id === id); if (w) ekipmanListe.push(w.ad), kusanili.push('silah:' + id); });
+  (ch.takili || []).forEach(ad => { ekipmanListe.push(ad); kusanili.push('taki:' + ad); });
   (s.buyuluEsyalar || []).forEach(be => { if (be.tur === 'diger') ekipmanListe.push('✨ ' + be.ad + (be.bagGerek ? (be.bag ? ' (bağlı)' : ' (bağlı değil)') : '')); });
   const sabitSayi = ekipmanListe.length;
   (ch.ekipman || '').split('\n').map(x => x.trim()).filter(Boolean).forEach(x => ekipmanListe.push(x));
@@ -87,7 +88,7 @@ function sayfaOlusturIc(ch, s) {
         </div>
         <div class="s-kutu s-saldiri"><table class="s-tablo"><thead><tr><th>Ad</th><th>Saldırı / KZ</th><th>Hasar / Tür</th><th>Notlar</th></tr></thead>
           <tbody>${saldirilar}${'<tr><td>&nbsp;</td><td></td><td></td><td></td></tr>'.repeat(bosSatir)}</tbody></table><div class="s-kutu-ad">Saldırılar ve Büyü Yapma</div></div>
-        <div class="s-kutu s-ekipman"><div class="s-paralar">${paraKutu}</div><ul class="s-esya">${ekipmanListe.map((x, i) => `<li><span class="s-esya-ad" data-esya="${e(x)}">${e(x)}</span>${typeof ksDugme !== 'function' ? '' : i < sabitSayi ? (kusanili[i] ? ksDugme(ch, s, { cikar: kusanili[i] }) : '') : ksDugme(ch, s, { satir: i - sabitSayi, ad: x })}${i >= sabitSayi && typeof ozSarfTur === 'function' && ozSarfTur(x) ? `<button type="button" class="oyun-only s-sarf" data-sarf="${i - sabitSayi}" title="${ozSarfTur(x) === 'iksir' ? 'İç: CP iyileşir, adet düşer' : ozSarfTur(x) === 'firlat' ? 'Hedefe fırlat' : ozSarfTur(x) === 'kitap' ? 'Kitabı aç' : 'Bir tane kullan'}">${ozSarfTur(x) === 'iksir' ? '🧪 İç' : ozSarfTur(x) === 'firlat' ? '🤾 Fırlat' : ozSarfTur(x) === 'kitap' ? '📖 Oku' : '−1'}</button>` : ''}${i >= sabitSayi ? `<button type="button" class="oyun-only s-sil" data-esya-sil="${i - sabitSayi}" title="Sil">×</button>` : ''}</li>`).join('')}<li class="oyun-only s-yeni"><input type="text" data-yeni-esya list="esya-oneri" placeholder="Yeni eşya (ör. İyileşme iksiri)"><button type="button" data-esya-ekle>Ekle</button></li></ul>${s.yuk ? `<div class="s-yuk">Yük: ${s.yuk.toplam} / ${s.yuk.kapasite} lb${s.yukDurum ? ' · ' + e(s.yukDurum) : ''}</div>` : ''}<div class="s-kutu-ad">Ekipman</div></div>
+        <div class="s-kutu s-ekipman"><div class="s-paralar">${paraKutu}</div><ul class="s-esya">${ekipmanListe.map((x, i) => `<li><span class="s-esya-ad" data-esya="${e(x)}">${e(x)}</span>${typeof ksDugme !== 'function' ? '' : i < sabitSayi ? (kusanili[i] ? ksDugme(ch, s, { cikar: kusanili[i] }) : '') : ksDugme(ch, s, { satir: i - sabitSayi, ad: x })}${i >= sabitSayi && typeof ozSarfTur === 'function' && ozSarfTur(x) ? `<button type="button" class="oyun-only s-sarf" data-sarf="${i - sabitSayi}" title="${ozSarfTur(x) === 'iksir' ? 'İç: adet düşer' : ozSarfTur(x) === 'firlat' ? 'Hedefe fırlat' : ozSarfTur(x) === 'kitap' ? 'Kitabı aç' : 'Bir tane kullan'}">${ozSarfTur(x) === 'iksir' ? '🧪 İç' : ozSarfTur(x) === 'firlat' ? '🤾 Fırlat' : ozSarfTur(x) === 'kitap' ? '📖 Oku' : '−1'}</button>` : ''}${i >= sabitSayi ? `<button type="button" class="oyun-only s-sil" data-esya-sil="${i - sabitSayi}" title="Sil">×</button>` : ''}</li>`).join('')}<li class="oyun-only s-yeni"><input type="text" data-yeni-esya list="esya-oneri" placeholder="Yeni eşya (ör. İyileşme iksiri)"><button type="button" data-esya-ekle>Ekle</button></li></ul>${s.yuk ? `<div class="s-yuk">Yük: ${s.yuk.toplam} / ${s.yuk.kapasite} lb${s.yukDurum ? ' · ' + e(s.yukDurum) : ''}</div>` : ''}<div class="s-kutu-ad">Ekipman</div></div>
       </div>
     </div>
     <div class="s-kutu s-yeterlilik">${yeterlilik}<div class="s-kutu-ad">Diğer Yeterlilikler ve Diller</div></div>
@@ -105,7 +106,7 @@ function sayfaOlusturIc(ch, s) {
       const kul = ((oy.kaynak || {})[r.id]) || 0;
       const kalan = (oy.kalan || {})[r.id];
       const deger = r.sayi ? `<span class="s-kaynak-sayi">Kalan ${girdi('oyun.kalan.' + r.id, kalan ?? r.max, 'kisa')} / ${r.max}</span>` : `<span class="s-kaynak-daire">${sayac('kaynak.' + r.id, r.max, kul)}</span>`;
-      return `<div class="s-kaynak"><b>${e(r.ad)}</b>${deger}<small>${r.yenilenme === 'kisa' ? 'kısa/uzun dinlenme' : r.kisa1 ? 'kısa dinlenmede 1, uzunda tümü' : 'uzun dinlenme'}${r.not ? ' · ' + e(r.not) : ''}</small></div>`;
+      return `<div class="s-kaynak"><b>${e(r.ad)}</b>${deger}<small>${r.yenilenme === 'hic' ? 'dolmaz' : r.yenilenme === 'kisa' ? 'kısa/uzun dinlenme' : r.kisa1 ? 'kısa dinlenmede 1, uzunda tümü' : 'uzun dinlenme'}${r.not ? ' · ' + e(r.not) : ''}</small></div>`;
     }).join('')}</div><div class="s-kutu-ad">Sınıf Kaynakları (harcadıkça işaretle)</div></div>` : ''}
     ${(s.buyuluEsyalar || []).length ? `<div class="s-kutu s-buyulu">${s.buyuluEsyalar.map(be => `<p><b>✨ ${e(be.ad)}</b>${be.bagGerek ? ` <i>${be.bag ? '· bağlı' : '· bağlı değil (etkisiz)'}</i>` : ''}${be.sarj ? ` <i>· ${be.sarj} şarj${be.yenile ? ', ' + e(be.yenile) : ''}</i>` : ''}. ${e(be.aciklama)}</p>`).join('')}<div class="s-kutu-ad">Büyülü Eşyalar</div></div>` : ''}
     <div class="s-kutu s-ozellikler"><div class="s-sutunlu">${ozellik}</div><div class="s-kutu-ad">Özellikler ve Yetenekler</div></div>
@@ -183,7 +184,7 @@ function sayfaOlusturIc(ch, s) {
   let sayfa5 = '';
   if (ch.esyaAciklamaPdf !== false) {
     const gorulen = new Set();
-    const kartlar = ekipmanListe.map(x => esyaOzet(x)).filter(o => o && !gorulen.has(o.alt + o.metin) && gorulen.add(o.alt + o.metin));
+    const kartlar = ekipmanListe.map(x => (typeof esyaOzetNotlu === 'function' ? esyaOzetNotlu(ch, x) : esyaOzet(x))).filter(o => o && !gorulen.has(o.alt + o.metin) && gorulen.add(o.alt + o.metin));
     if (kartlar.length) {
       sayfa5 = `<div class="sayfa akan sy-aciklama"><header class="s-ust mini"><div class="s-adkutu"><div class="s-ad">${e(ch.ad) || '&nbsp;'}</div><div class="s-etiket">Karakter Adı</div></div>
         <div class="s-bilgi uclu">${kutuBilgi(String(s.zs), 'Zırh Sınıfı')}${kutuBilgi(String(kartlar.length), 'Açıklanan Eşya')}${kutuBilgi(String((s.puan.STR || 10) * 15) + ' lb', 'Taşıma Kapasitesi')}</div></header>

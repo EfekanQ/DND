@@ -43,17 +43,18 @@ function svSinif(huner) {
   if (typeof ykPanelHTML !== 'function') return '';
   const t = document.createElement('template'); t.innerHTML = ykPanelHTML();
   const D = [...t.content.querySelectorAll(huner ? '.zp-huner > .zp-durumlar' : '.zp-yk:not(.zp-huner) > .zp-durumlar')]; if (!D.length) return '';
-  D.forEach(d => d.querySelectorAll('.zp-yk-bos').forEach(x => x.remove()));
+  D.forEach(d => d.querySelectorAll('.zp-yk-bos, .zp-yk-esya, [data-yk^="kullan:oe"]').forEach(x => x.remove())); // şarjlı eşyalar çubukta Eşyalar altında
   return D.map(d => d.innerHTML).join('');
 }
 function svEsyalar(sayfa) {
   /* fırlatılabilir silahlar saldırıların yanında zaten var */
   const silah = new Set([...sayfa.querySelectorAll('[data-firlat]')].map(b => trKucuk(b.dataset.firlat)));
-  return [...sayfa.querySelectorAll('[data-sarf]')].filter(b => { const x = (b.closest('li') || b).querySelector('.s-esya-ad'); return !x || !silah.has(trKucuk(satirAdet(x.textContent).ad)); }).map(b => {
+  const guc = [...sayfa.querySelectorAll('.s-esya [data-yk]')].map(b => `<button type="button" class="sv-d"${svOzellikKopya(b)} title="${esc(b.title)}"><span class="sv-ikon">⚡</span><span class="sv-ad">${esc(b.dataset.ad)}</span><small>${esc(b.dataset.kalan)}</small></button>`);
+  return guc.concat([...sayfa.querySelectorAll('[data-sarf]')].filter(b => { const x = (b.closest('li') || b).querySelector('.s-esya-ad'); return !x || !silah.has(trKucuk(satirAdet(x.textContent).ad)); }).map(b => {
     const ad = ((b.closest('li') || {}).querySelector ? b.closest('li').querySelector('.s-esya-ad') : null);
     const yazi = ad ? ad.textContent.trim() : 'Eşya';
     return `<button type="button" class="sv-d"${svOzellikKopya(b)} title="${esc(yazi + ' · ' + (b.title || 'kullan'))}"><span class="sv-ikon">${/İç/.test(b.textContent) ? '🧪' : /Fırlat/.test(b.textContent) ? '🤾' : /Oku/.test(b.textContent) ? '📖' : '🎒'}</span><span class="sv-ad">${esc(yazi.replace(/^📖 /, ''))}</span></button>`;
-  });
+  }));
 }
 const SV_EYLEM = [
   ['kacin', '🛡', 'Kaçın', 'Kaçınma (Dodge): sıradaki turuna kadar sana yapılan saldırılar dezavantajlı (görebildiğin saldıranlar), ÇEV kurtarmalarında avantaj'],
@@ -157,7 +158,7 @@ function svTur(b, c, s) {
   if (d.buyuYap) return ekoBuyuTur(d.buyuYap) || '';
   if (d.firlat !== undefined) return /\(bonus\)/.test(d.firlat) ? 'b' : 'saldiri';
   if (d.rAd) return /\(bonus\)/.test(d.rAd) ? 'b' : /^(melee|ranged)$/.test(d.rSald || '') ? 'saldiri' : 'e';
-  if (d.sarf !== undefined) return iyilesmeIksiri(b.querySelector('.sv-ad') ? satirAdet(b.querySelector('.sv-ad').textContent).ad : '') ? (s.k24 ? 'b' : 'e') : /🤾/.test(b.textContent) ? (s.k24 ? 'saldiri' : 'e') : '';
+  if (d.sarf !== undefined) return iyilesmeIksiri(b.querySelector('.sv-ad') ? satirAdet(b.querySelector('.sv-ad').textContent).ad : '') || (b.querySelector('.sv-ad') && ozTur(b.querySelector('.sv-ad').textContent) === 'iksir') ? (s.k24 ? 'b' : 'e') : /🤾/.test(b.textContent) ? (s.k24 ? 'saldiri' : 'e') : '';
   if (!d.yk) return '';
   const [a, id, alt] = d.yk.split(':');
   if (a === 'el') return s.k24 ? 'b' : 'e';
