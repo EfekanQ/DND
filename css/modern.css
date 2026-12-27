@@ -700,3 +700,30 @@
 @media (max-width: 760px) { .hx-panel[data-tur="esya"] { width: auto; } }
 .kt-esya > b { flex: none; display: flex; align-items: center; justify-content: center; font-weight: 400; }
 @media screen { .zn-katsec { margin-bottom: 8px; } }
+
+/* Savaş Masası: sol kenardaki kulakçıktan açılan araçlar (oyuncunun haritadaki mini karakter sayfasıyla aynı biçim) */
+@media screen {
+:root:root:root .ak-serit button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-height: 48px; padding: 4px 2px; border: 0; border-radius: 10px; background: none; color: var(--y-soluk); font: 500 11px/1.15 'Simge', var(--y-font); text-align: center; cursor: pointer; } :root:root:root .ak-serit i { font-style: normal; font-size: 17px; } :root:root:root .ak-serit button:hover { background: var(--y-yuzey2); color: var(--y-yazi); } :root:root:root .ak-serit button.aktif { background: var(--y-vurgu); color: #fff; }
+:root:root:root .ak-ic { overflow-wrap: anywhere; } :root:root:root .ak-ic .ar-kutu { border: 0; background: transparent; box-shadow: none; padding: 4px; } :root:root:root .ak-ic .ar-kutu > h2 { font-size: 16px; } :root:root:root .ak-ic :is(select, input, textarea) { max-width: 100%; min-width: 0; } :root:root:root .ak-ic label { min-width: 0; max-width: 100%; }
+:root:root:root .ak-ic .stat-blok { padding: 8px 10px; } :root:root:root .ak-ic .ar-sonuc { padding: 8px; } :root:root:root .ak-ic .sb-puanlar { gap: 2px; } :root:root:root .ak-ic .sb-puanlar .dm-zar { min-width: 34px; padding: 0 2px; }
+}
+@media screen and (min-width: 1100.02px) {
+:root:root:root .masa { --ak: 0px; --akp: 0px; } :root:root:root .masa.ak-acik { --ak: 72px; --akp: 72px; } :root:root:root .masa.ak-sec { --akp: 488px; } :root:root:root .masa.ak-sec.ak-genis { --ak: 488px; }
+:root:root:root .ak-kutu { display: contents; }
+:root:root:root .ak-bas { position: absolute; z-index: 13; left: 0; top: 50%; transform: translateY(-50%); width: 32px; padding: 12px 0; border: 1px solid var(--y-cizgi2); border-left: 0; border-radius: 0 10px 10px 0; background: var(--y-yuzey); color: var(--y-soluk); cursor: pointer; font: 600 13px 'Simge', var(--y-font); } :root:root:root .ak-bas:hover { color: var(--y-yazi); background: var(--y-yuzey2); }
+:root:root:root .ak-bas::before { content: '›'; display: block; } :root:root:root .ak-acik .ak-bas::before { content: '‹'; } :root:root:root .ak-bas span { writing-mode: vertical-rl; margin-top: 6px; display: inline-block; } :root:root:root .ak-acik .ak-bas span { display: none; }
+:root:root:root .ak-acik .ak-bas { left: calc(var(--akp) - 5px); width: 20px; height: 56px; padding: 0; }
+:root:root:root .ak-serit { position: absolute; z-index: 12; left: 0; top: 12px; width: 68px; max-height: calc(100% - 24px); box-sizing: border-box; padding: 6px; display: flex; flex-direction: column; gap: 4px; overflow: hidden auto; scrollbar-width: none; background: var(--y-yuzey); border: 1px solid var(--y-cizgi2); border-left: 0; border-radius: 0 14px 14px 0; box-shadow: var(--y-golge2); }
+:root:root:root .ak-acik:not(.ak-sec) .ak-serit { top: 50%; transform: translateY(-50%); }
+:root:root:root .ak-sec .ak-serit { bottom: 12px; max-height: none; border-radius: 0; box-shadow: none; }
+:root:root:root .ak-ic { position: absolute; z-index: 12; left: 67px; top: 12px; bottom: 12px; width: 416px; box-sizing: border-box; padding: 10px; overflow: hidden auto; background: var(--y-yuzey); border: 1px solid var(--y-cizgi2); border-radius: 0 14px 14px 0; box-shadow: var(--y-golge2); }
+:root:root:root .masa.ak-acik .hx-arac { left: calc(12px + var(--ak)); } :root:root:root .masa.ak-sec:not(.ak-genis) .hx-arac { visibility: hidden; } :root:root:root .masa.ak-acik :is(.masa-sol, .hx-panel:not([data-tur="zaman"])) { left: calc(84px + var(--ak)); }
+}
+@media screen and (min-width: 1361px) { :root:root:root .masa.ak-acik :is(.masa-cubuk, .sh-sekmeler, .sh-serit, .masa-ipucu) { left: calc(50% + 140px + var(--ak) / 2); } :root:root:root .masa.ak-acik :is(.sh-sekmeler, .sh-serit, .masa-ipucu) { max-width: calc(100% - 420px - var(--ak)); } }
+@media screen and (min-width: 1100.02px) and (max-width: 1360px) { :root:root:root .masa.ak-acik .sh-sekmeler { left: calc(84px + var(--ak)); } }
+/* telefon ve dar ekran: haritanın altında açılır bölüm */
+@media screen and (max-width: 1100px) {
+:root:root:root .ak-kutu { order: 2; background: var(--y-yuzey); border: 1px solid var(--y-cizgi2); border-radius: 14px; padding: 4px; }
+:root:root:root .ak-bas { display: flex; justify-content: space-between; width: 100%; padding: 9px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--y-yazi); font: inherit; font-weight: 600; cursor: pointer; } :root:root:root .ak-bas::after { content: '▸'; color: var(--y-soluk); } :root:root:root .ak-acik .ak-bas::after { content: '▾'; }
+:root:root:root .ak-serit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 2px 4px 4px; } :root:root:root .ak-ic { padding: 4px; }
+}
