@@ -596,7 +596,7 @@ function esEldenGoster(x) {
   if (!d) { d = document.createElement('div'); d.id = 'es-elden'; d.innerHTML = '<div class="el-kutu" role="dialog" aria-modal="true"><button type="button" class="es-kapat" data-el-kapat aria-label="Kapat">×</button><div class="el-ic"></div></div>'; document.body.appendChild(d); d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-el-kapat]')) esEldenKapat(); }); }
   ES.elAcik = x; d.hidden = false;
   const img = x.g ? (GR.depo[x.g] ? `<img src="${GR.depo[x.g]}" alt="${esc(x.baslik)}">` : (grIste(x.g), '<div class="el-bekle">🖼 Görsel yükleniyor…</div>')) : '';
-  d.querySelector('.el-ic').innerHTML = `<small class="el-ust">📺 DM gösteriyor</small>${x.baslik ? `<h2>${esc(x.baslik)}</h2>` : ''}${img}${x.metin ? `<div class="el-metin">${esc(x.metin).replace(/\n/g, '<br>')}</div>` : ''}<p class="es-not">Bu not "📖 Bildiklerimiz" içinde de saklanır.</p>`;
+  d.querySelector('.el-ic').innerHTML = `<small class="el-ust">${x.igne ? '📌 Haritadaki not' : '📺 DM gösteriyor'}</small>${x.baslik ? `<h2>${esc(x.baslik)}</h2>` : ''}${img}${x.metin ? `<div class="el-metin">${esc(x.metin).replace(/\n/g, '<br>')}</div>` : ''}${x.igne ? '' : '<p class="es-not">Bu not "📖 Bildiklerimiz" içinde de saklanır.</p>'}`;
 }
 function esEldenKapat() { const d = document.getElementById('es-elden'); if (d) d.hidden = true; ES.elAcik = null; }
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && ES.elAcik) esEldenKapat(); });

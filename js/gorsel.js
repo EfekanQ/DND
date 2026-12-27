@@ -134,7 +134,7 @@ function grTemizle() {
   Object.values(jgDepo()).forEach(id => kul.add(id));
   (dm.sahneler || []).forEach(s => { if (s && s.g) kul.add(s.g); });
   (dm.defter || []).forEach(x => { if (x.gorsel) kul.add(x.gorsel); });
-  [dm.harita, ...(dm.sahneler || []).map(s => s && s.h)].forEach(h => ((h && h.ustler) || []).forEach(u => kul.add(u.g)));
+  [dm.harita, ...(dm.sahneler || []).map(s => s && s.h)].forEach(h => { ((h && h.ustler) || []).forEach(u => kul.add(u.g)); ((h && h.igneler) || []).forEach(n => { if (n.g) kul.add(n.g); }); });
   (dm.ozelEsya || []).forEach(x => kul.add(x.g)); if (typeof HX !== 'undefined' && HX.formG) kul.add(HX.formG); /* formda seçili, henüz eklenmemiş resim */ [dm.harita, ...(dm.sahneler || []).map(s => s && s.h)].forEach(h => ((h && h.esyalar) || []).forEach(x => { if (x.g) kul.add(x.g); }));
   let degisti = false;
   Object.keys(GR.depo).forEach(id => { if (!kul.has(id)) { delete GR.depo[id]; degisti = true; } });

@@ -311,7 +311,7 @@ if (E5_DM) {
 }
 
 /* ======================= 2) haritada not iğneleri ======================= */
-/* H.igneler = [{ id, x, y (kare birimi, ondalıklı), ad, not (DM), acik (oyuncu), ikon, renk, gizli, df: defter kaydı }] */
+/* H.igneler = [{ id, x, y (kare birimi, ondalıklı), ad, not (DM), acik (oyuncu), ikon, renk, gizli, df: defter kaydı, g: fotoğraf (GR.depo kimliği) }] */
 const IGN_IKON = ['📌', '❗', '❓', '⭐', '🏰', '🏠', '🍺', '⚔', '💀', '💰', '🗝', '📜', '🧑', '🔥', '🕳', '⛩', '🪜'];
 const IGN_RENK = ['#d32f2f', '#f57c00', '#c9a227', '#2e7d32', '#1976d2', '#6a3fb5', '#455a64'];
 function ignListe(H) { return Array.isArray(H.igneler) ? H.igneler : []; }
@@ -321,7 +321,8 @@ function ignGorunum(H, dmMi) {
     const d = ignDf(n); const o = { id: n.id, x: n.x, y: n.y, ad: n.ad || (d && d.ad) || 'İğne', ikon: n.ikon, renk: n.renk }; if (n.git && (dmMi || n.serbest !== false)) { o.git = shSahneAd(n.git.s); if (n.ek && n.ek.length) o.ek = n.ek.map(g => shSahneAd(g.s)); }
     if (dmMi) { o.gizli = !!n.gizli; return o; }
     o.m = [n.acik, d && d.paylas ? d.acik : ''].filter(Boolean).join('\n\n').slice(0, 3000);
-    if (d && d.paylas && d.gorsel && typeof grAl === 'function' && grAl(d.gorsel)) o.g = hxPaylas(grAl(d.gorsel));
+    if (n.g && grAl(n.g)) o.g = hxPaylas(grAl(n.g));
+    else if (d && d.paylas && d.gorsel && typeof grAl === 'function' && grAl(d.gorsel)) o.g = hxPaylas(grAl(d.gorsel));
     return o;
   });
 }
@@ -344,13 +345,18 @@ function ignPanel(n) {
     <label class="ign-et">🔒 Size özel not <textarea data-ign-a="not" rows="3" maxlength="3000" placeholder="Yalnızca siz görürsünüz">${esc(n.not || '')}</textarea></label>
     <label class="hx-p-sat"><input type="checkbox" data-ign-a="goster"${n.gizli ? '' : ' checked'}> 👁 İğneyi oyunculara göster</label>
     ${n.gizli ? '' : `<label class="ign-et">Oyuncuların göreceği metin <textarea data-ign-a="acik" rows="3" maxlength="3000" placeholder="İğneye tıklayan oyuncu bunu okur">${esc(n.acik || '')}</textarea></label>`}
+    <div class="ign-foto">${n.g && grAl(n.g) ? `<button type="button" class="ign-foto-k" data-ign="fotoBak" title="Oyuncunun göreceği gibi büyüt"><img src="${grAl(n.g)}" alt="İğnenin fotoğrafı"></button><button type="button" class="dugme kucuk" data-ign="foto">🖼 Değiştir</button> <button type="button" class="dugme kucuk" data-ign="fotoSil">Kaldır</button><small>${n.gizli ? '⚠ İğne gizli. Oyuncular görsün diye <b>👁 İğneyi oyunculara göster</b> kutusunu işaretleyin.' : 'İğneye tıklayan oyuncunun ekranında büyük açılır.'}</small>` : '<button type="button" class="dugme kucuk" data-ign="foto">🖼 Fotoğraf ekle</button>'}</div>
     <div class="hx-p-sat"><button type="button" class="dugme kucuk" data-ign="sil">🗑 İğneyi sil</button></div>`;
 }
 function ignAc(k, n) { k._ign = n.id; hxPanelYaz(k, 'ign', ignPanel(n)); }
 function ignOyPanel(n) {
-  const g = n.g ? (GR.depo[n.g] ? `<img src="${GR.depo[n.g]}" alt="">` : (grIste(n.g), '<small>🖼 Görsel yükleniyor…</small>')) : '';
+  const g = n.g ? (GR.depo[n.g] ? `<button type="button" class="ign-foto-k" data-ign-buyut title="Büyüt"><img src="${GR.depo[n.g]}" alt="${esc(n.ad)}"></button>` : (grIste(n.g), '<small>🖼 Görsel yükleniyor…</small>')) : '';
   return `<div class="hx-p-bas"><b>${esc(IGN_IKON.includes(n.ikon) ? n.ikon : '📌')} ${esc(n.ad)}</b><button type="button" data-hx="kapat" title="Kapat">×</button></div>${g}<div class="ign-metin">${n.m ? esc(n.m).replace(/\n/g, '<br>') : '<small>DM bu yer için not yazmamış.</small>'}</div>`;
 }
+/* oyuncu: fotoğraflı iğne, "Oyunculara göster"deki gibi büyük pencerede açılır (merdivende geçiş düğmesi panelde kaldığı için fotoğrafa basınca) */
+function ignOyAc(k, n) { k._ign = n.id; if (n.g && !n.git) { hxPanelKapat(k); ignBuyut(n); } else hxPanelYaz(k, 'ign', ignOyPanel(n)); }
+function ignBuyut(n) { esEldenGoster({ id: 'ign' + n.id, igne: true, baslik: n.ad === 'İğne' ? '' : n.ad, metin: n.m || '', g: n.g }); }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-ign-buyut]'); if (!b) return; const k = HR.oyKok, n = k && k._d && (k._d.igneler || []).find(z => z.id === k._ign); if (n && n.g) ignBuyut(n); });
 function ignKaydet() { hrDmYenile(); clearTimeout(ISK.zaman2); ISK.zaman2 = setTimeout(dmKaydet, 300); }
 if (typeof hxBas === 'function') {
   const _b8 = hxBas;
@@ -369,7 +375,7 @@ if (typeof hxBas === 'function') {
     e.preventDefault(); const bas = [e.clientX, e.clientY]; let oynadi = false; const n = dmMi ? ignBul(el.dataset.igne) : (d.igneler || []).find(z => z.id === el.dataset.igne); if (!n) return true;
     const ilk = [n.x, n.y], tut = yer(e);
     const hareket = ev => { if (!dmMi || (!oynadi && Math.hypot(ev.clientX - bas[0], ev.clientY - bas[1]) < 5)) return; oynadi = true; const [x, y] = yer(ev); n.x = Math.max(0, Math.round((ilk[0] + x - tut[0]) * 10) / 10); n.y = Math.max(0, Math.round((ilk[1] + y - tut[1]) * 10) / 10); el.style.left = ox + n.x * h + 'px'; el.style.top = oy + n.y * h + 'px'; };
-    const son = ev => { window.removeEventListener('pointermove', hareket); window.removeEventListener('pointerup', son); window.removeEventListener('pointercancel', son); if (oynadi) { dmKaydet(); hrDmYenile(); return; } if (ev.type === 'pointercancel') return; if (dmMi) ignAc(k, n); else { k._ign = n.id; hxPanelYaz(k, 'ign', ignOyPanel(n)); } };
+    const son = ev => { window.removeEventListener('pointermove', hareket); window.removeEventListener('pointerup', son); window.removeEventListener('pointercancel', son); if (oynadi) { dmKaydet(); hrDmYenile(); return; } if (ev.type === 'pointercancel') return; if (dmMi) ignAc(k, n); else ignOyAc(k, n); };
     window.addEventListener('pointermove', hareket); window.addEventListener('pointerup', son); window.addEventListener('pointercancel', son);
     return true;
   };
@@ -381,6 +387,9 @@ if (E5_DM) {
     const n = ignBul(k && k._ign); if (!n) return;
     if (a === 'ikon' || a === 'renk') { n[a] = b.dataset.v; ignKaydet(); ignAc(k, n); }
     else if (a === 'sil') { if (!confirm(`"${n.ad || (ignDf(n) || {}).ad || 'İğne'}" silinsin mi? (Ctrl+Z ile geri alabilirsiniz.)`)) return; const H = hrDm(); H.igneler = ignListe(H).filter(z => z !== n); hxPanelKapat(k); dmKaydet(); hrDmYenile(); }
+    else if (a === 'foto') { const id = n.id; grSec(1100, false).then(v => { const z = v && ignBul(id); if (!z) return; const g = grEkle(v); if (!g) { alert('Bu fotoğraf eklenemedi; daha küçük bir resim deneyin.'); return; } z.g = g; dmKaydet(); hrDmYenile(); if (HR.dmKok._ign === id) ignAc(HR.dmKok, z); }); }
+    else if (a === 'fotoSil') { delete n.g; dmKaydet(); hrDmYenile(); ignAc(k, n); }
+    else if (a === 'fotoBak' && grAl(n.g)) modalAc(`${n.ad ? `<h3>${esc(n.ad)}</h3>` : ''}<img class="ign-buyuk" src="${grAl(n.g)}" alt="">${n.acik ? `<p class="modal-metin">${esc(n.acik).replace(/\n/g, '<br>')}</p>` : ''}`);
     else if (a === 'defter' && ignDf(n)) { dm.defterGorunum = Object.assign({ tur: '', ara: '', sec: '' }, dm.defterGorunum, { tur: '', ara: '', sec: n.df }); dm.sekme = 'defter'; dmKaydet(); ciz(); }
     else if (a === 'yeniDf') { const x = dfYeni('yer', n.ad || 'Yeni yer', n.not || ''); x.acik = n.acik || ''; n.df = x.id; n.not = ''; n.acik = ''; x.paylas = !n.gizli && !!x.acik; dmKaydet(); hrDmYenile(); ignAc(k, n); }
   });

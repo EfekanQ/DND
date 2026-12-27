@@ -727,3 +727,4 @@
 :root:root:root .ak-bas { display: flex; justify-content: space-between; width: 100%; padding: 9px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--y-yazi); font: inherit; font-weight: 600; cursor: pointer; } :root:root:root .ak-bas::after { content: '▸'; color: var(--y-soluk); } :root:root:root .ak-acik .ak-bas::after { content: '▾'; }
 :root:root:root .ak-serit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 2px 4px 4px; } :root:root:root .ak-ic { padding: 4px; }
 }
+@media screen { .ign-foto { margin: 8px 0; } .ign-foto small { display: block; margin-top: 5px; line-height: 1.4; } :root:root:root .ign-foto-k { display: block; width: 100%; padding: 0; margin: 0 0 6px; border: 0; background: none; cursor: zoom-in; } .ign-foto-k img { margin: 0 auto !important; } .ign-buyuk { display: block; max-width: 100%; max-height: 70vh; margin: 8px auto; border-radius: 8px; } }
