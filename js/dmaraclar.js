@@ -31,8 +31,27 @@ function isimUret(irk, cins) {
 }
 
 /* ------------------------------------------------------------ NPC */
+const NPC_MESLEK = {
+  'Saray ve yönetim': ['kral', 'prens', 'dük', 'baron', 'vezir', 'soylu', 'elçi', 'hâkim', 'vergi memuru', 'kâhya', 'saray soytarısı', 'muhtar'],
+  'Asker ve güvenlik': ['şövalye', 'muhafız komutanı', 'muhafız', 'asker', 'paralı asker', 'gardiyan', 'kelle avcısı', 'gladyatör'],
+  'Esnaf ve zanaat': ['hancı', 'demirci', 'zırh ustası', 'tüccar', 'marangoz', 'kuyumcu', 'terzi', 'fırıncı', 'aşçı', 'simyacı'],
+  'Halk': ['çiftçi', 'çoban', 'balıkçı', 'avcı', 'oduncu', 'değirmenci', 'madenci', 'seyis', 'hizmetçi', 'liman işçisi', 'mezarcı', 'dilenci'],
+  'Din, büyü ve bilgi': ['başrahip', 'rahip', 'şifacı', 'kâhin', 'büyücü', 'büyücü çırağı', 'cadı', 'bilgin', 'kütüphaneci', 'kâtip'],
+  'Yol ve eğlence': ['gemi kaptanı', 'kervan başı', 'rehber', 'gezgin ozan', 'kumarbaz'],
+  'Yeraltı': ['lonca başı', 'hırsız', 'yankesici', 'kaçakçı', 'casus', 'suikastçı', 'haydut', 'korsan', 'tarikat üyesi'],
+};
+/* kadın NPC'de unvan değişir */
+const NPC_KADIN = { kral: 'kraliçe', prens: 'prenses', 'dük': 'düşes', baron: 'barones' };
+/* rastgele meslekte çıkmaz, yalnızca seçilirse gelir */
+const NPC_NADIR = ['kral', 'prens', 'dük', 'baron', 'vezir', 'başrahip', 'lonca başı'];
+/* hükmedenlerin derdi sıradan halktan farklıdır */
+const NPC_HUKUM = {
+  kim: ['kral', 'prens', 'dük', 'baron', 'vezir'],
+  istek: ['tahtını sağlama almak', 'komşu ülkeyle savaşı önlemek', 'kendisine komplo kuranı bulmak', 'boşalan hazineyi doldurmak', 'güvenebileceği bir vâris bulmak', 'halkın sevgisini geri kazanmak', 'çalınan bir hanedan yadigârını geri almak', 'topraklarını basan canavarları durdurmak'],
+  sir: ['tahta geçmek için birini ortadan kaldırttı', 'ağır hasta ve bunu herkesten saklıyor', 'düşman bir ülkeye gizlice haraç ödüyor', 'gerçek vâris kendisi değil', 'bütün kararlarını aslında danışmanı veriyor', 'hanedanı eski bir iblis anlaşmasına borçlu', 'tanınmamak için kılık değiştirip halkın arasında geziyor', 'zehirleneceğinden korkuyor, kimseye güvenmiyor'],
+};
 const NPC_TABLO = {
-  meslek: ['hancı', 'demirci', 'tüccar', 'muhafız', 'rahip', 'çiftçi', 'balıkçı', 'avcı', 'şifacı', 'kâtip', 'gezgin ozan', 'paralı asker', 'hırsız', 'dilenci', 'soylu', 'simyacı', 'kervan başı', 'madenci', 'marangoz', 'kâhin', 'yankesici', 'liman işçisi', 'büyücü çırağı', 'muhtar', 'kumarbaz', 'mezarcı'],
+  meslek: Object.values(NPC_MESLEK).flat(),
   yas: ['genç', 'yetişkin', 'orta yaşlı', 'yaşlı', 'çok yaşlı'],
   gorunus: ['yüzünde eski bir yara izi var', 'göze çarpan dövmeleri var', 'giysileri yamalı ama temiz', 'pahalı mücevherler takıyor', 'hep bir şeyler yiyor', 'gözlerinden biri bulanık', 'saçları alışılmadık bir renkte', 'çok uzun boylu', 'kısa ve tıknaz', 'parmakları mürekkep lekeli', 'ağır bir parfüm kokuyor', 'dişleri eksik', 'kıyafetleri fazla gösterişli', 'sürekli öksürüyor', 'ellerinde nasır var', 'zayıf ve solgun'],
   kisilik: ['güler yüzlü ve konuşkan', 'şüpheci ve ketum', 'kibirli', 'utangaç', 'aceleci ve sabırsız', 'sakin ve düşünceli', 'meraklı, çok soru sorar', 'kaba ama dürüst', 'dalkavuk', 'karamsar', 'neşeli ve şakacı', 'sinirli', 'dindar', 'pinti', 'cömert', 'unutkan'],
@@ -46,8 +65,8 @@ const HAN_SON = ['Ejder', 'Grifon', 'Domuz', 'Kazan', 'Fıçı', 'Kılıç', 'Mi
 function npcUret(irk, cins, meslek) {
   const irkK = irk && irk !== 'rastgele' ? irk : rastSec(['insan', 'insan', 'insan', 'elf', 'cuce', 'bucukluk', 'gnom', 'yarimork', 'tiefling', 'ejder']);
   const c = cins && cins !== 'rastgele' ? cins : rastSec(['e', 'k']);
-  const T = NPC_TABLO;
-  return { ad: isimUret(irkK, c), irk: NPC_IRKLAR[irkK].ad, cins: c === 'k' ? 'kadın' : 'erkek', yas: rastSec(T.yas), meslek: T.meslek.includes(meslek) ? meslek : rastSec(T.meslek), gorunus: rastSec(T.gorunus), kisilik: rastSec(T.kisilik), konusma: rastSec(T.konusma), istek: rastSec(T.istek), sir: rastSec(T.sir), tavir: rastSec(T.tavir) };
+  const T = NPC_TABLO, m = T.meslek.includes(meslek) ? meslek : rastSec(T.meslek.filter(x => !NPC_NADIR.includes(x))), H = NPC_HUKUM.kim.includes(m) ? NPC_HUKUM : T;
+  return { ad: isimUret(irkK, c), irk: NPC_IRKLAR[irkK].ad, cins: c === 'k' ? 'kadın' : 'erkek', yas: rastSec(T.yas), meslek: c === 'k' && NPC_KADIN[m] || m, gorunus: rastSec(T.gorunus), kisilik: rastSec(T.kisilik), konusma: rastSec(T.konusma), istek: rastSec(H.istek), sir: rastSec(H.sir), tavir: rastSec(T.tavir) };
 }
 const npcMetin = n => `${n.ad} — ${n.yas} ${n.irk} ${n.cins}, ${n.meslek}. ${n.gorunus[0].toUpperCase() + n.gorunus.slice(1)}; ${n.kisilik}, ${n.konusma}. İsteği: ${n.istek}. Sırrı: ${n.sir}. Gruba karşı ${n.tavir}.`;
 
@@ -141,7 +160,7 @@ function araclarHTML() {
       <div class="ar-satir">
         <select id="n-irk"><option value="rastgele">Rastgele ırk</option>${Object.entries(NPC_IRKLAR).map(([k, r]) => `<option value="${k}"${a.irk === k ? ' selected' : ''}>${r.ad}</option>`).join('')}</select>
         <select id="n-cins"><option value="rastgele">Rastgele</option><option value="e"${a.cins === 'e' ? ' selected' : ''}>Erkek</option><option value="k"${a.cins === 'k' ? ' selected' : ''}>Kadın</option></select>
-        <select id="n-meslek" aria-label="Meslek"><option value="">Rastgele meslek</option>${NPC_TABLO.meslek.slice().sort((x, y) => x.localeCompare(y, 'tr')).map(m => `<option${a.meslek === m ? ' selected' : ''}>${m}</option>`).join('')}</select>
+        <select id="n-meslek" aria-label="Meslek"><option value="">Rastgele meslek</option>${Object.entries(NPC_MESLEK).map(([g, L]) => `<optgroup label="${g}">${L.map(m => `<option value="${m}"${a.meslek === m ? ' selected' : ''}>${m}${NPC_KADIN[m] ? ' / ' + NPC_KADIN[m] : ''}</option>`).join('')}</optgroup>`).join('')}</select>
         <button class="dugme ana" data-arac="npc">🎲 NPC</button>
         <button class="dugme" data-arac="isimler">10 isim</button>
         <button class="dugme" data-arac="han">🍺 Han adı</button>
