@@ -356,3 +356,4 @@ span.sb-yuva { cursor: default; }
 html.koyu .dm-mod-d.aktif { background: var(--y-vurgu); color: hsl(265 9% 8.0%); font-weight: 700; }
 @media (max-width: 820px) { body.dm .masa-cubuk { gap: 5px; } .masa-cubuk .masa-cd, .masa-cubuk .masa-cd.yardim { padding: 6px 7px; } .masa-cubuk .masa-cbos { flex: 1 1 0; } }
 @media (max-width: 820px) { body:has(#zar-pop:not([hidden])) #zg-tepsi { bottom: 236px; } }
+.kdm { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--cizgi); } .kdm h3 { margin: 0 0 8px; } .kdm > a.dugme { display: inline-block; margin-top: 8px; }

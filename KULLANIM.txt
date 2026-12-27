@@ -386,6 +386,12 @@ TELEFONDA KULLANIM
   A4 yerine ekrana sığan tek sütun düzeninde gösterilir (PDF yine A4 çıkar). Dosyaları telefona
   kopyalayıp index.html'i açabilir ya da karakteri .json olarak aktarabilirsiniz.
 
+KİTAP YAPICI
+  "kitap.html" (iki sayfanın da üst şeridindeki "📖 Kitap yapıcı"): yazı, görsel ve süs koyarak kitap,
+  günlük, mektup ya da ilan hazırlanır. "📖 Oku" sayfa çevirerek gösterir; "⬇ Kitabı indir" çift
+  tıklayınca internetsiz açılan tek dosya verir. DM hazırladığı kitabı Araçlar -> "Oyunculara
+  göster" içindeki "Kitabı göster" ile oyuncuların ekranında açar.
+
 ÇEVRİMİÇİ OTURUM (UZAKTAN OYUN)
   Uzaktan oynarken DM paneli ile oyuncuların karakterleri internet üzerinden anlık eşitlenir.
   Hesap açmak gerekmez; bağlantı tarayıcılar arasında doğrudan kurulur.

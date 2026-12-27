@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kitap yapıcı — D&amp;D 5e</title>
+<link rel="icon" type="image/png" href="img/simge.png">
+<link rel="stylesheet" href="css/kitap.css?v=202612270901">
+<script>
+/* Tema sitenin geri kalanıyla ortaktır */
+(function () {
+  var A = 'dnd_tema2';
+  function oku() { try { return localStorage.getItem(A) !== 'acik'; } catch (e) { return true; } }
+  function uygula(k) { document.documentElement.classList.toggle('koyu', k); var d = document.getElementById('tema-dugme'); if (d) { d.textContent = k ? '☀' : '🌙'; d.title = k ? 'Açık temaya geç' : 'Koyu temaya geç'; } }
+  uygula(oku());
+  window.temaDegistir = function () { var k = !document.documentElement.classList.contains('koyu'); try { localStorage.setItem(A, k ? 'koyu' : 'acik'); } catch (e) {} uygula(k); };
+  document.addEventListener('DOMContentLoaded', function () { uygula(oku()); });
+  window.addEventListener('storage', function (e) { if (e.key === A) uygula(oku()); });
+})();
+</script>
+</head>
+<body>
+<header id="k-ust">
+  <a class="k-d" href="index.html" title="Karakter Oluşturucu'ya dön" aria-label="Siteye dön">←</a>
+  <details id="k-menu"><summary class="k-d" title="Kitaplar ve dosyalar">☰ Kitap</summary><div>
+    <button type="button" data-k="kitaplar">📚 Kitaplarım<small>Kayıtlı kitapları aç, çoğalt, sil</small></button>
+    <button type="button" data-k="yeni">✚ Yeni kitap<small>Boş ya da hazır bir kitapla başla</small></button><hr>
+    <button type="button" data-k="taslak">💾 Taslağı indir<small>Başka cihazda düzenlemeye devam etmek için</small></button>
+    <button type="button" data-k="taslakAc">📂 Taslak aç<small>İndirdiğin .json dosyası</small></button>
+  </div></details>
+  <input type="text" id="k-ad" maxlength="120" placeholder="Kitabın adı" aria-label="Kitabın adı">
+  <input type="text" id="k-yazar" maxlength="120" placeholder="Yazar" aria-label="Yazar">
+  <span id="k-durum" role="status"></span>
+  <span class="k-bosluk"></span>
+  <button type="button" class="k-d" data-k="geri" title="Geri al (Ctrl+Z)" aria-label="Geri al">↶</button>
+  <button type="button" class="k-d" data-k="ileri" title="Yinele (Ctrl+Y)" aria-label="Yinele">↷</button>
+  <button type="button" class="k-d" data-k="onizle" title="Kitabı sayfa çevirerek oku">📖 Oku</button>
+  <button type="button" class="k-d ana" data-k="indir" title="Çift tıklayınca açılan tek dosya">⬇ Kitabı indir</button>
+  <button type="button" class="k-d" id="tema-dugme" onclick="temaDegistir()">🌙</button>
+</header>
+<main id="k-ana">
+  <nav id="k-sekme" aria-label="Araçlar">
+    <button type="button" data-sek="sayfa"><b>▤</b>Sayfalar</button>
+    <button type="button" data-sek="ekle"><b>＋</b>Ekle</button>
+    <button type="button" data-sek="sablon"><b>▦</b>Hazır</button>
+    <button type="button" data-sek="katman"><b>≡</b>Katman</button>
+  </nav>
+  <aside id="k-sol"><div id="k-sol-ic"></div></aside>
+  <section id="k-orta">
+    <div id="k-alan"><div id="k-tuval"><div id="k-sayfa"></div><div id="k-kilavuz"></div><div id="k-secim"></div></div></div>
+    <footer id="k-alt"><button type="button" class="k-d" data-k="onceki" aria-label="Önceki sayfa">‹</button><span id="k-alt-no"></span><button type="button" class="k-d" data-k="sonraki" aria-label="Sonraki sayfa">›</button>
+      <label>🔍 <select id="k-zoom" aria-label="Yakınlık"><option value="sig">Sığdır</option><option value="0.5">%50</option><option value="0.75">%75</option><option value="1">%100</option><option value="1.5">%150</option><option value="2">%200</option></select></label></footer>
+  </section>
+  <aside id="k-denet" aria-label="Ayarlar"></aside>
+</main>
+<div id="k-modal" hidden></div>
+<div id="k-bildir" role="alert" hidden></div>
+<script src="js/kitapoku.js?v=202612270901"></script>
+<script src="js/kitapdepo.js?v=202612270901"></script>
+<script src="js/kitapsablon.js?v=202612270901"></script>
+<script src="js/kitap.js?v=202612270901"></script>
+</body>
+</html>
