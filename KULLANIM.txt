@@ -390,7 +390,8 @@ KİTAP YAPICI
   "kitap.html" (iki sayfanın da üst şeridindeki "📖 Kitap yapıcı"): yazı, görsel ve süs koyarak kitap,
   günlük, mektup ya da ilan hazırlanır. "📖 Oku" sayfa çevirerek gösterir; "⬇ Kitabı indir" çift
   tıklayınca internetsiz açılan tek dosya verir. DM hazırladığı kitabı Araçlar -> "Oyunculara
-  göster" içindeki "Kitabı göster" ile oyuncuların ekranında açar.
+  göster" içinden seçtiği oyuncuların ekranında açar; isterse çantalarına ya da "Bildiklerimiz"e
+  ekler. Oyuncu kitabı sonradan eşyalarından (📖 Oku) ya da Notlarım'dan yeniden açar.
 
 ÇEVRİMİÇİ OTURUM (UZAKTAN OYUN)
   Uzaktan oynarken DM paneli ile oyuncuların karakterleri internet üzerinden anlık eşitlenir.

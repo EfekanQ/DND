@@ -52,7 +52,7 @@ function svEsyalar(sayfa) {
   return [...sayfa.querySelectorAll('[data-sarf]')].filter(b => { const x = (b.closest('li') || b).querySelector('.s-esya-ad'); return !x || !silah.has(trKucuk(satirAdet(x.textContent).ad)); }).map(b => {
     const ad = ((b.closest('li') || {}).querySelector ? b.closest('li').querySelector('.s-esya-ad') : null);
     const yazi = ad ? ad.textContent.trim() : 'Eşya';
-    return `<button type="button" class="sv-d"${svOzellikKopya(b)} title="${esc(yazi + ' · ' + (b.title || 'kullan'))}"><span class="sv-ikon">${/İç/.test(b.textContent) ? '🧪' : /Fırlat/.test(b.textContent) ? '🤾' : '🎒'}</span><span class="sv-ad">${esc(yazi)}</span></button>`;
+    return `<button type="button" class="sv-d"${svOzellikKopya(b)} title="${esc(yazi + ' · ' + (b.title || 'kullan'))}"><span class="sv-ikon">${/İç/.test(b.textContent) ? '🧪' : /Fırlat/.test(b.textContent) ? '🤾' : /Oku/.test(b.textContent) ? '📖' : '🎒'}</span><span class="sv-ad">${esc(yazi.replace(/^📖 /, ''))}</span></button>`;
   });
 }
 const SV_EYLEM = [

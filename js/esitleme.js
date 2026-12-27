@@ -155,6 +155,7 @@ function esDmMesaj(conn, m) {
   } else if (m.t === 'etkiVer' && b.esId && typeof tpDmEtkiVer === 'function') { tpDmEtkiVer(b, m);
   } else if (m.t === 'tpCevap' && b.esId && typeof tpDmCevap === 'function') { tpDmCevap(b, m);
   } else if ((m.t === 'jeton' || m.t === 'haritaIste' || m.t === 'gorselIste' || m.t === 'cizim' || m.t === 'cizimSil') && typeof haritaDmMesaj === 'function') { haritaDmMesaj(b, m);
+  } else if (m.t === 'kitapIste' && b.esId && typeof kdmIste === 'function') { kdmIste(b, String(m.id || '')); return;
   } else if (m.t === 'oyCevap' && ES.oy && m.id === ES.oy.id && b.esId) {
     if (ES.oy.secenekler.includes(m.secim)) { ES.oy.cevaplar[b.esId] = m.secim; }
   } else if (m.t === 'zarCevap' && b.esId) { if (typeof ziDmMesaj === 'function') ziDmMesaj(b, m);
@@ -427,7 +428,7 @@ function esOyuncuMesaj(m) {
   else if (m.t === 'zar' && m.x) { ES.masa.unshift(m.x); ES.masa = ES.masa.slice(0, 40); esArayuz(); }
   else if (m.t === 'masa' && Array.isArray(m.liste)) { ES.masa = m.liste.slice().reverse().slice(0, 40); esArayuz(); }
   else if (m.t === 'elden') { const x = { id: String(m.id || '').slice(0, 40), baslik: String(m.baslik || '').slice(0, 120), metin: String(m.metin || '').slice(0, 4000), g: /^g[0-9a-z]{4,40}$/.test(String(m.g || '')) ? String(m.g) : '' }; if (!x.baslik && !x.metin && !x.g) { esEldenKapat(); } else { ES.eller = (ES.eller || []).filter(y => y.id !== x.id); ES.eller.unshift(x); ES.eller = ES.eller.slice(0, 30); esEldenGoster(x); ES.masa.unshift({ kim: 'DM', ne: '📺 ' + (x.baslik || 'Bir şey gösteriyor'), detay: '', toplam: '' }); ES.masa = ES.masa.slice(0, 40); esArayuz(); } }
-  else if (m.t === 'kitap' && m.k && typeof KitapOku !== 'undefined') { const k = KitapOku.duzelt(m.k); ES.eller = (ES.eller || []).filter(y => y.id !== k.id); ES.eller.unshift({ id: k.id, baslik: k.ad || 'Kitap', metin: '', g: '', kitap: k }); ES.eller = ES.eller.slice(0, 30); esEldenKapat(); esKitapAc(k.id); ES.masa.unshift({ kim: 'DM', ne: '📖 ' + (k.ad || 'Bir kitap gösteriyor'), detay: '', toplam: '' }); ES.masa = ES.masa.slice(0, 40); esArayuz(); }
+  else if ((m.t === 'kitap' || m.t === 'kitapVer' || m.t === 'kitapYok') && typeof kpOyMesaj === 'function') kpOyMesaj(m);
   else if (m.t === 'bildirim' && m.metin) { esBildirimGoster(String(m.metin).slice(0, 300)); ES.masa.unshift({ kim: 'DM', ne: String(m.metin).slice(0, 300), detay: '', toplam: '' }); ES.masa = ES.masa.slice(0, 40); esArayuz(); }
   else if (m.t === 'oy' && m.id && Array.isArray(m.secenekler)) { ES.oyO = { id: String(m.id), soru: String(m.soru || '').slice(0, 200), secenekler: m.secenekler.map(x => String(x).slice(0, 40)).slice(0, 6), secim: '' }; esBildirimGoster('🗳 DM soruyor: ' + ES.oyO.soru); esArayuz(); }
   else if (m.t === 'oyBitti') { if (ES.oyO && ES.oyO.id === m.id) ES.oyO = null; esArayuz(); }
@@ -555,14 +556,14 @@ function esOyuncuSerit() {
   if (!s) { s = document.createElement('div'); s.id = 'es-serit'; document.body.appendChild(s); }
   const I = ES.ini; const benim = I && I.liste[I.sira] && I.liste[I.sira].esId === ch.esId;
   const d = { durumlar: ((ch.oyun || {}).durumlar || []).map(String), yorgunluk: +(ch.oyun || {}).yorgunluk || 0 };
-  const acik = s.dataset.acik === '1';
+  const acik = s.dataset.acik === '1', bilinen = (ES.defter || []).length + (ES.eller || []).length + (typeof kpBilgi === 'function' ? kpBilgi(ch).length : 0);
   s.innerHTML = `<div class="es-serit-ust">
       <span class="es-nokta ${ES.durum === 'acik' ? 'yesil' : 'kirmizi'}"></span>
       ${I ? esIniHTML() : `<span>${ES.durum === 'acik' ? 'Oturuma bağlı' : esc(ES.hata || 'Bağlantı yok')}</span>`}
       ${(d.durumlar || []).length || d.kons || d.yorgunluk ? `<div class="es-durumlar">${(d.durumlar || []).map(x => `<span class="es-etiket" title="${esc((typeof DURUM_ACIKLAMA !== 'undefined' && DURUM_ACIKLAMA[x]) || '')}">${esc(x)}</span>`).join('')}${d.yorgunluk ? `<span class="es-etiket">Yorgunluk ${+d.yorgunluk}</span>` : ''}</div>` : ''}
       ${benim ? '<button type="button" class="dugme kucuk ana" data-es="siraBitti" title="DM\'e sıranızın bittiğini bildirir; inisiyatif sıradakine geçer">✔ Sıramı bitirdim</button>' : ''}
       ${ES.harita ? '<button type="button" class="dugme kucuk" data-es="harita">🗺 Harita</button>' : ''}
-      ${(ES.defter || []).length ? `<button type="button" class="dugme kucuk" data-es="defter">📖 Bildiklerimiz (${ES.defter.length})</button>` : ''}
+      ${bilinen ? `<button type="button" class="dugme kucuk" data-es="defter">📖 Bildiklerimiz (${bilinen})</button>` : ''}
       <button type="button" class="dugme kucuk" data-es="masa">${acik ? '▲' : '▼'} Masa kaydı${ES.masa.length ? ` (${ES.masa.length})` : ''}</button>
     </div>
     ${ES.oyO ? `<div class="es-oy">🗳 <b>${esc(ES.oyO.soru)}</b> ${ES.oyO.secenekler.map(x => `<button type="button" class="dugme kucuk${ES.oyO.secim === x ? ' ana' : ''}" data-es="oyVer" data-secim="${esc(x)}">${esc(x)}</button>`).join(' ')}${ES.oyO.secim ? ' <small>oyunuz gönderildi (değiştirebilirsiniz)</small>' : ''}</div>` : ''}
@@ -572,13 +573,13 @@ function esOyuncuSerit() {
   document.title = (benim ? '🔔 ' : '') + baslik;
 }
 function esDefterHTML() {
-  const TUR = { elden: '📺 DM\'in gösterdikleri', yer: '🏰 Yerler', npc: '🧑 Kişiler', gorev: '📜 Görevler', fraksiyon: '⚑ Fraksiyonlar', esya: '💎 Eşyalar', not: '📝 Notlar' };
+  const TUR = { kitap: '📖 Kitaplar', elden: '📺 DM\'in gösterdikleri', yer: '🏰 Yerler', npc: '🧑 Kişiler', gorev: '📜 Görevler', fraksiyon: '⚑ Fraksiyonlar', esya: '💎 Eşyalar', not: '📝 Notlar' };
   const DUR = { aktif: 'aktif', tamam: 'tamamlandı', basarisiz: 'başarısız', beklemede: 'beklemede' };
   const F = ES.dfF = ES.dfF || { tur: '', ara: '' };
-  const T = (ES.eller || []).map(x => ({ tur: 'elden', ad: x.baslik || 'Gösterilen', acik: x.metin, g: x.g, durum: '', kitap: x.kitap ? x.id : '' })).concat(ES.defter || []);
+  const T = (ES.eller || []).map(x => ({ tur: 'elden', ad: x.baslik || 'Gösterilen', acik: x.metin, g: x.g, durum: '', kitap: x.kitap ? x.id : '' })).concat(typeof kpBilgi === 'function' ? kpBilgi(ch).map(x => ({ tur: 'kitap', ad: x.ad, acik: '', g: '', durum: '', kitap: x.id })) : [], ES.defter || []);
   const ara = (F.ara || '').toLocaleLowerCase('tr-TR').trim();
   const L = T.filter(y => (!F.tur || (F.tur === 'aktif' ? y.tur === 'gorev' && y.durum === 'aktif' : y.tur === F.tur)) && (!ara || (y.ad + ' ' + y.acik).toLocaleLowerCase('tr-TR').includes(ara)));
-  const bol = Object.entries(TUR).map(([k, v]) => { const x = L.filter(y => y.tur === k); return x.length ? `<h4>${v}</h4>${x.map(y => `<div class="es-df"><b>${esc(y.ad)}</b>${y.durum ? ` <small class="df-durum ${esc(y.durum)}">${esc(DUR[y.durum] || y.durum)}</small>` : ''}${y.g ? (GR.depo[y.g] ? `<img class="es-df-gorsel" src="${GR.depo[y.g]}" alt="">` : (grIste(y.g), '<span class="es-df-gorsel bos">🖼</span>')) : ''}${y.kitap ? `<button type="button" class="dugme kucuk" data-es-kitap="${esc(y.kitap)}">📖 Oku</button>` : ''}<div>${esc(y.acik).replace(/\[\[([^\]]{1,80})\]\]/g, '<b>$1</b>').replace(/\n/g, '<br>')}</div></div>`).join('')}` : ''; }).join('');
+  const bol = Object.entries(TUR).map(([k, v]) => { const x = L.filter(y => y.tur === k); return x.length ? `<h4>${v}</h4>${x.map(y => `<div class="es-df"><b>${esc(y.ad)}</b>${y.durum ? ` <small class="df-durum ${esc(y.durum)}">${esc(DUR[y.durum] || y.durum)}</small>` : ''}${y.g ? (GR.depo[y.g] ? `<img class="es-df-gorsel" src="${GR.depo[y.g]}" alt="">` : (grIste(y.g), '<span class="es-df-gorsel bos">🖼</span>')) : ''}${y.kitap ? `<button type="button" class="dugme kucuk" data-kitap-ac="${esc(y.kitap)}">📖 Oku</button>` : ''}<div>${esc(y.acik).replace(/\[\[([^\]]{1,80})\]\]/g, '<b>$1</b>').replace(/\n/g, '<br>')}</div></div>`).join('')}` : ''; }).join('');
   if (ES.dfSadeceListe) return bol || (T.length ? '<p class="es-not">Bu filtreye uyan kayıt yok.</p>' : '<p>Henüz paylaşılan bilgi yok.</p>');
   const say = k => k === 'aktif' ? T.filter(y => y.tur === 'gorev' && y.durum === 'aktif').length : k ? T.filter(y => y.tur === k).length : T.length;
   const cip = (k, ad) => { const n = say(k); return n || !k ? `<button type="button" class="es-df-cip${F.tur === k ? ' secili' : ''}" data-es-dft="${k}">${ad} <small>${n}</small></button>` : ''; };
@@ -588,9 +589,6 @@ function esDefterHTML() {
 function esDfListeYenile() { const l = document.querySelector('#es-panel .es-df-liste'); if (!l) return; ES.dfSadeceListe = true; try { l.innerHTML = esDefterHTML(); } finally { ES.dfSadeceListe = false; } }
 document.addEventListener('input', e => { if (!e.target.matches || !e.target.matches('[data-es-dfara]')) return; ES.dfF = ES.dfF || { tur: '', ara: '' }; ES.dfF.ara = e.target.value; esDfListeYenile(); });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-es-dft]'); if (!b) return; ES.dfF = ES.dfF || { tur: '', ara: '' }; ES.dfF.tur = b.dataset.esDft; document.querySelectorAll('#es-panel [data-es-dft]').forEach(x => x.classList.toggle('secili', x === b)); esDfListeYenile(); });
-/* oyuncu: DM'in gösterdiği kitap. Görseller sayfa açıldıkça DM'den istenir */
-function esKitapAc(id) { const x = (ES.eller || []).find(y => y.id === id && y.kitap); if (x) KitapOku.ac(x.kitap, { gorsel: g => GR.depo[g] || (grIste(g), ''), kapat: () => {} }); }
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-es-kitap]'); if (b) esKitapAc(b.dataset.esKitap); });
 /* oyuncu: DM'in gösterdiği not / görsel (el notu) */
 function esEldenGoster(x) {
   if (typeof KitapOku !== 'undefined' && KitapOku.acik) KitapOku.acik.kapat();

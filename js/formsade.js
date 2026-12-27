@@ -30,7 +30,7 @@ function fsEsyalarim(s) {
   });
   ozEkipmanSatirlari(ch).forEach((x, i) => {
     const b = ksBul(ch, x), kus = b && !(b.tur === 'kalkan' && ch.kalkan) && !(b.tur === 'silah' && (ch.silahlar || []).includes(b.v.id));
-    canta.push(sat(x, '', fsBilgiD(x) + (kus ? `<button type="button" class="dugme kucuk" data-fs="kusan" data-ks-kusan="${i}" title="Giy ya da eline al">Kuşan</button>` : '') + at('satir:' + i, x)));
+    canta.push(sat(x, '', (typeof kpBul === 'function' && kpBul(ch, x) ? `<button type="button" class="dugme kucuk" data-esya="${esc(x)}" title="Kitabı aç">📖 Oku</button>` : fsBilgiD(x)) + (kus ? `<button type="button" class="dugme kucuk" data-fs="kusan" data-ks-kusan="${i}" title="Giy ya da eline al">Kuşan</button>` : '') + at('satir:' + i, x)));
   });
   const buyulu = (s.buyuluEsyalar || []).map((e, i) => sat((e && (e.ad || (e.k && e.k.ad))) || (BUYULU_BUL[(ch.buyuluEsyalar[i] || {}).id] || {}).ad || 'Büyülü eşya', '', '<button type="button" class="dugme kucuk" data-fs="ac" data-id="buyulu">Düzenle</button>'));
   const yoldas = (ch.yoldaslar || []).map(k => sat(k.ad || k.yad || 'Yoldaş', k.ad ? esc(k.yad) : '', '<button type="button" class="dugme kucuk" data-fs="ac" data-id="yoldas">Düzenle</button>'));
