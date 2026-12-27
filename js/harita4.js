@@ -42,6 +42,11 @@ function shYayinda() {
   const id = dm.sahneYayin; if (!id || id === dm.sahneAktif) return null;
   const s = shListe().find(x => x.id === id); return s && s.h && Object.keys(s.h).length ? s : null;
 }
+/* savaş sırasında olmadığı için jetonu haritada çıkmayan oyuncular */
+function shJetonsuz() {
+  if (!dm.ini.liste.length) return []; const J = new Set(hrDmJetonlar().filter(j => j.oyuncu).map(j => j.ad)), yok = dm.ini.yokK || [];
+  return dm.karakterler.filter(k => k.ch && k.ch.ad && !J.has(k.ch.ad) && !yok.includes(k.id) && !dm.ini.liste.some(x => x.kid === k.id));
+}
 function shGosterilenId() { return shYayinda() ? dm.sahneYayin : (dm.sahneAktif || ''); }
 function shGosterilenAd() { const Y = shYayinda(); if (Y) return Y.ad; const A = shAktif(); return A ? A.ad : 'şu an açık olan (kaydedilmemiş)'; }
 /* DM başka sahneye geçerken, takip kapalıysa oyuncular şu anki sahnede kalsın */
@@ -181,6 +186,12 @@ document.addEventListener('click', e => {
   const L = shListe(); const s = L.find(x => x.id === t.dataset.id); const a = t.dataset.sh;
   if (a === 'kaydetYeni') { const inp = document.getElementById('sh-ad'); const ad = (inp && inp.value.trim()) || `Sahne ${L.length + 1}`; shYeni(ad); grKaydet(); dmKaydet(); kayitEkle({ kim: 'DM', ne: '🗺 Sahne kaydedildi', detay: ad, toplam: '💾' }); shYenile(); ciz(); }
   else if (a === 'buGoster') { shGoster(dm.sahneAktif || ''); ciz(); }
+  else if (a === 'oyuncuKat') {
+    const I = dm.ini, sirada = I.liste[I.sira];
+    shJetonsuz().forEach(k => { const s = hesaplaK(k); I.liste.push({ ad: k.ch.ad, deger: d20At(s.inisiyatif + yorgunCeza(k.ch), k.ch.ad, 'İnisiyatif', iniMod24(k.ch)), bonus: s.inisiyatif, kid: k.id }); });
+    iniSirala(); if (sirada) I.sira = I.liste.indexOf(sirada); dmKaydet(); ciz();
+  }
+  else if (a === 'oyuncuYok') { dm.ini.yokK = (dm.ini.yokK || []).concat(shJetonsuz().map(k => k.id)); dmKaydet(); ciz(); }
   else if (a === 'yaratikGetir') { katUzakta().forEach(x => { x.kat = dm.sahneAktif; }); if (typeof HS !== 'undefined') { HS.sonKonum = ''; HS.gorA = ''; } dmKaydet(); ciz(); }
   else if (a === 'guncelle' && s) { shKaydet(s); dmKaydet(); shYenile(); }
   else if (a === 'gec' && s) { shGec(s); document.getElementById('modal').hidden = true; }
@@ -199,7 +210,9 @@ if (typeof haritaDmHTML === 'function') {
     const Y = shYayinda();
     const ayri = shAyriYazi();
     if (ayri) h = `<div class="sh-serit"><span>🪜 Grup ayrı katlarda — ${ayri}. Herkes kendi katını görür.</span><button type="button" class="dugme kucuk" data-sh="buGoster" title="Ayrılığı bitirir: bütün oyuncular açık olan bu haritaya geçer">📺 Herkesi bu haritaya getir</button></div>` + h;
-    else if (Y) h = `<div class="sh-serit"><span>📺 Oyuncular <b>${esc(Y.ad)}</b> haritasını görüyor; siz <b>${esc(A ? A.ad : 'kaydedilmemiş bir harita')}</b> üzerinde çalışıyorsunuz (oyuncular bunu görmez).</span><button type="button" class="dugme ana kucuk" data-sh="buGoster">📺 Bu haritayı oyunculara göster</button></div>` + h;
+    else if (Y) h = `<div class="sh-serit"><span>📺 Oyuncular${dm.karakterler.length ? ' ve jetonları' : ''} <b>${esc(Y.ad)}</b> haritasında; siz <b>${esc(A ? A.ad : 'kaydedilmemiş bir harita')}</b> üzerindesiniz (oyuncular görmez).</span><button type="button" class="dugme ana kucuk" data-sh="buGoster">📺 Bu haritayı oyunculara göster</button></div>` + h;
+    const ek = !ayri && !Y ? shJetonsuz() : [];
+    if (ek.length) h = `<div class="sh-serit"><span>🧍 <b>${esc(ek.map(k => k.ch.ad).join(', '))}</b> savaş sırasında değil, jetonu bu yüzden haritada yok.</span><button type="button" class="dugme ana kucuk" data-sh="oyuncuKat" title="Yalnızca eksik oyuncular için inisiyatif atılır; tur ve sıra değişmez">⚔ Sıraya ekle</button><button type="button" class="dugme kucuk" data-sh="oyuncuYok" title="Bu savaş bitene kadar bir daha sormaz">Bu savaşta yok</button></div>` + h;
     const uz = !ayri && !Y && typeof katUzakta === 'function' ? katUzakta() : [];
     if (uz.length) h = `<div class="sh-serit"><span>👹 Savaştaki ${uz.length} yaratık başka haritada kaldı (${esc([...new Set(uz.map(x => shSahneAd(x.kat)))].join(', '))}).</span><button type="button" class="dugme kucuk" data-sh="yaratikGetir">Buraya getir</button></div>` + h;
     h = h.replace('🧽 Sil</button>', `🧽 Sil</button>
