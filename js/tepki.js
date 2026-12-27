@@ -1214,8 +1214,10 @@ function ekoBekleyenIsle(c) {
   if (B.tur === 'e') E.e++; else if (B.tur === 'b') E.b++; else if (B.tur === 't') E.t++;
   if (B.serbest) E.serbest = (E.serbest || 0) + B.serbest;
 }
+/* savaş yokken yürüyüş turdan düşmez: handa dolaşan "0 ft kaldı" görmesin */
+const ekoSavasta = () => !(typeof ES !== 'undefined' && ES.durum === 'acik') || !!(ES.ini && Array.isArray(ES.ini.liste) && ES.ini.liste.length);
 function ekoHareket(ft) {
-  const c = tpBaglam(); if (!c || !(ft > 0)) return;
+  const c = tpBaglam(); if (!c || !(ft > 0) || !ekoSavasta()) return;
   const E = ekoAl(c); E.ft = (E.ft || 0) + ft; ekoKaydet(c);
 }
 /* inisiyatif güncellenince: sıra bana geldiyse turu sıfırla */

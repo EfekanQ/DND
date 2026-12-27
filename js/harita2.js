@@ -164,9 +164,9 @@ function hxCiz(k) {
     const w = Math.max(1, +x.w || 1), hh = Math.max(1, +x.h || 1), r = ((+x.r || 0) % 4 + 4) % 4;
     const W = w * h, Hh = hh * h, yr = agEsya(x, agT(d)); const yan = r % 2 ? [Hh, W] : [W, Hh];
     const sec = dmMi && HX.secEsya === x.id;
-    return `<div class="hr-esya${x.gizli ? ' gizli' : ''}${sec ? ' secili' : ''}" data-hxe="${i}" style="left:${ox + yr[0] * h}px;top:${oy + yr[1] * h}px;width:${W}px;height:${Hh}px" title="${esc(x.ad || T.ad)}${x.gizli ? ' (oyunculardan gizli)' : ''}">
+    return `<div class="hr-esya${x.gizli ? ' gizli' : ''}${sec ? ' secili' : ''}${dmMi && x.kl ? ' kilitli' : ''}${dmMi && k._ce && k._ce.has(x.id) ? ' cs-secili' : ''}" data-hxe="${i}" style="left:${ox + yr[0] * h}px;top:${oy + yr[1] * h}px;width:${W}px;height:${Hh}px" title="${esc(x.ad || T.ad)}${x.gizli ? ' (oyunculardan gizli)' : ''}${dmMi && x.kl ? ' (kilitli)' : ''}">
       <span style="width:${yan[0]}px;height:${yan[1]}px;font-size:${Math.max(10, Math.min(yan[0], yan[1]) * 0.86)}px;transform:translate(-50%,-50%) rotate(${r * 90}deg)">${heResim(x)}</span>
-      ${sec ? `<div class="hr-esya-arac"><button type="button" data-ex="kucult" title="Küçült">−</button><button type="button" data-ex="buyut" title="Büyüt">+</button><button type="button" data-ex="dondur" title="90° döndür">⟳</button><button type="button" data-ex="isik" title="Işık: renk, yarıçap, açı, titreme">💡</button><button type="button" data-ex="ses" title="Bu eşyadan ses gelsin (yaklaştıkça artar)">🔊</button><button type="button" data-ex="gizle" title="Oyunculardan gizle / göster">${x.gizli ? '🚫' : '👁'}</button><button type="button" data-ex="sil" title="Sil (Delete)">🗑</button></div><i class="hr-esya-tut" title="Sürükleyerek boyutlandır"></i>` : ''}
+      ${sec ? `<div class="hr-esya-arac"><button type="button" data-ex="kilit" title="${x.kl ? 'Kilidi aç (L)' : 'Kilitle: yanlışlıkla taşınmaz, silinmez (L)'}">${x.kl ? '🔒' : '🔓'}</button>${x.kl ? '' : '<button type="button" data-ex="kucult" title="Küçült">−</button><button type="button" data-ex="buyut" title="Büyüt">+</button><button type="button" data-ex="dondur" title="90° döndür">⟳</button>'}<button type="button" data-ex="isik" title="Işık: renk, yarıçap, açı, titreme">💡</button><button type="button" data-ex="ses" title="Bu eşyadan ses gelsin (yaklaştıkça artar)">🔊</button><button type="button" data-ex="gizle" title="Oyunculardan gizle / göster">${x.gizli ? '🚫' : '👁'}</button>${x.kl ? '</div>' : '<button type="button" data-ex="sil" title="Sil (Delete)">🗑</button></div><i class="hr-esya-tut" title="Sürükleyerek boyutlandır"></i>'}` : ''}
     </div>`;
   }).join('');
   /* çizimler */
@@ -260,8 +260,9 @@ function hxDegisim(k, e) {
 }
 function hxEsyaIslem(ne) {
   const H = hxDm(); const i = H.esyalar.findIndex(x => x.id === HX.secEsya); if (i < 0) return;
-  const x = H.esyalar[i];
-  if (ne === 'sil') { H.esyalar.splice(i, 1); HX.secEsya = null; }
+  const x = H.esyalar[i]; if (x.kl && /^(sil|buyut|kucult|dondur)$/.test(ne)) { if (typeof gaBilgi === 'function') gaBilgi('🔒 Bu eşya kilitli. Kilidi açmak için L.'); return; }
+  if (ne === 'kilit') { if (x.kl) delete x.kl; else x.kl = true; }
+  else if (ne === 'sil') { H.esyalar.splice(i, 1); HX.secEsya = null; }
   else if (ne === 'buyut') { x.w = Math.min(20, (+x.w || 1) + 1); x.h = Math.min(20, (+x.h || 1) + 1); }
   else if (ne === 'kucult') { if ((+x.w || 1) > 1 && (+x.h || 1) > 1) { x.w -= 1; x.h -= 1; } else { x.w = 1; x.h = 1; } }
   else if (ne === 'dondur') { x.r = ((+x.r || 0) + 1) % 4; const w = x.w; x.w = x.h; x.h = w; }
@@ -358,6 +359,10 @@ function hxBas(k, e) {
   const el = e.target.closest('.hr-esya');
   if (el && !e.target.closest('.hr-jeton')) {
     const H = hxDm(); const x = H.esyalar[+el.dataset.hxe]; if (!x) return false;
+    if (x.kl) { /* kilitli: sürüklemek haritayı kaydırır, tıklamak seçer */
+      const b0 = [e.clientX, e.clientY]; dinle(() => {}, ev => { if (ev.type === 'pointerup' && Math.hypot(ev.clientX - b0[0], ev.clientY - b0[1]) < 5 && HX.secEsya !== x.id) { HX.secEsya = x.id; hrDmYenile(); } });
+      if (HX.secEsya && HX.secEsya !== x.id) { HX.secEsya = null; hrDmYenile(); } return false;
+    }
     e.preventDefault();
     const tutamak = e.target.classList.contains('hr-esya-tut');
     const [sx, sy] = hrSahneNokta(k, e); const x0 = x.x, y0 = x.y, w0 = x.w || 1, h0 = x.h || 1;

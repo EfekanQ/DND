@@ -11,7 +11,7 @@ if (window.OYUNCU_MACERA) {
   const oyuncu = () => dm.karakterler[1], borka = () => dm.karakterler[0];
   const bildir = metin => esGonder(conn, { t: 'bildirim', metin });
   const yenile = () => { dmKaydet(); ciz(); if (HR.dmKok) hrDmYenile(); ES.cizBekle = true; };
-  const yuru = async (ad, L) => { for (const q of L) { hrDm().konum[ad] = q; hrDmYenile(); await new Promise(r => setTimeout(r, 220)); } dmKaydet(); };
+  const yuru = async (ad, L) => { for (const q of L) { hrDm().konum[ad] = q; hrDmYenile(); await new Promise(r => setTimeout(r, 170)); } dmKaydet(); };
   const defter = [];
   /* oyuncu ilk oynasın: listenin başına alınır */
   function siraKur() {
@@ -23,11 +23,15 @@ if (window.OYUNCU_MACERA) {
     while (DN_ADIM[dm.deneme.adim] && (!DN_ADIM[dm.deneme.adim].b.includes('bölüm'))) dnIlerle(true);
     dm.deneme.adim = DN_ADIM.length; dm.deneme.oto = false; DN.hile = 'o'; asmaIgne(false); dm.esZarGoster = true;
     const c = oyuncu().ch; c.esId = 'og-oyuncu'; c.oyuncu = ''; hrDm().isaretler = [];
+    /* macera handa başlar; hancı tezgâhın arkasında */
+    dnSahne('dn-s0'); npcJetonKoy(DN_NAZLI); dnKonum(DN_NAZLI, 16, 3);
     ES.peer = { destroyed: false, destroy() { /* yok */ } }; ES.durum = 'acik'; ES.kod = dm.esOda = 'MACERA'; ES.baglantilar.set('oyuncu', { conn, esId: null }); esZamanlayici(); yenile();
     yolla({ t: 'hazir', ch: JSON.parse(JSON.stringify(c)), borka: borka().ch.ad });
   }
   const asmaIgne = ac => ['dn-s1', 'dn-s3'].forEach(s => (ktHar(s).igneler || []).forEach(n => { if (n.git && ['dn-s1', 'dn-s3'].includes(n.git.s)) n.gizli = !ac; }));
   const KOM = {
+    async tezgah() { await yuru(borka().ch.ad, [[7, 10], [8, 9], [9, 8], [10, 7], [11, 6], [12, 6], [13, 5], [14, 5], [15, 5]]); },
+    yola() { const z = hrDm().zaman; dnSahne('dn-s1'); hrDm().zaman = Object.assign({}, z, { dk: 1260 }); hrDm().hava = 'yagmur'; HS.gorA = ''; yenile(); },
     asma() { asmaIgne(true); yenile(); },
     asmaIn() { dnAsmaIn(); asmaIgne(false); yenile(); },
     hava() { hrDm().hava = 'yagmur'; yenile(); },

@@ -146,22 +146,55 @@ function hrIsaretCiz(k) {
     + (d.alanlar || []).map(z => { const H = (z.hucreler || []).slice(0, 3000); if (!H.length) return ''; const mx = H.reduce((s, c) => s + c[0], 0) / H.length, my = H.reduce((s, c) => s + c[1], 0) / H.length; const orta = H.reduce((e, c) => Math.hypot(c[0] + 0.5 - mx - 0.5, c[1] + 0.5 - my - 0.5) < Math.hypot(e[0] - mx, e[1] - my) ? c : e, H[0]); const renk = /^rgba?\([\d.,\s]+\)$/.test(z.renk || '') ? z.renk : 'rgba(180,120,255,.3)';
       return H.map(c => { const [kx, ky, kw, kh] = agKutu({ x: c[0], y: c[1] }, tp); return `<div class="hr-alanetki" style="left:${ox + kx * h}px;top:${oy + ky * h}px;width:${kw * h}px;height:${kh * h}px;${tp ? `clip-path:${altiKes};` : ''}background:${renk};font-size:${Math.max(10, h * 0.5)}px" title="${esc(z.ad + (z.not ? ' · ' + z.not : ''))}">${c === orta ? `<span>${esc(z.ikon || '✨')}</span>` : ''}</div>`; }).join(''); }).join('');
 }
+/* ---------- jetonlar yeni yerine sıçramaz, kare kare yürür (duvarın çevresinden dolaşır) ---------- */
+const JY = { L: new Set(), an: 0, ist: 0, az: typeof matchMedia === 'function' ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false } };
+/* ölçek ya da ızgara değiştiyse, harita görünmüyorsa yürütülmez; yeni yerine konur */
+function jyAcik(k, d, h, tp) { const o = [h, +d.ox || 0, +d.oy || 0, tp || '', d.resimId].join(), a = k._jyo === o; k._jyo = o; return a && !JY.az.matches && !document.hidden && k.offsetWidth > 0; }
+function jyKur(el, j, d, h, tp, x, y, ac) {
+  const L0 = parseFloat(el.style.left), T0 = parseFloat(el.style.top), eh = el._jh, Y = el._jy; el._jh = [j.x, j.y]; if (!(L0 === L0) || !ac || el.classList.contains('kt-asagi')) { jyDur(el); return; }
+  const ayni = (u, w) => Math.abs(u - w) < 0.1, yolda = Y && ayni(L0, Y.x) && ayni(T0, Y.y); if (yolda && ayni(Y.x, x) && ayni(Y.y, y)) return; // hedefi aynı, yolda
+  const v = Y ? [L0 + Y.p[0] - Y.x, T0 + Y.p[1] - Y.y] : [L0, T0]; if (Math.hypot(v[0] - x, v[1] - y) < 0.5) { jyDur(el); return; }
+  const yol = eh && Math.hypot(v[0] - x, v[1] - y) > h * 1.6 ? jyYol(j, eh) : [], b = j.boy || 1, W = yol.slice(0, -1).map(c => { const s = agSol({ x: c[0], y: c[1], boy: b }, tp); return [(+d.ox || 0) + s[0] * h, (+d.oy || 0) + s[1] * h]; });
+  el._jy = { p: v, x, y, h, L: [...(yolda ? Y.L : []), ...W, [x, y]].slice(-80) }; el.style.translate = `${v[0] - x}px ${v[1] - y}px`; JY.L.add(el); if (!JY.ist) { JY.an = performance.now(); JY.ist = requestAnimationFrame(jyKare); }
+}
+function jyDur(el) { if (!el._jy) return; el._jy = null; el.style.translate = ''; JY.L.delete(el); }
+/* geçilen kareler: DM kendi duvarlarından bulur, oyuncuya hazır gelir (j.yol: çıkılan kare ve dönüş noktaları) */
+function jyYol(j, a) {
+  if (typeof dm !== 'undefined') return jyBul(hrDm(), a, [j.x, j.y]); const Y = Array.isArray(j.yol) ? j.yol.filter(c => Array.isArray(c) && Number.isFinite(c[0]) && Number.isFinite(c[1])).slice(-60) : [], s = Y[Y.length - 1];
+  return s && s[0] === j.x && s[1] === j.y && Y[0][0] === a[0] && Y[0][1] === a[1] ? Y.slice(1) : [];
+}
+function jyBul(H, a, b) {
+  const tp = agT(H), W = (H.duvarlar || []).filter(d => !(d.k && d.a)), son = [b]; if (!W.length || agU(a[0], a[1], b[0], b[1], tp) < 2) return son;
+  const m = c => agOrta({ x: c[0], y: c[1], boy: 1 }, tp), acik = (p, q) => { const u = m(p), v = m(q); return !W.some(d => hsKesisir(u[0], u[1], v[0], v[1], d.x1, d.y1, d.x2, d.y2)); }; if (acik(a, b)) return son;
+  const [C, S] = agBoyut(H), G = new Map([[a.join(), { c: a }]]), hd = b.join(); let n = 0;
+  for (const q of G.values()) { if (++n > 2500) break; for (const r of agKomsu(q.c[0], q.c[1], tp)) { const s = r[0] + ',' + r[1]; if (r[0] < 0 || r[1] < 0 || r[0] >= C || r[1] >= S || G.has(s) || !acik(q.c, r)) continue; const z = { c: [r[0], r[1]], o: q }; G.set(s, z); if (s === hd) { const L = []; for (let e = z; e && e.o; e = e.o) L.unshift(e.c); if (L.length > agU(a[0], a[1], b[0], b[1], tp) * 3 + 4) return son; const R = []; let p = a; for (let i = 0; i < L.length;) { let s = i; for (let k = L.length - 1; k > i; k--) if (acik(p, L[k])) { s = k; break; } R.push(p = L[s]); i = s + 1; } return R; } } } return son;
+}
+function jyKare(t) {
+  const dt = Math.min(0.05, Math.max(0, (t - JY.an) / 1000)); JY.an = t; JY.ist = 0;
+  JY.L.forEach(el => {
+    const Y = el._jy; if (!Y || !el.isConnected) { jyDur(el); JY.L.delete(el); return; } if (el.classList.contains('suruk')) { jyDur(el); return; }
+    let kal = 0, o = Y.p; Y.L.forEach(q => { kal += Math.hypot(q[0] - o[0], q[1] - o[1]); o = q; }); let git = Math.min(16, Math.max(6, kal / Y.h * 2.4)) * Y.h * dt; // saniyede 6-16 kare, varırken yavaşlar
+    while (Y.L.length && git > 0) { const q = Y.L[0], u = Math.hypot(q[0] - Y.p[0], q[1] - Y.p[1]); if (u <= git) { Y.p = q; git -= u; Y.L.shift(); } else { Y.p = [Y.p[0] + (q[0] - Y.p[0]) * git / u, Y.p[1] + (q[1] - Y.p[1]) * git / u]; git = 0; } }
+    if (!Y.L.length) jyDur(el); else el.style.translate = `${Y.p[0] - Y.x}px ${Y.p[1] - Y.y}px`;
+  });
+  if (JY.L.size) JY.ist = requestAnimationFrame(jyKare);
+}
 function hrJetonCiz(k) {
   const d = k._d, h = Math.max(10, +d.hucre || 50), sec = k._sec || {}, tp = agT(d);
   /* jeton öğeleri yeniden kullanılır: her güncellemede silinip baştan çizilirse görseller titrer, hareket atlar */
-  const kap = k.querySelector('.hr-jetonlar'); const eski = k._jel && k._jelId === d.resimId ? k._jel : new Map(); const yeni = new Map(); let onceki = null;
+  const jy = jyAcik(k, d, h, tp); const kap = k.querySelector('.hr-jetonlar'); const eski = k._jel && k._jelId === d.resimId ? k._jel : new Map(); const yeni = new Map(); let onceki = null;
   if (eski !== k._jel) kap.querySelectorAll('.hr-jeton').forEach(e => e.remove());
   (d.jetonlar || []).forEach((j, i) => {
     const s = (j.boy || 1) * h, yr = agSol(j, tp);
     const resim = typeof grGecerli === 'function' && grGecerli(j.resim) ? j.resim : typeof jrResim === 'function' ? jrResim(j.jr) : '';
     const no = resim && !j.oyuncu && !j.yoldas && /\s(\d{1,3})$/.exec(j.ad);
-    const sinif = ['hr-jeton', j.oyuncu ? 'oyuncu' : j.yoldas ? 'yoldas' : 'canavar', j.kilit && 'kilitli', resim && 'resimli', j.sirada && 'sirada', j.ben && 'ben', j.gizli && 'gizli', j.dustu && 'dustu', j.hedef && 'hedef', sec.tasinabilir && sec.tasinabilir(j) && 'tasinir'].filter(Boolean).join(' ');
+    const sinif = ['hr-jeton', j.oyuncu ? 'oyuncu' : j.yoldas ? 'yoldas' : j.npc ? 'npc' : 'canavar', j.kilit && 'kilitli', resim && 'resimli', j.sirada && 'sirada', j.ben && 'ben', j.gizli && 'gizli', j.dustu && 'dustu', j.hedef && 'hedef', sec.tasinabilir && sec.tasinabilir(j) && 'tasinir'].filter(Boolean).join(' ');
     const can = j.can ? `<span class="hr-can"><span style="width:${Math.max(0, Math.min(100, (+j.can[0] || 0) / (+j.can[1] || 1) * 100))}%"></span></span>` : '';
     const ipucu = `${j.ad}${j.can ? ` — ${j.can[0]}/${j.can[1]} CP` : ''}${(j.durumlar || []).length ? ' · ' + j.durumlar.join(', ') : ''}${j.gizli ? ' (oyunculardan gizli)' : ''}`;
     let anahtar = (j.oyuncu ? 'o:' : 'c:') + j.ad; while (yeni.has(anahtar)) anahtar += "'";
     const el = eski.get(anahtar) || document.createElement('div'); yeni.set(anahtar, el);
-    el.className = sinif; el.dataset.i = i; el.title = ipucu;
-    Object.assign(el.style, { left: (+d.ox || 0) + yr[0] * h + 'px', top: (+d.oy || 0) + yr[1] * h + 'px', width: s + 'px', height: s + 'px', fontSize: Math.max(9, Math.min(s * 0.34, 40)) + 'px' });
+    el.className = sinif; el.dataset.i = i; el.title = ipucu; const jx = (+d.ox || 0) + yr[0] * h, jyy = (+d.oy || 0) + yr[1] * h; jyKur(el, j, d, h, tp, jx, jyy, jy);
+    Object.assign(el.style, { left: jx + 'px', top: jyy + 'px', width: s + 'px', height: s + 'px', fontSize: Math.max(9, Math.min(s * 0.34, 40)) + 'px' });
     if (el._resim !== resim) { el._resim = resim; el.style.backgroundImage = resim ? `url(${resim})` : ''; }
     el.innerHTML = `<span class="hr-harf">${esc(hrEtiket(j.ad))}</span>${no ? `<span class="hr-no">${no[1]}</span>` : ''}${can}${(j.durumlar || []).length ? '<span class="hr-durum">●</span>' : ''}<span class="hr-ad">${esc(j.ad)}</span>`;
     const yer = onceki ? onceki.nextSibling : kap.firstChild; if (yer !== el) kap.insertBefore(el, yer); onceki = el;
@@ -321,7 +354,7 @@ function haritaDmHTML() {
       ${H.isaretler.length ? `<button type="button" class="dugme kucuk" data-hr="isaretTemizle">Tüm işaretleri kaldır (${H.isaretler.length})</button>` : ''}
       ${HR.arac ? `<small>${HR.arac === 'sil' ? 'Silmek için alanı sürükleyin.' : 'Haritada kareleri sürükleyerek boyayın.'}</small>` : ''}</div>
     <div class="hr-duzen"><div class="hr-yer" id="hr-yer"></div>
-      <aside class="hr-yan"><h4>Jetonlar</h4>${J.length ? `<ul>${J.map(j => `<li class="${j.sirada ? 'sirada' : ''}${j.dustu ? ' dustu' : ''}"><span class="hr-nokta ${j.oyuncu ? 'oyuncu' : j.yoldas ? 'yoldas' : 'canavar'}"></span><span class="hr-yan-ad">${esc(j.ad)}${j.can ? ` <small>${j.can[0]}/${j.can[1]}</small>` : ''}</span>${jtSatir(j)}</li>`).join('')}</ul>` : '<p><small>Gruba karakter ya da inisiyatife yaratık ekleyin; jetonları burada belirir.</small></p>'}
+      <aside class="hr-yan"><h4>Jetonlar</h4>${J.length ? `<ul>${J.map(j => `<li class="${j.sirada ? 'sirada' : ''}${j.dustu ? ' dustu' : ''}"><span class="hr-nokta ${j.oyuncu ? 'oyuncu' : j.yoldas ? 'yoldas' : j.npc ? 'npc' : 'canavar'}"></span><span class="hr-yan-ad">${esc(j.ad)}${j.can ? ` <small>${j.can[0]}/${j.can[1]}</small>` : ''}</span>${jtSatir(j)}</li>`).join('')}</ul>` : '<p><small>Gruba karakter ya da inisiyatife yaratık ekleyin; jetonları burada belirir.</small></p>'}
       <p class="es-not">Jetonu sürükleyin (mesafe ft olarak görünür). Boş alanı sürükleyince harita kayar, fare tekerleği yakınlaştırır.${bagli ? '' : ' Çevrimiçi oturum açıkken harita oyunculara da gider.'}</p></aside>
     </div>`;
 }
@@ -379,7 +412,7 @@ function hrResimYukle(f, bitti) {
 function haritaGorunum() {
   if (typeof dm === 'undefined') return null;
   const H = hrDm(); if (H.paylas === false) return null;
-  const J = hrDmJetonlar().filter(j => !j.gizli).map(j => ({ ad: j.ad, x: j.x, y: j.y, boy: j.boy, oyuncu: j.oyuncu, esId: j.esId, sirada: !!j.sirada, dustu: !!j.dustu, durumlar: j.durumlar, can: dm.esCanGoster || j.yoldas ? j.can : null, ...(j.yoldas ? { yoldas: true, sahip: j.sahip, yi: j.yi } : {}), ...(j.kilit ? { kilit: true } : {}) }));
+  const J = hrDmJetonlar().filter(j => !j.gizli).map(j => ({ ad: j.ad, x: j.x, y: j.y, boy: j.boy, oyuncu: j.oyuncu, esId: j.esId, sirada: !!j.sirada, dustu: !!j.dustu, durumlar: j.durumlar, can: dm.esCanGoster || j.yoldas ? j.can : null, ...(j.yoldas ? { yoldas: true, sahip: j.sahip, yi: j.yi } : {}), ...(j.kilit ? { kilit: true } : {}), ...(j.npc ? { npc: true } : {}) }));
   return { resimId: HR.resimId === H.resimId ? H.resimId : '', gen: H.gen, yuk: H.yuk, hucre: H.hucre, ox: H.ox, oy: H.oy, altigen: agT(H), izgara: H.izgara, isaretler: H.isaretler.filter(m => !m.gizli && m.t !== 'bolge').map(m => ({ t: m.t, x: m.x, y: m.y, w: m.w, h: m.h })), jetonlar: J, alanlar: typeof alanGorunum === 'function' ? alanGorunum(hrDmJetonlar()) : [] };
 }
 /* oyuncular farklı şeyler görebiliyorsa (kişiye özel sis, ayrı katlar) görünüm her bağlantı için ayrı hesaplanır */

@@ -165,11 +165,11 @@ function jkHazir(e) {
 function jkSinir(d) { const h = Math.max(10, +d.hucre || 50); const [W, H] = hrSahneBoyut(d); return [Math.floor((W - (+d.ox || 0)) / h), Math.floor((H - (+d.oy || 0)) / h)]; }
 const jkHucre = d => agBoyut(d, true); // altıgende hücre sayısı birimden farklıdır
 function jkGit(k, dx, dy) {
-  const S = jkSecili(k); if (!S.length) return false; const G = S.filter(j => !j.kilit); if (!G.length) { e8Bilgi('🔒 Bu jeton kilitli.'); return true; }
+  const S = jkSecili(k), E = E8_DM ? csEs(k) : []; if (!S.length && !E.length) return false; const eg = E.filter(x => !x.kl), G = [...S.filter(j => !j.kilit), ...eg]; if (!G.length) { e8Bilgi(E.length ? '🔒 Seçilenler kilitli.' : '🔒 Bu jeton kilitli.'); return true; }
   const [mx, my] = jkHucre(k._d), T = agT(k._d), h0 = agAdim(G[0].x, G[0].y, dx, dy, T), Y = G.map(j => agOtele(j.x, j.y, G[0].x, G[0].y, h0[0], h0[1], T)); if (G.some((j, i) => Y[i][0] < 0 || Y[i][1] < 0 || Y[i][0] + (j.boy || 1) > mx || Y[i][1] + (j.boy || 1) > my)) return true;
   if (!E8_DM) { const j = G[0]; const en = hrOySec.maxFt ? hrOySec.maxFt(j) : null; if (en != null && en < 5) { if (hrOySec.fazla) hrOySec.fazla(5, en); return true; } hrOySec.birak(j, Y[0][0], Y[0][1]); hrOyYenile(); return true; }
-  if (G.length === 1) { hrDmSec.birak(G[0], Y[0][0], Y[0][1]); hrDmYenile(); return true; }
-  const H = hrDm(); G.forEach((j, i) => { H.konum[j.ad] = Y[i]; }); dmKaydet(); hrDmYenile(); return true;
+  if (G.length === 1 && !eg.length) { hrDmSec.birak(G[0], Y[0][0], Y[0][1]); hrDmYenile(); return true; }
+  const H = hrDm(); G.forEach((j, i) => { if (eg.includes(j)) [j.x, j.y] = Y[i]; else H.konum[j.ad] = Y[i]; }); dmKaydet(); hrDmYenile(); return true;
 }
 function jkVeri(ad) {
   const H = hrDm(); const p = H.konum[ad] || [0, 0]; const o = { ad, x: p[0], y: p[1], boy: H.boyEk[ad], isik: (H.jetonIsik || {})[ad], gizli: !!H.gizli[ad] };
@@ -195,6 +195,8 @@ function jkYapistir(hucre) {
   const k = HR.dmKok; if (k) { csSet(k).clear(); if (yeni.length > 1) yeni.forEach(a => csSet(k).add(a)); else k._ok = yeni[0]; }
   dmKaydet(); ciz(); hrDmYenile(); if (k) csBoya(k); e8Bilgi(`⧉ ${yeni.length === 1 ? yeni[0] : yeni.length + ' jeton'} eklendi`);
 }
+/* kilitlenecek eşyalar: Shift ile seçilenler, yoksa tıklanan */
+function jkEsya(k) { const L = csEs(k); return L.length || !HX.secEsya ? L : (hrDm().esyalar || []).filter(x => x.id === HX.secEsya); }
 function jkKilit(adlar, v) { const H = hrDm(); H.kilit = H.kilit || {}; adlar.forEach(a => { if (v) H.kilit[a] = true; else delete H.kilit[a]; }); dmKaydet(); ciz(); hrDmYenile(); }
 document.addEventListener('keydown', e => {
   const k = jkHazir(e); if (!k) return; const ct = e.ctrlKey || e.metaKey;
@@ -203,20 +205,20 @@ document.addEventListener('keydown', e => {
   if (!E8_DM || e.altKey || e.shiftKey) return; const h = String(e.key).toLowerCase();
   if (ct && h === 'c') { if (String(getSelection())) return; const S = jkSecili(k); if (!S.length) return; e.preventDefault(); const n = jkKopyala(S.map(j => j.ad)); e8Bilgi(n ? `📋 ${n === 1 ? S.find(j => !j.oyuncu && !j.yoldas).ad : n + ' jeton'} kopyalandı · Ctrl+V: farenin olduğu yere koyar` : 'Oyuncu jetonları ve yoldaşlar kopyalanamaz.'); }
   else if (ct && h === 'v') { e.preventDefault(); let c = null; if (JK.fare) { const d = k._d, g = Math.max(10, +d.hucre || 50); const [px, py] = hrSahneNokta(k, { clientX: JK.fare[0], clientY: JK.fare[1] }); c = agH((px - (+d.ox || 0)) / g, (py - (+d.oy || 0)) / g, agT(d)); } jkYapistir(c); }
-  else if (!ct && h === 'l') { const S = jkSecili(k); if (!S.length) return; e.preventDefault(); const v = !S.every(j => j.kilit); jkKilit(S.map(j => j.ad), v); e8Bilgi(v ? '🔒 Kilitlendi' : 'Kilit açıldı'); }
+  else if (!ct && h === 'l') { const S = jkSecili(k), E = jkEsya(k); if (!S.length && !E.length) return; e.preventDefault(); const v = !(S.every(j => j.kilit) && E.every(x => x.kl)); if (E.length) csEsyaKilit(E, v); if (S.length) jkKilit(S.map(j => j.ad), v); e8Bilgi(v ? '🔒 Kilitlendi' : 'Kilit açıldı'); }
 });
 if (E8_DM && typeof csSerit === 'function') {
   const _cs8 = csSerit;
   csSerit = function (k) {
-    _cs8.apply(this, arguments); const s = k.querySelector('.cs-serit'); if (!s || !hxDmMi(k)) return; const S = jkSecili(k); if (!S.length) return; const hep = S.every(j => j.kilit);
-    s.querySelector('button[data-cs]').insertAdjacentHTML('beforebegin', `${S.some(j => !j.oyuncu && !j.yoldas) ? '<button type="button" class="cs-d" data-jk="cogaltSec">⧉ Çoğalt</button>' : ''}<button type="button" class="cs-d" data-jk="kilitSec">🔒 ${hep ? 'Kilidi aç' : 'Kilitle'}</button>`);
+    _cs8.apply(this, arguments); const s = k.querySelector('.cs-serit'); if (!s || !hxDmMi(k)) return; const S = jkSecili(k); if (!S.length) return; const hep = S.every(j => j.kilit) && csEs(k).every(x => x.kl);
+    s.querySelector('button[data-cs]').insertAdjacentHTML('beforebegin', `${S.some(j => !j.oyuncu && !j.yoldas) ? '<button type="button" class="cs-d" data-jk="cogaltSec">⧉ Çoğalt</button>' : ''}<button type="button" class="cs-d" data-jk="kilitSec">${hep ? '🔓 Kilidi aç' : '🔒 Kilitle'}</button>`);
   };
 }
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-jk]'); if (!b || !E8_DM) return; const is = b.dataset.jk, ad = b.dataset.ad;
   if (is === 'kilit') jkKilit([ad], !(hrDm().kilit || {})[ad]);
   else if (is === 'cogalt') { if (jkKopyala([ad])) jkYapistir(null); }
-  else { const S = jkSecili(HR.dmKok); if (is === 'kilitSec') { jkKilit(S.map(j => j.ad), !S.every(j => j.kilit)); csBoya(HR.dmKok); } else if (jkKopyala(S.map(j => j.ad))) { const L = JK.L; const x = Math.min(...L.map(z => z.x)), sag = Math.max(...L.map(z => z.x + (z.boy || hrYaratikBoy(z.v.yad)))), y = Math.min(...L.map(z => z.y)); jkYapistir([sag, y, x]); } }
+  else { const S = jkSecili(HR.dmKok); if (is === 'kilitSec') { const E = csEs(HR.dmKok), v = !(S.every(j => j.kilit) && E.every(x => x.kl)); if (E.length) csEsyaKilit(E, v); jkKilit(S.map(j => j.ad), v); csBoya(HR.dmKok); } else if (jkKopyala(S.map(j => j.ad))) { const L = JK.L; const x = Math.min(...L.map(z => z.x)), sag = Math.max(...L.map(z => z.x + (z.boy || hrYaratikBoy(z.v.yad)))), y = Math.min(...L.map(z => z.y)); jkYapistir([sag, y, x]); } }
 });
 
 /* ======================= 3) katlar: merdivenle bağlı sahneler ======================= */
@@ -353,8 +355,8 @@ if (E8_DM) {
 
 /* ======================= 4) kısayol listesi ======================= */
 const KISAYOL = [
-  ['Jetonlar', [['Tıkla', 'Hedef seç (tekrar tıkla: kaldır)', 'd'], ['Tıkla', 'Hedef seç; kendi yoldaşında kartını aç', 'o'], ['Sürükle', 'Taşı; mesafe ft olarak yazar'], ['← ↑ → ↓', 'Son tıkladığın jetonu bir kare yürüt', 'd'], ['← ↑ → ↓', 'Jetonunu bir kare yürüt (yoldaşına tıkladıysan onu)', 'o'], ['Shift + tık', 'Birden çok jeton seç', 'd'], ['Shift + sürükle', 'Kutu içindeki jetonları seç', 'd'], ['Ctrl + C / Ctrl + V', 'Yaratık ya da NPC jetonunu kopyala, farenin yerine yapıştır', 'd'], ['L', 'Seçili jetonu kilitle ya da kilidini aç', 'd'], ['E / Q', 'Seçili jetonu 5 ft yükselt / alçalt (uçan, düşen)', 'd'], ['E / Q', 'Uçabiliyorsan 5 ft yüksel / alçal', 'o']]],
-  ['Harita', [['Boş yeri sürükle', 'Haritayı kaydır'], ['Fare tekerleği', 'Yakınlaştır, uzaklaştır'], ['İki parmak', 'Dokunmatik ekranda yakınlaştır ve kaydır'], ['Basılı tut', 'Herkese o yeri işaret et'], ['Alt + ← →', 'Önceki ya da sonraki sahneye geç', 'd'], ['Ctrl + Z', 'Haritadaki son değişikliği geri al', 'd'], ['Delete', 'Seçili harita eşyasını sil', 'd'], ['Boşluk ya da sağ tık (ölçerken)', 'Cetvele köşe ekle'], ['Shift + kapıya tık', 'Kapıyı kilitle ya da kilidini aç', 'd'], ['Alt (duvar çizerken)', 'Izgaraya yapışmadan çiz', 'd']]],
+  ['Jetonlar', [['Tıkla', 'Hedef seç (tekrar tıkla: kaldır)', 'd'], ['Tıkla', 'Hedef seç; kendi yoldaşında kartını aç', 'o'], ['Sürükle', 'Taşı; mesafe ft olarak yazar'], ['← ↑ → ↓', 'Son tıkladığın jetonu bir kare yürüt', 'd'], ['← ↑ → ↓', 'Jetonunu bir kare yürüt (yoldaşına tıkladıysan onu)', 'o'], ['Shift + tık', 'Birden çok jeton ya da harita eşyası seç', 'd'], ['Shift + sürükle', 'Kutu içindeki jetonları seç (jeton yoksa eşyaları)', 'd'], ['Ctrl + C / Ctrl + V', 'Yaratık ya da NPC jetonunu kopyala, farenin yerine yapıştır', 'd'], ['L', 'Seçili jetonları ve eşyaları kilitle ya da kilidini aç', 'd'], ['E / Q', 'Seçili jetonu 5 ft yükselt / alçalt (uçan, düşen)', 'd'], ['E / Q', 'Uçabiliyorsan 5 ft yüksel / alçal', 'o']]],
+  ['Harita', [['Boş yeri sürükle', 'Haritayı kaydır'], ['Fare tekerleği', 'Yakınlaştır, uzaklaştır'], ['İki parmak', 'Dokunmatik ekranda yakınlaştır ve kaydır'], ['Basılı tut', 'Herkese o yeri işaret et'], ['Alt + ← →', 'Önceki ya da sonraki sahneye geç', 'd'], ['Ctrl + Z', 'Haritadaki son değişikliği geri al', 'd'], ['Delete', 'Seçili harita eşyalarını sil', 'd'], ['Boşluk ya da sağ tık (ölçerken)', 'Cetvele köşe ekle'], ['Shift + kapıya tık', 'Kapıyı kilitle ya da kilidini aç', 'd'], ['Alt (duvar çizerken)', 'Izgaraya yapışmadan çiz', 'd']]],
   ['Genel', [['Esc', 'Açık pencereyi, aracı ya da seçimi kapat'], ['?', 'Bu listeyi aç']]],
 ];
 function kisayolHTML() { const p = E8_DM ? 'o' : 'd'; return KISAYOL.map(([b, L]) => `<h4>${b}</h4><dl class="ks-liste">${L.filter(x => x[2] !== p).map(([t, a]) => `<dt><kbd>${esc(t)}</kbd></dt><dd>${esc(a)}</dd>`).join('')}</dl>`).join(''); }

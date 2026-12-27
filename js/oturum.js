@@ -376,65 +376,87 @@ if (typeof masaOrtaHTML === 'function') {
 
 /* ---------- çoklu jeton seçimi: Shift+tık ya da Shift+sürükle (kutu), sonra birini sürükleyince hepsi birlikte gider */
 function csSet(k) { return (k._cs = k._cs || new Set()); }
-function csBoya(k) { const S = csSet(k); const J = (k._d && k._d.jetonlar) || []; k.querySelectorAll('.hr-jetonlar .hr-jeton').forEach(el => { const j = J[+el.dataset.i]; el.classList.toggle('cs-secili', !!(j && S.has(j.ad))); }); csSerit(k); }
-function csSerit(k) {
-  const S = csSet(k); let s = k.querySelector('.cs-serit');
-  if (!S.size) { if (s) s.remove(); return; }
-  if (!s) { k.insertAdjacentHTML('beforeend', '<div class="cs-serit"></div>'); s = k.querySelector('.cs-serit'); }
-  s.innerHTML = `<b>${S.size}</b> jeton seçili · birini sürükleyin, hepsi birlikte taşınır <button type="button" data-cs="bitir" title="Seçimi kaldır (Esc)">✕</button>`;
+/* harita eşyaları da aynı seçime girer: k._ce = eşya kimlikleri */
+function csEset(k) { return (k._ce = k._ce || new Set()); }
+function csEs(k) { return k && k._ce && k._ce.size && hxDmMi(k) ? (hrDm().esyalar || []).filter(x => k._ce.has(x.id)) : []; }
+function csTemizle(k) { csSet(k).clear(); csEset(k).clear(); k._cek = null; csBoya(k); }
+function csEkle(k, ids) { const E = csEset(k); if (HX.secEsya) { E.add(HX.secEsya); HX.secEsya = null; } ids.forEach(i => E.add(i)); }
+function csEsyaKilit(L, v) { L.forEach(x => { if (v) x.kl = true; else delete x.kl; }); dmKaydet(); hrDmYenile(); }
+function csEsyaSil(k) {
+  const L = csEs(k), G = new Set(L.filter(x => !x.kl)); if (!L.length) return; if (!G.size) { gaBilgi('🔒 Seçili eşyalar kilitli.'); return; }
+  const H = hrDm(); H.esyalar = H.esyalar.filter(x => !G.has(x)); G.forEach(x => csEset(k).delete(x.id)); dmKaydet(); hrDmYenile(); csBoya(k); gaBilgi(`🗑 ${G.size} eşya silindi · Ctrl+Z geri alır`);
 }
-if (typeof hrJetonCiz === 'function') { const _jc2 = hrJetonCiz; hrJetonCiz = function (k) { const r = _jc2.apply(this, arguments); try { if (k._cs && k._cs.size) csBoya(k); } catch (e) { /* yok */ } return r; }; }
-document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-cs="bitir"]'); if (!b) return; const k = b.closest('.hr-alan'); if (k) { csSet(k).clear(); csBoya(k); } });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && HR.dmKok && HR.dmKok._cs && HR.dmKok._cs.size) { HR.dmKok._cs.clear(); csBoya(HR.dmKok); } });
+function csBoya(k) { const S = csSet(k); const J = (k._d && k._d.jetonlar) || []; k.querySelectorAll('.hr-jetonlar .hr-jeton').forEach(el => { const j = J[+el.dataset.i]; el.classList.toggle('cs-secili', !!(j && S.has(j.ad))); }); if (hxDmMi(k)) { const E = csEset(k), L = hrDm().esyalar || []; k.querySelectorAll('.hr-esyalar .hr-esya').forEach(el => { const x = L[+el.dataset.hxe]; el.classList.toggle('cs-secili', !!(x && E.has(x.id))); }); } csSerit(k); }
+function csSerit(k) {
+  const S = csSet(k), E = csEs(k); let s = k.querySelector('.cs-serit');
+  if (!S.size && !E.length) { if (s) s.remove(); return; }
+  if (!s) { k.insertAdjacentHTML('beforeend', '<div class="cs-serit"></div>'); s = k.querySelector('.cs-serit'); }
+  const ek = (k._cek || []).filter(id => !csEset(k).has(id)).length, kl = E.length && E.every(x => x.kl);
+  s.innerHTML = `<span><b>${[S.size && S.size + ' jeton', E.length && E.length + ' eşya'].filter(Boolean).join(', ')}</b> seçili${S.size + E.length > 1 ? '<span class="cs-ip"> · birini sürükleyin, hepsi birlikte taşınır</span>' : ''}</span>${ek ? `<button type="button" class="cs-d" data-cs="kutuEsya" title="Kutunun içindeki eşyaları da seç">＋ ${ek} eşya</button>` : ''}${E.length && !S.size ? `<button type="button" class="cs-d" data-cs="kilit" title="Kısayol: L">${kl ? '🔓 Kilidi aç' : '🔒 Kilitle'}</button>` : ''}${E.some(x => !x.kl) ? `<button type="button" class="cs-d" data-cs="sil" title="Seçili eşyaları sil (Delete)">🗑 ${S.size ? 'Eşyaları sil' : 'Sil'}</button>` : ''} <button type="button" data-cs="bitir" title="Seçimi kaldır (Esc)">✕</button>`;
+}
+if (typeof hrJetonCiz === 'function') { const _jc2 = hrJetonCiz; hrJetonCiz = function (k) { const r = _jc2.apply(this, arguments); try { if ((k._cs && k._cs.size) || (k._ce && k._ce.size) || k.querySelector('.cs-serit')) csBoya(k); } catch (e) { /* yok */ } return r; }; }
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-cs]'), k = b && b.closest('.hr-alan'); if (!k) return; const is = b.dataset.cs;
+  if (is === 'bitir') csTemizle(k); else if (is === 'sil') csEsyaSil(k); else if (is === 'kutuEsya') { csEkle(k, k._cek || []); k._cek = null; csBoya(k); }
+  else if (is === 'kilit') { const L = csEs(k), v = !L.every(x => x.kl); csEsyaKilit(L, v); csBoya(k); gaBilgi(v ? '🔒 Kilitlendi: sürüklenmez, silinmez' : '🔓 Kilit açıldı'); }
+});
+document.addEventListener('keydown', e => { const k = HR.dmKok; if (!k || !((k._cs && k._cs.size) || csEs(k).length)) return; if (e.key === 'Escape') { csTemizle(k); return; }
+  if ((e.key === 'Delete' || e.key === 'Backspace') && csEs(k).length && !k._suruk && k.offsetWidth && document.getElementById('modal').hidden && !(e.target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))) { e.preventDefault(); csEsyaSil(k); } });
 if (typeof hxBas === 'function') {
   const _bs = hxBas;
   hxBas = function (k, e) {
     if (!hxDmMi(k) || (k._mod || '') !== '' || (typeof HR !== 'undefined' && (HR.sablon || HR.arac)) || !k._d || !k._g || (e.pointerType === 'mouse' && e.button !== 0)) return _bs.apply(this, arguments);
     if (e.target.closest && e.target.closest('.hx-arac, .hx-panel, .hv-rozet, .hr-zoom, .hr-esya-arac, .cs-serit')) return _bs.apply(this, arguments);
     const S = csSet(k); const d = k._d; const el = e.target.closest && e.target.closest('.hr-jetonlar .hr-jeton'); const j = el && d.jetonlar[+el.dataset.i];
+    const esEl = !el && e.target.closest && e.target.closest('.hr-esyalar .hr-esya'), es = esEl && (hrDm().esyalar || [])[+esEl.dataset.hxe], E = csEset(k);
     const h = Math.max(10, +d.hucre || 50), ox = +d.ox || 0, oy = +d.oy || 0;
     if (e.shiftKey && j && j.kat2) return true;
     if (e.shiftKey && j) { e.preventDefault(); if (S.has(j.ad)) S.delete(j.ad); else S.add(j.ad); csBoya(k); return true; }
     if (e.shiftKey && !j) {
       { const [px, py] = hrSahneNokta(k, e); if (dvYakin(dvDm(), (px - ox) / h, (py - oy) / h, 0.3, true)) return _bs.apply(this, arguments); } // Shift + kapı: kilitle
       e.preventDefault();
-      const [ax, ay] = hrSahneNokta(k, e); const on = document.createElement('div'); on.className = 'cs-kutu'; k.querySelector('.hr-jetonlar').appendChild(on);
+      const [ax, ay] = hrSahneNokta(k, e), b0 = [e.clientX, e.clientY]; const on = document.createElement('div'); on.className = 'cs-kutu'; k.querySelector('.hr-jetonlar').appendChild(on);
       let bx = ax, by = ay;
       const ciz = () => Object.assign(on.style, { left: Math.min(ax, bx) + 'px', top: Math.min(ay, by) + 'px', width: Math.abs(bx - ax) + 'px', height: Math.abs(by - ay) + 'px' });
       ciz();
       const hr = ev => { [bx, by] = hrSahneNokta(k, ev); ciz(); };
-      const son = () => {
+      const son = ev => {
         window.removeEventListener('pointermove', hr); window.removeEventListener('pointerup', son); window.removeEventListener('pointercancel', son); on.remove();
+        if (ev.type === 'pointercancel') return;
+        if (Math.hypot(ev.clientX - b0[0], ev.clientY - b0[1]) < 5) { if (!es) return; if (E.has(es.id)) E.delete(es.id); else csEkle(k, [es.id]); hrDmYenile(); csBoya(k); return; }
         const x0 = Math.min(ax, bx), x1 = Math.max(ax, bx), y0 = Math.min(ay, by), y1 = Math.max(ay, by);
         d.jetonlar.forEach(t => { if (t.kat2) return; const o = agOrta(t, agT(d)); const cx = ox + o[0] * h, cy = oy + o[1] * h; if (cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1) S.add(t.ad); });
+        /* kutudaki eşyalar: jeton varsa şeritte önerilir, yoksa seçilir; kilitliler yalnızca başka eşya yoksa */
+        const ic = (hrDm().esyalar || []).filter(x => { const q = agEsya(x, agT(d)), cx = ox + (q[0] + q[2] / 2) * h, cy = oy + (q[1] + q[3] / 2) * h; return cx >= x0 && cx <= x1 && cy >= y0 && cy <= y1; }), acik = ic.filter(x => !x.kl), ids = (acik.length ? acik : ic).map(x => x.id);
+        if (S.size) k._cek = ids; else if (ids.length) { csEkle(k, ids); hrDmYenile(); }
         csBoya(k);
       };
       window.addEventListener('pointermove', hr); window.addEventListener('pointerup', son); window.addEventListener('pointercancel', son);
       return true;
     }
-    if (!j || S.size < 2 || !S.has(j.ad)) { if (!j && S.size && !e.shiftKey) { S.clear(); csBoya(k); } return _bs.apply(this, arguments); }
+    const EL = csEs(k), secili = j ? S.has(j.ad) : !!es && E.has(es.id);
+    if (!secili || S.size + EL.length < 2) { if (!j && (S.size || EL.length)) csTemizle(k); return _bs.apply(this, arguments); }
     /* grup taşıma */
     e.preventDefault();
-    const grup = d.jetonlar.filter(t => S.has(t.ad) && !t.kilit); if (!grup.length) { gaBilgi('🔒 Seçili jetonlar kilitli.'); return true; } const els = new Map();
+    const a = j || es, grup = d.jetonlar.filter(t => S.has(t.ad) && !t.kilit), eg = EL.filter(x => !x.kl).map(x => ({ x: x.x, y: x.y, o: x })), hep = [...grup, ...eg]; if (!hep.length) { gaBilgi('🔒 Seçilenler kilitli.'); return true; } const a0 = { x: a.x, y: a.y }; const els = new Map();
     k.querySelectorAll('.hr-jetonlar .hr-jeton').forEach(x => { const t = d.jetonlar[+x.dataset.i]; if (t && grup.includes(t)) els.set(t.ad, x); });
-    const [sx, sy] = hrSahneNokta(k, e), T = agT(d), hedef = t => (T ? agOtele(t.x, t.y, j.x, j.y, j.x + dx, j.y + dy, T) : [t.x + dx, t.y + dy]);
+    const [sx, sy] = hrSahneNokta(k, e), T = agT(d), hedef = t => (T ? agOtele(t.x, t.y, a0.x, a0.y, a0.x + dx, a0.y + dy, T) : [t.x + dx, t.y + dy]);
     const [maxX, maxY] = agBoyut(d, true);
     let dx = 0, dy = 0, oynadi = false; const bas = [e.clientX, e.clientY];
     const hr = ev => {
       if (!oynadi && Math.hypot(ev.clientX - bas[0], ev.clientY - bas[1]) < 4) return; oynadi = true; k._suruk = true;
-      const [px, py] = hrSahneNokta(k, ev); if (T) { const q = agSol(j, T), c = agYerles(q[0] + (px - sx) / h, q[1] + (py - sy) / h, j.boy || 1, T), e0 = [dx, dy]; dx = c[0] - j.x; dy = c[1] - j.y; if (grup.some(t => { const m = hedef(t); return m[0] < 0 || m[1] < 0 || m[0] + (t.boy || 1) > maxX || m[1] + (t.boy || 1) > maxY; })) [dx, dy] = e0; }
+      const [px, py] = hrSahneNokta(k, ev); if (T) { const q = j ? agSol(j, T) : agM(a0.x, a0.y, T), c = j ? agYerles(q[0] + (px - sx) / h, q[1] + (py - sy) / h, j.boy || 1, T) : agH(q[0] + (px - sx) / h, q[1] + (py - sy) / h, T), e0 = [dx, dy]; dx = c[0] - a0.x; dy = c[1] - a0.y; if (hep.some(t => { const m = hedef(t); return m[0] < 0 || m[1] < 0 || m[0] + (t.boy || 1) > maxX || m[1] + (t.boy || 1) > maxY; })) [dx, dy] = e0; }
       else { dx = Math.round((px - sx) / h); dy = Math.round((py - sy) / h); }
-      if (!T) dx = Math.max(dx, -Math.min(...grup.map(t => t.x))); if (!T) dy = Math.max(dy, -Math.min(...grup.map(t => t.y)));
-      if (!T) dx = Math.min(dx, Math.min(...grup.map(t => maxX - (t.boy || 1) - t.x))); if (!T) dy = Math.min(dy, Math.min(...grup.map(t => maxY - (t.boy || 1) - t.y)));
+      if (!T) { dx = Math.max(dx, -Math.max(0, Math.min(...hep.map(t => t.x)))); dy = Math.max(dy, -Math.max(0, Math.min(...hep.map(t => t.y)))); dx = Math.min(dx, Math.max(0, Math.min(...hep.map(t => maxX - (t.boy || 1) - t.x)))); dy = Math.min(dy, Math.max(0, Math.min(...hep.map(t => maxY - (t.boy || 1) - t.y)))); }
       grup.forEach(t => { const x = els.get(t.ad); if (x) { x.classList.add('suruk'); const m = hedef(t), q = agSol({ x: m[0], y: m[1], boy: t.boy }, T); x.style.left = (ox + q[0] * h) + 'px'; x.style.top = (oy + q[1] * h) + 'px'; } });
-      const o = k.querySelector('.hr-olcu'); if (o) { const r = hrRect(k); o.hidden = false; o.classList.remove('asim'); o.textContent = `${grup.length} jeton · ${agU(j.x, j.y, j.x + dx, j.y + dy, T) * 5} ft`; o.style.left = ((ev.clientX - r.left) / r.o + 16) + 'px'; o.style.top = ((ev.clientY - r.top) / r.o + 12) + 'px'; }
+      if (eg.length) { const HE = hrDm().esyalar; eg.forEach(t => { const x = k.querySelector(`.hr-esyalar .hr-esya[data-hxe="${HE.indexOf(t.o)}"]`); if (!x) return; const m = hedef(t), q = agEsya({ x: m[0], y: m[1], w: t.o.w, h: t.o.h }, T); x.style.left = (ox + q[0] * h) + 'px'; x.style.top = (oy + q[1] * h) + 'px'; }); }
+      const o = k.querySelector('.hr-olcu'); if (o) { const r = hrRect(k); o.hidden = false; o.classList.remove('asim'); o.textContent = `${[grup.length && grup.length + ' jeton', eg.length && eg.length + ' eşya'].filter(Boolean).join(', ')} · ${agU(a0.x, a0.y, a0.x + dx, a0.y + dy, T) * 5} ft`; o.style.left = ((ev.clientX - r.left) / r.o + 16) + 'px'; o.style.top = ((ev.clientY - r.top) / r.o + 12) + 'px'; }
     };
     const son = ev => {
       window.removeEventListener('pointermove', hr); window.removeEventListener('pointerup', son); window.removeEventListener('pointercancel', son);
       k._suruk = false; const o = k.querySelector('.hr-olcu'); if (o) o.hidden = true;
-      if (ev.type === 'pointercancel') { hrJetonCiz(k); return; }
-      if (!oynadi) { S.delete(j.ad); csBoya(k); return; }
-      if (dx || dy) { const H = hrDm(); const Y = grup.map(hedef); grup.forEach((t, i) => { H.konum[t.ad] = Y[i]; [t.x, t.y] = Y[i]; }); dmKaydet(); if (typeof hrDmYenile === 'function') hrDmYenile(); }
+      if (ev.type === 'pointercancel') { hrDmYenile(); hrJetonCiz(k); return; }
+      if (!oynadi) { if (j) S.delete(j.ad); else E.delete(es.id); csBoya(k); return; }
+      if (dx || dy) { const H = hrDm(); const Y = grup.map(hedef); grup.forEach((t, i) => { H.konum[t.ad] = Y[i]; [t.x, t.y] = Y[i]; }); eg.map(hedef).forEach((m, i) => { [eg[i].o.x, eg[i].o.y] = m; }); dmKaydet(); if (typeof hrDmYenile === 'function') hrDmYenile(); }
       hrJetonCiz(k);
     };
     window.addEventListener('pointermove', hr); window.addEventListener('pointerup', son); window.addEventListener('pointercancel', son);

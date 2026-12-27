@@ -136,7 +136,7 @@ function ktGorulen(K, bakan, L, anahtar) {
 function ktResim(id) { if (id === (dm.sahneAktif || '')) return SH.icinde ? SH.ana.r : HR.resim; const s = shListe().find(x => x.id === id); return (s && s.g && GR.depo[s.g]) || ''; }
 function ktTasinir(j, dmMi) {
   if (dmMi) return Object.assign({}, j);
-  const o = { ad: j.ad, x: j.x, y: j.y, boy: j.boy, oyuncu: j.oyuncu, esId: j.esId, sirada: !!j.sirada, dustu: !!j.dustu, durumlar: j.durumlar, can: dm.esCanGoster || j.yoldas ? j.can : null }; if (j.yoldas) Object.assign(o, { yoldas: true, sahip: j.sahip, yi: j.yi });
+  const o = { ad: j.ad, x: j.x, y: j.y, boy: j.boy, oyuncu: j.oyuncu, esId: j.esId, sirada: !!j.sirada, dustu: !!j.dustu, durumlar: j.durumlar, can: dm.esCanGoster || j.yoldas ? j.can : null }; if (j.yoldas) Object.assign(o, { yoldas: true, sahip: j.sahip, yi: j.yi }); if (j.npc) o.npc = true;
   const g = j.resim ? hxPaylas(j.resim) : ''; if (g) o.g = g; else if (j.jr) o.jr = j.jr; return o;
 }
 function ktEkle(d, dmMi) {
@@ -179,7 +179,7 @@ function ktEkle(d, dmMi) {
 }
 
 /* ======================= üst görseller: çatı ve ağaç tepesi ======================= */
-/* H.ustler = [{ id, g: görsel, x, y, w, h (kare), r: 0-3, tur: 'cati' | 'agac', gizli }] */
+/* H.ustler = [{ id, g: görsel, x, y, w, h (kare), r: 0-3, tur: 'cati' | 'agac', gizli, uz: sis altındayken de görünür }] */
 const KT_UST = { cati: ['🏠', 'Çatı', 'Altına biri girince o grup için açılır, silik izi kalır; çatı kapalıyken içeridekiler oyunculara gönderilmez.'], agac: ['🌳', 'Ağaç tepesi', 'Altından geçenin çevresinde 15 ft açılır.'] };
 function ktMaske(g, veri) { // görselin dolu yerleri: 24×24
   const e = KT.maske.get(g); if (e || !veri) return e && e.d ? e.d : null; KT.maske.set(g, {}); const im = new Image();
@@ -193,7 +193,7 @@ function ktUstVeri(H, d, dmMi) {
   const L = (H.ustler || []).filter(u => u && u.g && (dmMi || !u.gizli)); if (!L.length) return; const kisi = dmMi ? '' : hsKisi(H);
   const J = hrDmJetonlar(), P = J.filter(j => (j.oyuncu || j.yoldas) && (!kisi || hsKimlik(j) === kisi)); const o = [];
   L.forEach(u => {
-    const v = GR.depo[u.g] || '', M = ktMaske(u.g, v), al = P.filter(j => ktAltinda(u, j, M)); const kx = Math.max(0, u.x - 1), ky = Math.max(0, u.y - 1), kw = u.x + u.w + 1 - kx, kh = u.y + u.h + 1 - ky; if (!dmMi && H.sis && !hsAlanAcik(H, ...(agT(H) ? agAralik(kx, ky, kw, kh, agT(H)) : [Math.floor(kx), Math.floor(ky), Math.ceil(kw), Math.ceil(kh)]))) return;
+    const v = GR.depo[u.g] || '', M = ktMaske(u.g, v), al = P.filter(j => ktAltinda(u, j, M)); const kx = Math.max(0, u.x - 1), ky = Math.max(0, u.y - 1), kw = u.x + u.w + 1 - kx, kh = u.y + u.h + 1 - ky; if (!dmMi && H.sis && !(u.uz && u.tur !== 'agac') && !hsAlanAcik(H, ...(agT(H) ? agAralik(kx, ky, kw, kh, agT(H)) : [Math.floor(kx), Math.floor(ky), Math.ceil(kw), Math.ceil(kh)]))) return;
     const y = { id: u.id, g: u.g, x: u.x, y: u.y, w: u.w, h: u.h, r: u.r || 0, tur: u.tur }; if (v && !dmMi) HX.paylas[u.g] = v; if (dmMi && u.gizli) y.gizli = true;
     if (u.tur === 'agac') { if (al.length) y.d = al.slice(0, 8).map(j => agOrta(j, agT(H))); }
     else if (al.length) y.a = 1; else if (!dmMi) d.jetonlar = d.jetonlar.filter(j => j.kat2 || (j.oyuncu || j.yoldas) && (!kisi || hsKimlik(j) === kisi) || !ktAltinda(u, j, M));
@@ -207,7 +207,8 @@ if (KT_DM) {
   GA_ALAN.push('bosluk', 'ic', 'altKat', 'yuksek', 'ustler', 'jetonAura');
   { const _dj = hrDmJetonlar; hrDmJetonlar = function () { const L = _dj.apply(this, arguments), Y = hrDm().yuksek; if (Y) L.forEach(j => { if (j.ad in Y) { j.z = +Y[j.ad] || 0; j.ucar = true; } }); return L; }; }
   { const _dv = hrDmVeri; hrDmVeri = function () { return ktEkle(_dv.apply(this, arguments), true); }; }
-  { const _hg = haritaGorunum; haritaGorunum = function () { const a = arguments, t = this; return shYayinIle(() => ktEkle(_hg.apply(t, a), false)); }; }
+  const YU = new Map(); const yuEkle = d => { const H = hrDm(), bu = shBu(); if (d) (d.jetonlar || []).forEach(j => { if (!(j.oyuncu || j.yoldas) || j.kat2) return; const a = bu + '|' + j.ad, e = YU.get(a); if (!e || e.x !== j.x || e.y !== j.y) { if (YU.size > 300) YU.clear(); const y = e ? jyBul(H, [e.x, e.y], [j.x, j.y]) : []; YU.set(a, { x: j.x, y: j.y, yol: y.length > 1 ? [[e.x, e.y], ...y] : null }); } const y = YU.get(a).yol; if (y) j.yol = y; }); return d; };
+  { const _hg = haritaGorunum; haritaGorunum = function () { const a = arguments, t = this; return shYayinIle(() => yuEkle(ktEkle(_hg.apply(t, a), false))); }; }
   /* ayrı katlardaki iki jeton arası */
   { const _du = dmUzaklik; dmUzaklik = function (a, b) {
     const u = _du.apply(this, arguments); if (u != null || !dmHaritali()) return u; const K = ktKatlar(shBu()); if (K.length < 2) return u;
@@ -280,7 +281,7 @@ function ktUstCiz(k) {
     Object.assign(im.style, { width: (yan ? Hh : W) + 'px', height: (yan ? W : Hh) + 'px', transform: `translate(-50%,-50%) rotate(${don * 90}deg)` });
     const D = (Array.isArray(u.d) ? u.d : []).slice(0, 8), m = D.map(c => { const x = (c[0] - u.x) * h, y = (c[1] - u.y) * h; return `radial-gradient(circle ${3 * h}px at ${x}px ${y}px, rgba(0,0,0,.12) 60%, #000 100%)`; }).join(','); e.style.maskImage = m; e.style.webkitMaskImage = m; e.style.maskComposite = D.length > 1 ? 'intersect' : ''; if (D.length > 1) e.style.webkitMaskComposite = 'source-in';
     e.style.clipPath = !dmMi && u.tur === 'agac' && d.sis && typeof d.sis.b === 'string' ? `path('${ktSisYol(d.sis, u, h)}')` : '';
-    let t = e.querySelector('.kt-tut'); if (duz && KT.sec === u.id) { if (!t) e.insertAdjacentHTML('beforeend', '<b class="kt-tut" title="Boyutlandır"></b>'); } else if (t) t.remove();
+    let t = e.querySelector('.kt-tut'); if (duz && KT.sec === u.id) { if (!t) e.insertAdjacentHTML('beforeend', '<b class="kt-tut en" title="Genişliği değiştir"></b><b class="kt-tut boy" title="Yüksekliği değiştir"></b><b class="kt-tut" title="Enine ve boyuna boyutlandır (Shift: oranı koru)"></b>'); } else if (t) e.querySelectorAll('.kt-tut').forEach(b => b.remove());
     el.appendChild(e);
   });
   eski.forEach((e, id) => { if (!yeni.has(id)) e.remove(); });
@@ -564,7 +565,8 @@ function ktUstPanel() {
     <div class="hx-p-sat"><label class="dugme kucuk ana">＋ Kendi görselinizi ekleyin<input type="file" accept="image/png,image/webp,image/*" multiple data-kt-ust hidden></label></div>${ktHazirHTML()}
     ${L.length ? `<div class="kt-ustliste">${L.map(u => `<button type="button" class="dugme kucuk${u === s ? ' ana' : ''}" data-kt-usec="${u.id}">${KT_UST[u.tur === 'agac' ? 'agac' : 'cati'][0]} ${esc(u.ad || 'Görsel')}</button>`).join('')}</div>` : ''}
     ${s ? `<div class="hx-p-sat">${Object.entries(KT_UST).map(([v, [i, a, t]]) => `<button type="button" class="dugme kucuk${(s.tur === 'agac' ? 'agac' : 'cati') === v ? ' ana' : ''}" data-kt-utur="${v}" title="${t}">${i} ${a}</button>`).join('')}</div><p class="hx-p-not">${KT_UST[s.tur === 'agac' ? 'agac' : 'cati'][2]}</p>
-    <div class="hx-p-sat"><button type="button" class="dugme kucuk" data-kt-uis="don">⟳ Döndür</button><button type="button" class="dugme kucuk" data-kt-uis="yay">⤢ Haritaya yay</button><button type="button" class="dugme kucuk" data-kt-uis="gizle">${s.gizli ? '👁 Oyunculara göster' : '🚫 Gizle'}</button><button type="button" class="dugme kucuk" data-kt-uis="sil">🗑 Sil</button></div><p class="hx-p-not">Haritada sürükleyerek taşıyın, köşesinden boyutlandırın.</p>` : ''}`;
+    ${s.tur === 'agac' ? '' : `<div class="hx-p-sat"><button type="button" class="dugme kucuk${s.uz ? ' ana' : ''}" data-kt-uis="uz" aria-pressed="${!!s.uz}" title="Savaş sisi açıkken oyuncular bu çatıyı dışarıdan görür">${s.uz ? '✔' : '👁'} Uzaktan görünsün</button></div><p class="hx-p-not">${s.uz ? 'Oyuncular çatıyı sisin üstünde, dışarıdan görür; içi kapalı kalır.' : 'Oyuncular çatıyı ancak yanına varınca görür; o ana dek üstünde sis vardır.'}</p>`}
+    <div class="hx-p-sat"><button type="button" class="dugme kucuk" data-kt-uis="don">⟳ Döndür</button><button type="button" class="dugme kucuk" data-kt-uis="yay">⤢ Haritaya yay</button><button type="button" class="dugme kucuk" data-kt-uis="gizle">${s.gizli ? '👁 Oyunculara göster' : '🚫 Gizle'}</button><button type="button" class="dugme kucuk" data-kt-uis="sil">🗑 Sil</button></div><p class="hx-p-not">Haritada sürükleyerek taşıyın. Mavi tutamaçlar: köşe enine ve boyuna, sağ kenar genişliği, alt kenar yüksekliği değiştirir. Shift oranı korur.</p>` : ''}`;
 }
 function ktUstOku(f, sinir) {
   return new Promise((ok, red) => { const r = new FileReader(); r.onerror = () => red(new Error('okunamadı')); r.onload = () => { const im = new Image(); im.onerror = () => red(new Error('açılamadı')); im.onload = () => {
@@ -574,7 +576,7 @@ async function ktUstEkle(L) {
   const H = hrDm(), h = Math.max(10, +H.hucre || 50), [W, Hh] = hrSahneBoyut(H); H.ustler = H.ustler || [];
   for (const f of L) {
     try {
-      if (H.ustler.length >= 60) { alert('En fazla 60 üst görsel konabilir.'); break; } const o = await ktUstOku(f), g = grEkle(o.v); if (!g) throw new Error('kaydedilemedi'); const u = { id: hxYeniId(), g, ad: f.name.replace(/\.[^.]+$/, '').slice(0, 40), x: 1, y: 1, w: 4, h: 4, r: 0, tur: /tree|agac|ağaç|foliage|canopy|leaves|branch/i.test(f.name) ? 'agac' : 'cati' };
+      if (H.ustler.length >= 60) { alert('En fazla 60 üst görsel konabilir.'); break; } const o = await ktUstOku(f), g = grEkle(o.v); if (!g) throw new Error('kaydedilemedi'); const u = { id: hxYeniId(), g, ad: f.name.replace(/\.[^.]+$/, '').slice(0, 40), x: 1, y: 1, w: 4, h: 4, r: 0, tur: /tree|agac|ağaç|foliage|canopy|leaves|branch/i.test(f.name) ? 'agac' : 'cati', uz: 1 };
       const e = /(?<!\d)(\d{1,3})\s*[x×]\s*(\d{1,3})(?!\d)/i.exec(f.name); if (H.resimId && Math.abs(o.w / o.h / (W / Hh) - 1) < 0.02 && Math.max(o.w, o.h) > 1200) Object.assign(u, { x: -(+H.ox || 0) / h, y: -(+H.oy || 0) / h, w: W / h, h: Hh / h }); else if (e && Math.abs(o.w / o.h / (e[1] / e[2]) - 1) < 0.05) Object.assign(u, { w: +e[1], h: +e[2] }); else u.h = Math.max(0.5, Math.round(4 * o.h / o.w * 10) / 10);
       ['x', 'y', 'w', 'h'].forEach(a => { u[a] = Math.round(u[a] * 1000) / 1000; }); H.ustler.push(u); KT.sec = u.id;
     } catch (er) { alert(`${f.name}: görsel ${er.message}.`); }
@@ -655,7 +657,7 @@ if (KT_DM) {
     const s = (H.ustler || []).find(u => u.id === KT.sec);
     if (D.ktUtur && s) { s.tur = D.ktUtur; dmKaydet(); hrDmYenile(); return; }
     if (D.ktUis && s) {
-      if (D.ktUis === 'sil') { H.ustler = H.ustler.filter(u => u !== s); KT.sec = ''; } else if (D.ktUis === 'gizle') s.gizli = !s.gizli; else if (D.ktUis === 'don') { s.r = ((s.r || 0) + 1) % 4; [s.w, s.h] = [s.h, s.w]; }
+      if (D.ktUis === 'sil') { H.ustler = H.ustler.filter(u => u !== s); KT.sec = ''; } else if (D.ktUis === 'gizle') s.gizli = !s.gizli; else if (D.ktUis === 'uz') s.uz = s.uz ? 0 : 1; else if (D.ktUis === 'don') { s.r = ((s.r || 0) + 1) % 4; [s.w, s.h] = [s.h, s.w]; }
       else { const h = Math.max(10, +H.hucre || 50), [W, Hh] = hrSahneBoyut(H); Object.assign(s, { x: -(+H.ox || 0) / h, y: -(+H.oy || 0) / h, w: W / h, h: Hh / h, r: 0 }); } dmKaydet(); hrDmYenile(); return;
     }
     if (D.ktUy) {
@@ -678,8 +680,8 @@ if (KT_DM) {
     const m = k._mod || ''; if (!hxDmMi(k) || !/^kt/.test(m) || !k._g || !k._d || (e.target.closest && e.target.closest('.hx-arac, .hx-panel, .hv-rozet, .hr-zoom, .hr-esya-arac, .kt-katlar, .kt-serit'))) return _hb.apply(this, arguments); if (e.pointerType === 'mouse' && e.button !== 0) return false;
     const H = hrDm(), d = k._d, h = Math.max(10, +d.hucre || 50), ox = +d.ox || 0, oy = +d.oy || 0; const dinle = (f, bit) => { const son = ev => { removeEventListener('pointermove', f); removeEventListener('pointerup', son); removeEventListener('pointercancel', son); bit(ev); }; addEventListener('pointermove', f); addEventListener('pointerup', son); addEventListener('pointercancel', son); };
     if (m === 'ktUst') {
-      const el = e.target.closest && e.target.closest('.kt-ust'); if (!el) return false; const u = (H.ustler || []).find(z => z.id === el.dataset.u); if (!u) return false; e.preventDefault(); const tut = e.target.classList.contains('kt-tut'), [sx, sy] = hrSahneNokta(k, e), i = Object.assign({}, u); let o = false; if (KT.sec !== u.id) { KT.sec = u.id; hrDmYenile(); }
-      dinle(ev => { const [px, py] = hrSahneNokta(k, ev), dx = (px - sx) / h, dy = (py - sy) / h, y = v => ev.altKey ? Math.round(v * 100) / 100 : Math.round(v * 4) / 4; if (!o && Math.hypot(px - sx, py - sy) * k._g.z < 4) return; o = true; if (tut) { const q = Math.max(0.5, y(i.w + dx)); u.h = Math.round(q * i.h / i.w * 1000) / 1000; u.w = q; } else { u.x = y(i.x + dx); u.y = y(i.y + dy); } ktUstCiz(Object.assign(k, { _d: Object.assign({}, k._d, { ustler: (H.ustler || []) }) })); }, ev => { if (ev.type === 'pointercancel') Object.assign(u, i); if (o) dmKaydet(); hrDmYenile(); }); return true;
+      const el = e.target.closest && e.target.closest('.kt-ust'); if (!el) return false; const u = (H.ustler || []).find(z => z.id === el.dataset.u); if (!u) return false; e.preventDefault(); const tk = e.target.classList, tut = tk.contains('kt-tut'), en = !tk.contains('boy'), boy = !tk.contains('en'), [sx, sy] = hrSahneNokta(k, e), i = Object.assign({}, u); let o = false; if (KT.sec !== u.id) { KT.sec = u.id; hrDmYenile(); }
+      dinle(ev => { const [px, py] = hrSahneNokta(k, ev), dx = (px - sx) / h, dy = (py - sy) / h, y = v => ev.altKey ? Math.round(v * 100) / 100 : Math.round(v * 4) / 4; if (!o && Math.hypot(px - sx, py - sy) * k._g.z < 4) return; o = true; KT.tasi = true; if (tut) { if (en) u.w = Math.max(0.5, y(i.w + dx)); if (boy) u.h = Math.max(0.5, y(i.h + dy)); if (ev.shiftKey) { if (en) u.h = Math.round(u.w * i.h / i.w * 1000) / 1000; else u.w = Math.round(u.h * i.w / i.h * 1000) / 1000; } } else { u.x = y(i.x + dx); u.y = y(i.y + dy); } ktUstCiz(Object.assign(k, { _d: Object.assign({}, k._d, { ustler: (H.ustler || []) }) })); }, ev => { KT.tasi = false; if (ev.type === 'pointercancel') Object.assign(u, i); if (o) dmKaydet(); hrDmYenile(); }); return true;
     }
     if (m === 'ktHedef' || m === 'ktIsin') return typeof blHaritaTik === 'function' ? blHaritaTik(k, e, m) : false;
     if (m === 'ktHiza') { if (!H.altKat) return false; e.preventDefault(); const [sx, sy] = hrSahneNokta(k, e), x = H.altKat.dx || 0, y = H.altKat.dy || 0; dinle(ev => { const [px, py] = hrSahneNokta(k, ev), q = agKayBirim((px - sx) / h, (py - sy) / h, agT(H)), a = x + q[0], b = y + q[1]; if (a === H.altKat.dx && b === H.altKat.dy) return; H.altKat.dx = a; H.altKat.dy = b; hrDmYenile(); }, ev => { if (ev.type === 'pointercancel') { H.altKat.dx = x; H.altKat.dy = y; } dmKaydet(); hrDmYenile(); }); return true; }

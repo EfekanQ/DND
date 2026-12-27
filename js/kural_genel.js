@@ -122,7 +122,7 @@ if (!KR_DM) {
       const ft = agU(t.x, t.y, x, y, agT()) * 5, ger = ft * (gnO(c).durumlar || []).includes('Yerde') + ft + zor;
       if (ekoKalanFt(c) < ger) { ekoUyar(`🪨 Zorlu arazi: bu yol ${ger} ft hareket ister, ${ekoKalanFt(c)} ft kaldı.`); hrOyYenile(); return undefined; }
     }
-    const r = _b.apply(this, arguments); if (zor) { const E = ekoAl(c); E.ft = (E.ft || 0) + zor; ekoKaydet(c); } return r;
+    const r = _b.apply(this, arguments); if (zor && ekoSavasta()) { const E = ekoAl(c); E.ft = (E.ft || 0) + zor; ekoKaydet(c); } return r;
   }; }
 
   /* ---- isabetten sonra: hünerler, temel zehir */
