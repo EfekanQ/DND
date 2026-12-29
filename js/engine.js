@@ -109,8 +109,9 @@ function hesapla(ch) {
   s.huner = huner;
   s.buyuluEsyalar = (ch.buyuluEsyalar || []).map(buyuluEtki);
   s.takili = (ch.takili || []).map(ad => ozKendi(ad)).filter(x => x && x.t === 'taki'); // kendi takıların (icerik.js)
-  const etkin = [...s.buyuluEsyalar.filter(e => !e.bagGerek || e.bag), ...s.takili.map(x => ({ tur: 'taki', ad: x.ad, bonus: 0, zs: x.zsN || 0, kurtarma: x.krt || 0, buyuAtak: x.byu || 0, yetArti: x.yet || {} }))];
-  const taTop = k => s.takili.reduce((t, x) => t + (x[k] || 0), 0), kalkanOz = ch.kalkan && ozKendi(ch.kalkanOz);
+  const bonusL = [...s.takili, ...iksirL(ch)]; // içilen iksirler de takı gibi bonus verir
+  const etkin = [...s.buyuluEsyalar.filter(e => !e.bagGerek || e.bag), ...bonusL.map(x => ({ tur: 'taki', ad: x.ad, bonus: 0, zs: x.zsN || 0, kurtarma: 0, buyuAtak: x.byu || 0, yetArti: x.yet || {} }))];
+  const taTop = k => bonusL.reduce((t, x) => t + (x[k] || 0), 0), kalkanOz = ch.kalkan && ozKendi(ch.kalkanOz);
   s.kalkanArti = (kalkanOz && kalkanOz.t === 'kalkan' && kalkanOz.art) || 0;
   const bagli = s.buyuluEsyalar.filter(e => e.bagGerek && e.bag).length + s.takili.filter(x => x.bag).length;
   if (bagli > 3) s.uyarilar.push(`${bagli} eşyaya bağlanılmış; en fazla 3 eşyaya bağlanılabilir.`);
@@ -204,7 +205,7 @@ function hesapla(ch) {
   s.hunerler.forEach(h => { if (h.anahtar === 'resilient' && h.yet) s.kurtarmaP.add(h.yet); });
   const esyaKurtarma = etkin.reduce((t, e) => t + (e.kurtarma || 0), 0);
   s.kurtarma = {};
-  YETENEKLER.forEach(y => (s.kurtarma[y] = s.mod[y] + (s.kurtarmaP.has(y) ? s.pb : 0) + esyaKurtarma));
+  YETENEKLER.forEach(y => (s.kurtarma[y] = s.mod[y] + (s.kurtarmaP.has(y) ? s.pb : 0) + esyaKurtarma + bonusL.reduce((t, x) => t + (icCokVar(x.krtY || 'hepsi', y) ? x.krt || 0 : 0), 0)));
 
   /* ---- beceriler */
   const kaynak = {}; // beceri -> [kaynak adları]
@@ -270,7 +271,7 @@ function hesapla(ch) {
       if (L('druid') && sc('ilkelDuzen', 'bilge') && (b === 'arcana' || b === 'nature')) bonus += bil;
       if (altVar('ranger', 'feywanderer') && y === 'CHA') bonus += bil;
     }
-    s.beceri[b] = { bonus: bonus + s.takili.reduce((t, x) => t + (x.bec === b ? x.becN : 0), 0), uzman, uzmanlik: uzm.has(b) && uzman };
+    s.beceri[b] = { bonus: bonus + bonusL.reduce((t, x) => t + (icCokVar(x.bec, b) ? x.becN || 0 : 0), 0), uzman, uzmanlik: uzm.has(b) && uzman };
   });
   s.pasifAlgi = 10 + s.beceri.perception.bonus;
   s.pasifSezgi = 10 + s.beceri.insight.bonus;

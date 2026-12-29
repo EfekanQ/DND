@@ -805,3 +805,4 @@ body.onizleme #es-serit [data-es="masa"], body.onizleme #es-serit .es-masa { dis
 .en-kutu { margin-top: 10px; } .en-kutu .modal-metin { overflow-wrap: anywhere; margin: 0 0 10px; } .en-al { display: block; font-size: 13px; } .en-al textarea { display: block; width: 100%; box-sizing: border-box; margin: 5px 0 8px; font-size: 14px; line-height: 1.45; } .en-alt { display: flex; gap: 8px; }
 .en-kutu .ic-izgara { margin: 8px 0 10px; } .en-ayr { margin: 0 0 10px; } .en-ayr summary { cursor: pointer; font-size: 13px; } .ic-izgara.ic-dar { grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); } .ic-izgara input[type="number"] { width: 100%; box-sizing: border-box; }
 .en-kul { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 14px; } .s-kul { opacity: .75; }
+.ic-cok { margin: 0 0 12px; } .ic-cok > label:first-child, .ic-cok > .alan { max-width: 200px; } .ic-cok .ic-sinif { margin-top: 6px; }

@@ -82,6 +82,22 @@ const EN_NOT = { silah: 'Kuşanınca saldırılarına eklenir.', zirh: 'Kuşanı
     return `${son}${kal}<div class="en-kutu" data-en="${esc(metin)}">${n ? `<p class="modal-metin">${enMetinHTML(n)}</p>` : ''}<button type="button" class="dugme kucuk" data-en-is="ac">✎ ${T ? 'Türünü ve açıklamasını düzenle' : n ? 'Açıklamayı düzenle' : esyaBul(metin) ? 'Kendi notunu ekle' : 'Açıklama yaz'}</button></div>`;
   };
 }
+/* bonus veren iksir içildi: etki süresi dolunca, dinlenince ya da × ile kalkar; aynı iksir üst üste binmez */
+function iksirIc(c, x) {
+  if (!icBonusVar(x)) return ''; const o = c.oyun = c.oyun || {}, ad = '🧪 ' + x.ad, n = parseInt(x.sure);
+  o.etkiler = (Array.isArray(o.etkiler) ? o.etkiler : []).filter(e => e.ad !== ad).concat([{ id: tpId(), iksir: true, ad, b: icBonusAl({}, x), sure: x.sure, zar: '', turler: [], kons: false, kalanTur: n || undefined, kimden: c.ad || 'Ben', kaynakEsId: c.esId || 'ben' }]);
+  return esc(`${icBonusYazi(x)} (${x.sure === 'uzun' ? 'uzun dinlenmeye kadar' : icSureYazi(x.sure)})`);
+}
+if (typeof kaynakYenile === 'function') {
+  const _ky = kaynakYenile; kaynakYenile = function (c, s, tur) {
+    const r = _ky.apply(this, arguments), o = c && c.oyun; if (o && Array.isArray(o.etkiler)) o.etkiler = o.etkiler.filter(e => !e.iksir || (tur !== 'uzun' && !(parseInt(e.sure) <= 600))); if (o) hesapla(c); return r;
+  };
+}
+/* DAY veren iksirin etkisi bitince can yeni üst sınırı aşmaz */
+{ const _h = hesapla; hesapla = function (c) {
+  const s = _h.apply(this, arguments), o = c && c.oyun; if (!s || !o) return s;
+  const v = iksirL(c).some(b => (b.yet || {}).CON); if (o.iksirDay && !v && typeof o.hp === 'number') o.hp = Math.min(o.hp, s.hp); if (v) o.iksirDay = 1; else delete o.iksirDay; return s;
+}; }
 /* kalan kullanımı elle düzeltmek (eylem harcamaz) */
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-en-kul]'); if (!b) return; const ad = b.closest('.en-kul').dataset.en, c = enKisi(), K = c && kulBilgi(c, ad); if (!K) return;

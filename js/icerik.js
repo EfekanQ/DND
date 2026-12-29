@@ -28,18 +28,28 @@ function icTemizB(x) {
 }
 const IC_TUR = [['esya', 'Genel eşya'], ['silah', 'Silah'], ['zirh', 'Zırh'], ['kalkan', 'Kalkan'], ['taki', 'Takı / büyülü eşya'], ['iksir', 'İksir / içecek'], ['firlat', 'Fırlatılan şişe, bomba…'], ['sarf', 'Kullandıkça azalan']];
 const icSayi = (v, a, b, d) => { const n = parseInt(String(v ?? '').replace('−', '-')); return Number.isFinite(n) ? Math.max(a, Math.min(b, n)) : d; };
+/* çoklu seçim: "stealth perception" ya da "hepsi" */
+const icCok = (v, L) => { const S = String(v || '').split(' '), y = L.filter(k => S.includes(k)); return S.includes('hepsi') || y.length === L.length ? 'hepsi' : y.join(' '); };
+const icCokVar = (v, k) => { const S = String(v || '').split(' '); return S.includes('hepsi') || S.includes(k); };
+/* takının takılıyken, iksirin içince verdiği bonuslar */
+function icBonusAl(o, x) { o.yet = {}; IC_YET.forEach(([k]) => { const n = icSayi((x.yet || {})[k], -10, 20, 0); if (n) o.yet[k] = n; }); IC_TAKI.forEach(([k, , a, b]) => { const n = icSayi(x[k], a, b, 0); if (n) o[k] = n; }); const s = icCok(x.bec, Object.keys(BECERILER)), n = icSayi(x.becN, -20, 20, 0), kr = icCok(x.krtY || 'hepsi', IC_YET.map(z => z[0])); if (s && n) Object.assign(o, { bec: s, becN: n }); if (o.krt && kr && kr !== 'hepsi') o.krtY = kr; return o; }
+const icBonusVar = o => !!(Object.keys(o.yet || {}).length || o.bec || IC_TAKI.some(([k]) => o[k]));
+const icBonusYazi = x => [...IC_YET.filter(([k]) => (x.yet || {})[k]).map(([k, , a]) => `${a} ${icArti(x.yet[k])}`), ...IC_TAKI.filter(([k]) => x[k]).map(([k, a]) => `${k !== 'krt' ? a : x.krtY ? IC_YET.filter(([y]) => icCokVar(x.krtY, y)).map(z => z[2]).join(', ') + ' kurtarması' : 'tüm kurtarmalar'} ${icArti(x[k])}`), ...(x.bec ? [`${x.bec === 'hepsi' ? 'tüm beceriler' : x.bec.split(' ').map(b => BECERILER[b].ad).join(', ')} ${icArti(x.becN)}`] : [])].join(', ');
+const IC_SURE = [['10', '1 dakika (10 tur)'], ['100', '10 dakika'], ['600', '1 saat'], ['4800', '8 saat'], ['uzun', 'Uzun dinlenmeye kadar']], icSureYazi = v => (IC_SURE.find(z => z[0] === String(v)) || IC_SURE[2])[1].replace(/ \(.*/, '');
+/* içilmiş ve hâlâ süren iksirler (ch.oyun.etkiler içinde iksir: true) */
+const iksirL = c => { const L = ((c && c.oyun) || {}).etkiler; return Array.isArray(L) ? L.filter(e => e && e.iksir && e.b).map(e => Object.assign(icBonusAl({}, e.b), { ad: String(e.ad || '') })) : []; };
 /* türe özgü alanlar (silah dışı) */
 function icTurAlani(o, x) {
   if (IC_KUSAN.includes(o.t)) icSarjAl(o, x);
   if (o.t === 'zirh') Object.assign(o, { zt: icSec(x.zt, ['light', 'medium', 'heavy'], 'light'), zs: icSayi(x.zs, 8, 30, 11), guc: icSayi(x.guc, 0, 30, 0), giz: !!x.giz });
   else if (o.t === 'kalkan') o.art = icSayi(x.art, 0, 5, 0);
   else if (o.t === 'sarf') { const n = icSayi(x.kul, 1, 100, 1); if (n > 1) o.kul = n; }
-  else if (o.t === 'iksir') { o.zar = icZar(x.zar); }
+  else if (o.t === 'iksir') { o.zar = icZar(x.zar); icBonusAl(o, x); if (icBonusVar(o)) o.sure = icSec(String(x.sure), IC_SURE.map(z => z[0]), '600'); }
   else if (o.t === 'firlat') Object.assign(o, { zar: icZar(x.zar) || '1d6', tur: icSec(x.tur, IC_HASAR, 'ateş'), atis: icSayi(x.atis, 5, 300, 20) });
-  else if (o.t === 'taki') { o.yet = {}; IC_YET.forEach(([k]) => { const n = icSayi((x.yet || {})[k], -10, 20, 0); if (n) o.yet[k] = n; }); IC_TAKI.forEach(([k, , a, b]) => { const n = icSayi(x[k], a, b, 0); if (n) o[k] = n; }); const s = icSec(x.bec, Object.keys(BECERILER), ''), n = icSayi(x.becN, -20, 20, 0); if (s && n) Object.assign(o, { bec: s, becN: n }); o.bag = !!x.bag; }
+  else if (o.t === 'taki') { icBonusAl(o, x); o.bag = !!x.bag; }
   return o;
 }
-const IC_TAKI = [['zsN', 'Zırh Sınıfı', -5, 10], ['krt', 'Kurtarmalar', -10, 10], ['atk', 'Silah saldırısı', -10, 10], ['hsr', 'Silah hasarı', -10, 20], ['byu', 'Büyü saldırısı', -10, 10], ['hiz', 'Hız (ft)', -30, 60]];
+const IC_TAKI = [['zsN', 'Zırh Sınıfı', -5, 10], ['krt', 'Kurtarma', -10, 10], ['atk', 'Silah saldırısı', -10, 10], ['hsr', 'Silah hasarı', -10, 20], ['byu', 'Büyü saldırısı', -10, 10], ['hiz', 'Hız (ft)', -30, 60]];
 /* şarj ve güç: kuşanılan her türde olabilir. yen: 'uzun' | 'kisa' | 'zar' (uzun dinlenmede yenZar kadar) | 'hic' */
 const IC_KUSAN = ['silah', 'zirh', 'kalkan', 'taki'];
 const IC_YEN = [['uzun', 'Uzun dinlenmede, tümü'], ['kisa', 'Kısa dinlenmede, tümü'], ['zar', 'Uzun dinlenmede, zar kadar'], ['hic', 'Dolmaz']];
@@ -58,10 +68,10 @@ function icTurYazi(x) {
   if (x.t === 'silah') return `${x.zar}${x.art ? '+' + x.art : ''} ${x.tur} hasarı`;
   if (x.t === 'zirh') return `${ZIRH_TUR_AD[x.zt]}: ZS ${x.zs}${x.zt === 'light' ? ' + ÇEV' : x.zt === 'medium' ? ' + ÇEV (en çok 2)' : ''}${x.guc ? `, GÜÇ ${x.guc} ister` : ''}${x.giz ? ', Gizlilikte dezavantaj' : ''}`;
   if (x.t === 'kalkan') return `Takılıyken ZS +${2 + (x.art || 0)}`;
-  if (x.t === 'iksir') return x.zar ? `İçince ${x.zar} CP iyileştirir` : 'İçilir, adedi azalır';
+  if (x.t === 'iksir') return [x.zar ? `İçince ${x.zar} CP iyileştirir` : '', icBonusVar(x) ? `İçince ${x.sure === 'uzun' ? 'uzun dinlenmeye kadar' : icSureYazi(x.sure)}: ${icBonusYazi(x)}` : ''].filter(Boolean).join(' · ') || 'İçilir, adedi azalır';
   if (x.t === 'firlat') return `${x.atis} ft'e kadar fırlatılır: ${x.zar} ${x.tur} hasarı`;
   if (x.t === 'sarf') return x.kul > 1 ? `Bir tanesi ${x.kul} kullanımlık` : 'Kullandıkça adedi azalır';
-  if (x.t === 'taki') return 'Takılıyken ' + ([...IC_YET.filter(([k]) => (x.yet || {})[k]).map(([k, , a]) => `${a} ${icArti(x.yet[k])}`), ...IC_TAKI.filter(([k]) => x[k]).map(([k, a]) => `${a} ${icArti(x[k])}`), ...(x.bec ? [`${BECERILER[x.bec].ad} ${icArti(x.becN)}`] : [])].join(', ') || (x.sarj ? 'gücünü kullanabilirsin' : 'bonus vermez')) + (x.bag ? ' · bağlanma ister' : '');
+  if (x.t === 'taki') return 'Takılıyken ' + (icBonusYazi(x) || (x.sarj ? 'gücünü kullanabilirsin' : 'bonus vermez')) + (x.bag ? ' · bağlanma ister' : '');
   return '';
 }
 function icTemizE(x) {
@@ -192,14 +202,21 @@ function icSarjForm(x) {
 }
 /* silah ve genel eşya dışındaki türlerin alanları; eşya penceresi de kullanır */
 function icTurForm(x) { return icTurForm0(x) + (IC_KUSAN.includes(x.t) ? icSarjForm(x) : ''); }
+/* bonus + nereye: "Hepsi" ile tek tek seçim birbirini kapatır */
+const icCokForm = (n, baslik, giris, hepsi, L, v) => `<div class="ic-cok">${icAl(baslik, giris)}<div class="ic-sinif" data-ic-cok="${n}" role="group" aria-label="${baslik}: nereye"><label class="kutu"><input type="checkbox" value="hepsi"${icCokVar(v, 'hepsi') ? ' checked' : ''}> <b>${hepsi}</b></label>${L.map(([k, a]) => `<label class="kutu"><input type="checkbox" value="${k}"${!icCokVar(v, 'hepsi') && icCokVar(v, k) ? ' checked' : ''}> ${a}</label>`).join('')}</div></div>`;
+document.addEventListener('change', e => {
+  const t = e.target, g = t.closest && t.closest('[data-ic-cok]'); if (!g || !t.checked) return;
+  g.querySelectorAll('input').forEach(i => { if (i !== t && (t.value === 'hepsi' || i.value === 'hepsi')) i.checked = false; });
+});
+function icBonusForm(x) { const sy = (n, v, d) => `<input type="number" data-ic-a="${n}" value="${esc(v ?? '')}" placeholder="${d}">`; return `<div class="ic-izgara ic-dar">${IC_YET.map(([k, a]) => icAl(a, sy('yet.' + k, (x.yet || {})[k], '+0'))).join('')}${IC_TAKI.filter(([k]) => k !== 'krt').map(([k, a]) => icAl(a, sy(k, x[k], '+0'))).join('')}</div>${icCokForm('krtY', 'Kurtarma zarı bonusu', sy('krt', x.krt, '+0'), 'Tüm kurtarmalar', IC_YET, x.krtY || 'hepsi')}${icCokForm('bec', 'Beceri bonusu', sy('becN', x.becN, '+0'), 'Tüm beceriler', Object.entries(BECERILER).map(([k, b]) => [k, b.ad]), x.bec)}`; }
 function icTurForm0(x) {
   const sy = (n, v, d) => `<input type="number" data-ic-a="${n}" value="${esc(v ?? '')}" placeholder="${d}">`;
   if (x.t === 'zirh') return `<div class="ic-izgara">${icAl('Zırh türü', `<select data-ic-a="zt">${icOps([['light', 'Hafif (+ ÇEV)'], ['medium', 'Orta (+ ÇEV, en çok 2)'], ['heavy', 'Ağır (ÇEV eklenmez)']], x.zt || 'light')}</select>`)}${icAl('Zırh Sınıfı', sy('zs', x.zs, 11))}${icAl('GÜÇ gereksinimi', sy('guc', x.guc || '', 0))}</div><div class="ic-sinif">${icKutu('giz', x.giz, 'Gizlilikte dezavantaj verir')}</div>`;
   if (x.t === 'kalkan') return `<div class="ic-izgara">${icAl('Büyülü bonus', sy('art', x.art || '', 0))}</div><p class="bilgi">Her kalkan ZS +2 verir; buraya fazlasını yaz.</p>`;
-  if (x.t === 'iksir') return `<div class="ic-izgara">${icAl('İyileştirme zarı', icGir('zar', x.zar, 'ör. 2d4+2', 12))}</div><p class="bilgi">İyileştirmiyorsa boş bırak: içince açıklaması zar paneline yazılır.</p>`;
+  if (x.t === 'iksir') return `<div class="ic-izgara">${icAl('İyileştirme zarı', icGir('zar', x.zar, 'ör. 2d4+2', 12))}</div><p class="bilgi">İyileştirmiyorsa boş bırak: içince açıklaması zar paneline yazılır.</p><details class="en-ayr"${icBonusVar(x) ? ' open' : ''}><summary>✨ İçince bonus versin (GÜÇ, ZS, kurtarma, beceri…)</summary><div class="ic-izgara">${icAl('Ne kadar sürer?', `<select data-ic-a="sure">${icOps(IC_SURE, String(x.sure || '600'))}</select>`)}</div>${icBonusForm(x)}</details>`;
   if (x.t === 'sarf') return `<div class="ic-izgara">${icAl('Bir tanesi kaç kullanımlık?', sy('kul', x.kul, 1))}</div><p class="bilgi">Ör. 10 yazarsan her kullanımda 9, 8… diye düşer, bitince eşya çantadan çıkar.</p>`;
   if (x.t === 'firlat') return `<div class="ic-izgara">${icAl('Hasar zarı', icGir('zar', x.zar, '2d6', 12))}${icAl('Hasar türü', `<select data-ic-a="tur">${icOps(IC_HASAR.map(h => [h, h]), x.tur || 'ateş')}</select>`)}${icAl('Menzil (ft)', sy('atis', x.atis, 20))}</div>`;
-  if (x.t === 'taki') return `<p class="bilgi">Zırhının ve kalkanının yerini almaz; birden fazlasını birlikte takabilirsin. Boş kutular etkilemez.</p><div class="ic-izgara ic-dar">${IC_YET.map(([k, a]) => icAl(a, sy('yet.' + k, (x.yet || {})[k], '+0'))).join('')}${IC_TAKI.map(([k, a]) => icAl(a, sy(k, x[k], '+0'))).join('')}</div><div class="ic-izgara">${icAl('Bir beceriye', `<select data-ic-a="bec">${icOps([['', '— yok —'], ...Object.entries(BECERILER).map(([k, b]) => [k, b.ad])], x.bec || '')}</select>`)}${icAl('Beceri bonusu', sy('becN', x.becN, '+0'))}</div><div class="ic-sinif">${icKutu('bag', x.bag, 'Bağlanma ister (en çok 3 eşya)')}</div>`;
+  if (x.t === 'taki') return `<p class="bilgi">Zırhının ve kalkanının yerini almaz; birden fazlasını birlikte takabilirsin. Boş kutular etkilemez.</p>${icBonusForm(x)}<div class="ic-sinif">${icKutu('bag', x.bag, 'Bağlanma ister (en çok 3 eşya)')}</div>`;
   return '';
 }
 const icTurSilah = x => icAl('Sınıfı', `<select data-ic-a="kat">${icOps([['simple', 'Basit silah'], ['martial', 'Savaş silahı']], x.kat || 'martial')}</select>`) + icAl('Büyülü bonus', `<input type="number" data-ic-a="art" min="0" max="5" value="${esc(x.art || '')}" placeholder="0">`);
@@ -235,6 +252,7 @@ function icHTML() {
 function icAc(sekme) { if (sekme) { IC.sekme = sekme; IC.duzen = null; } if (IC_DM) modalAc(icHTML()); else { document.getElementById('modal-icerik').innerHTML = icHTML(); document.getElementById('modal').hidden = false; } }
 function icOku(f = document.querySelector('[data-ic-form]'), taban = IC.duzen) {
   const x = Object.assign({}, taban); x.yet = x.yet && typeof x.yet === 'object' ? Object.assign({}, x.yet) : x.yet; f.querySelectorAll('[data-ic-a]').forEach(i => { const v = i.type === 'checkbox' ? i.checked : i.value, k = i.dataset.icA; if (k.startsWith('yet.')) { if (!x.yet || typeof x.yet !== 'object') x.yet = {}; x.yet[k.slice(4)] = v; } else x[k] = v; });
+  f.querySelectorAll('[data-ic-cok]').forEach(g => { x[g.dataset.icCok] = [...g.querySelectorAll('input:checked')].map(i => i.value).join(' ') || (g.dataset.icCok === 'krtY' ? 'yok' : ''); });
   const sn = f.querySelectorAll('[data-ic-sn]'); if (sn.length) x.sn = [...sn].filter(i => i.checked).map(i => i.dataset.icSn).join(''); const oz = f.querySelectorAll('[data-ic-ozl]'); if (oz.length) x.ozl = [...oz].filter(i => i.checked).map(i => i.dataset.icOzl); return x;
 }
 /* kaydetmeden önce: anlaşılır hata */
@@ -248,6 +266,7 @@ function icDenetle(t, x, yer) {
 function icTurDenetle(x) {
   if (IC_KUSAN.includes(x.t) && (String(x.buyu || '').trim() || String(x.gucAd || '').trim()) && !(parseInt(x.sarj) > 0)) return 'Gücün kaç şarjı olduğunu yazın.';
   if (IC_KUSAN.includes(x.t) && parseInt(x.sarj) > 0) { if (x.yen === 'zar' && !icZar(x.yenZar)) return 'Dolan şarjın zarını 1d3 gibi yazın.'; if (String(x.buyu || '').trim() && !icBuyuAd(x.buyu)) return `"${icMetin(x.buyu, 60)}" adında bir büyü yok; listeden seçin ya da boş bırakıp "Gücün adı"nı yazın.`; }
+  if (x.t === 'taki' || x.t === 'iksir') { if (parseInt(x.krt) && x.krtY === 'yok') return 'Kurtarma bonusunun hangi yeteneklere olduğunu ya da "Tüm kurtarmalar"ı seçin.'; if (parseInt(x.becN) && !x.bec) return 'Beceri bonusunun hangi becerilere olduğunu ya da "Tüm beceriler"i seçin.'; if (x.bec && !parseInt(x.becN)) return 'Seçtiğin beceriler için bonusu yazın (ör. 2).'; }
   if (x.t === 'iksir' && String(x.zar || '').trim() && !icZar(x.zar)) return 'İyileştirme zarını 2d4+2 gibi yazın.';
   if (x.t === 'firlat' && !icZar(x.zar)) return 'Hasar zarını 2d6 gibi yazın.';
   if (x.t === 'silah') { if (!icZar(x.zar)) return 'Hasar zarını 1d8 gibi yazın.'; if (x.iki && !icZar(x.iki)) return 'İki elle hasarı 1d10 gibi yazın.'; if (x.menzil && !/^\s*\d{1,4}\/\d{1,4}\s*$/.test(x.menzil)) return 'Menzili 20/60 gibi yazın.'; }

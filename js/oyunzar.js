@@ -136,6 +136,7 @@ function ozSarfKullan(i) {
     const ic = ozTur(x) === 'iksir', not = ozTur(x) ? [typeof esyaNotu === 'function' ? esyaNotu(c.ch, x) : '', ozKendi(x).metin].filter(Boolean).join(' · ') : '';
     g.ad = (ic ? '🧪 İçildi: ' : 'Kullanıldı: ') + a.ad; g.detay = esc(not); if (ic) g.toplam = '✓';
   }
+  if (ozTur(x) === 'iksir') { const e = iksirIc(c.ch, ozKendi(x)); if (e) g.detay += (g.detay ? ' · ' : '') + e; }
   g.detay += (g.detay ? ' · ' : '') + kulAzalt(c.ch, i);
   ozEkle(g);
   if (c.kayit) c.kayit(g.ad, g);
