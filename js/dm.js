@@ -944,6 +944,7 @@ document.addEventListener('click', e => {
       if (hm) {
         const carp = hm[1] ? parseInt(hm[1]) : 1;
         for (let n = 0; n < carp; n++) { const r = ifadeAt(hm[2]); if (r) kayitEkle({ kim: k.ch.ad, ne: `${a.ad} hasarı${a.kz ? ' (' + a.kz + ')' : ''}`, detay: r.detay + ' ' + a.hasar.replace(/^\S+\s*/, ''), toplam: Math.max(0, r.toplam) }); }
+        if (a.ekZ) { const r = ifadeAt(a.ekZ); if (r) kayitEkle({ kim: k.ch.ad, ne: `${a.ad} ek hasarı`, detay: r.detay + ' ' + a.ekT, toplam: Math.max(0, r.toplam) }); }
       }
       break;
     }

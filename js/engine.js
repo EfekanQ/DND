@@ -110,7 +110,7 @@ function hesapla(ch) {
   s.buyuluEsyalar = (ch.buyuluEsyalar || []).map(buyuluEtki);
   s.takili = (ch.takili || []).map(ad => ozKendi(ad)).filter(x => x && x.t === 'taki'); // kendi takıların (icerik.js)
   const bonusL = [...s.takili, ...iksirL(ch)]; // içilen iksirler de takı gibi bonus verir
-  const etkin = [...s.buyuluEsyalar.filter(e => !e.bagGerek || e.bag), ...bonusL.map(x => ({ tur: 'taki', ad: x.ad, bonus: 0, zs: x.zsN || 0, kurtarma: 0, buyuAtak: x.byu || 0, yetArti: x.yet || {} }))];
+  const etkin = [...s.buyuluEsyalar.filter(e => !e.bagGerek || e.bag), ...bonusL.map(x => ({ tur: 'taki', ad: x.ad, bonus: 0, zs: x.zsN || 0, kurtarma: 0, buyuAtak: x.byu || 0, yetArti: x.yet || {}, yetenek: x.sab }))];
   const taTop = k => bonusL.reduce((t, x) => t + (x[k] || 0), 0), kalkanOz = ch.kalkan && ozKendi(ch.kalkanOz);
   s.kalkanArti = (kalkanOz && kalkanOz.t === 'kalkan' && kalkanOz.art) || 0;
   const bagli = s.buyuluEsyalar.filter(e => e.bagGerek && e.bag).length + s.takili.filter(x => x.bag).length;
@@ -409,6 +409,7 @@ function hesapla(ch) {
       return OZELLIK_AD[o] || o;
     });
     if (w.menzil) ozl.push('menzil ' + w.menzil + ' ft');
+    if (w.ekZ) notlar.push(`+${w.ekZ} ${w.ekT}`);
     if (!uzman) notlar.push('yeterlilik yok');
     if (kalkan && w.ozl.includes('two-handed')) notlar.push('iki el ister: önce kalkanı çıkar');
     const bb = Math.max(w.art || 0, ...etkin.filter(e => e.tur === 'silah' && e.hedef === w.id).map(e => e.bonus));
@@ -427,7 +428,7 @@ function hesapla(ch) {
     const firlar = w.ozl.includes('thrown'), frEk = firlar && stilVar('thrown') ? 2 : 0; if (frEk) notlar.push('Fırlatma stili: atınca +2 hasar');
     if (frEk && w.tur === 'ranged') hasarBonus += 2;
     const frHasar = hasarBonus + (w.tur === 'ranged' ? 0 : frEk);
-    s.saldirilar.push({ firlat: firlar ? { menzil: w.menzil, hasar: `${zar}${frHasar ? isaret(frHasar) : ''} ${w.hasarTuru}` } : null, guc, ustalik: ustK, tip: w.tur === 'ranged' ? 'ranged' : 'melee', finesse: w.ozl.includes('finesse'), ad: (bb && !/\+\d/.test(w.ad) ? `+${bb} ` : '') + w.ad, en: w.id, atak, hasar: `${zar}${hasarBonus ? isaret(hasarBonus) : ''} ${w.hasarTuru}`, not: [...ozl, ...notlar].join(', '), dez: agirDez, gwf: w.tur === 'melee' && w.ozl.includes('two-handed') && stilVar('gwf') });
+    s.saldirilar.push({ firlat: firlar ? { menzil: w.menzil, hasar: `${zar}${frHasar ? isaret(frHasar) : ''} ${w.hasarTuru}` } : null, guc, ustalik: ustK, ekZ: w.ekZ || '', ekT: w.ekT || '', tip: w.tur === 'ranged' ? 'ranged' : 'melee', finesse: w.ozl.includes('finesse'), ad: (bb && !/\+\d/.test(w.ad) ? `+${bb} ` : '') + w.ad, en: w.id, atak, hasar: `${zar}${hasarBonus ? isaret(hasarBonus) : ''} ${w.hasarTuru}`, not: [...ozl, ...notlar].join(', '), dez: agirDez, gwf: w.tur === 'melee' && w.ozl.includes('two-handed') && stilVar('gwf') });
     /* çok yönlü silah iki elle: kalkan yokken ayrı satır */
     const cy = (w.ozl.find(o => o.startsWith('versatile')) || '').split(':')[1];
     if (cy && !kalkan) {

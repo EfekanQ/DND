@@ -63,6 +63,7 @@ function fsEkle(ch, ad) {
   const once = ch.ekipman || ''; bsEnvantereKoy(ch, ad); return (ch.ekipman || '') !== once ? 'çantana eklendi' : 'eklendi ve kuşanıldı';
 }
 function fsSil(ne) {
+  if (!ne.startsWith('satir:') && !ksLanet(ch, ne)) return;
   if (ne === 'zirh') ch.zirh = 'none';
   else if (ne === 'kalkan') { ch.kalkan = false; delete ch.kalkanOz; }
   else if (ne.startsWith('taki:')) ch.takili = (ch.takili || []).filter(x => x !== ne.slice(5));

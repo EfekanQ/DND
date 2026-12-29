@@ -728,3 +728,29 @@
 :root:root:root .ak-serit { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 2px 4px 4px; } :root:root:root .ak-ic { padding: 4px; }
 }
 @media screen { .ign-foto { margin: 8px 0; } .ign-foto small { display: block; margin-top: 5px; line-height: 1.4; } :root:root:root .ign-foto-k { display: block; width: 100%; padding: 0; margin: 0 0 6px; border: 0; background: none; cursor: zoom-in; } .ign-foto-k img { margin: 0 auto !important; } .ign-buyuk { display: block; max-width: 100%; max-height: 70vh; margin: 8px auto; border-radius: 8px; } }
+
+/* ---------- eşya formu */
+.ic-seg { display: inline-flex; gap: 2px; padding: 3px; border-radius: 10px; background: var(--y-yuzey2); }
+.ic-seg button { font: inherit; font-size: 13px; padding: 6px 12px; border: 0; border-radius: 8px; background: none; color: var(--y-soluk); cursor: pointer; }
+.ic-seg button:hover { color: var(--y-yazi); } .ic-seg button[aria-pressed="true"] { background: var(--y-yuzey); color: var(--y-yazi); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .18); }
+html.koyu .ic-seg button[aria-pressed="true"] { background: var(--y-yuzey3); }
+.ic-seg.ic-turler { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 0; background: none; margin-top: 12px; }
+.ic-turler button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 4px; border: 1px solid var(--y-cizgi); border-radius: 10px; background: var(--y-yuzey); }
+.ic-turler button i { font-style: normal; font-size: 20px; line-height: 1.15; } .ic-turler button:hover { border-color: var(--y-cizgi2); }
+html .ic-seg.ic-turler button[aria-pressed="true"] { border-color: var(--y-vurgu); background: var(--y-vurgu-hafif); color: var(--y-yazi); box-shadow: none; }
+:is(.ic-seg, .ic-ekle, .ic-blok) button:focus-visible { outline: 2px solid var(--y-vurgu); outline-offset: 2px; }
+.ic-ipucu { margin: 8px 0 12px; font-size: 13px; color: var(--y-soluk); } .ic-blok .ic-ipucu { margin: 0 0 8px; }
+.ic-satir { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; }
+:is(.ic-oz, .en-kutu) [hidden] { display: none; }
+.ic-blok { border: 1px solid var(--y-cizgi); border-radius: 10px; padding: 10px 12px; margin: 0 0 10px; } .ic-blok > header { display: flex; justify-content: space-between; align-items: center; margin: 0 0 8px; font-size: 14px; }
+.ic-blok > header button { border: 0; background: none; color: var(--y-soluk); font-size: 14px; width: 28px; height: 28px; border-radius: 6px; cursor: pointer; } .ic-blok > header button:hover { color: var(--y-kotu); background: var(--y-yuzey2); }
+.ic-blok > :last-child { margin-bottom: 0; } .ic-blok .ic-izgara.ic-dar { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); } .ic-blok:is([data-ic-blok="yet"], [data-ic-blok="sab"]) .ic-izgara.ic-dar { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; } .ic-blok .ic-cok { margin: 0 0 10px; }
+.ic-ekle { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; } .ic-ekle > span { flex-basis: 100%; font-size: 12.5px; color: var(--y-soluk); } .ic-ekle:not(:has(button:not([hidden]))) { display: none; }
+.ic-ekle button { font: inherit; font-size: 13px; padding: 6px 11px; border: 1px dashed var(--y-cizgi2); border-radius: 999px; background: none; color: var(--y-yazi); cursor: pointer; } .ic-ekle button:hover { border-color: var(--y-vurgu); border-style: solid; background: var(--y-vurgu-hafif); }
+.ic-oz .ic-sinif { gap: 6px; margin: 6px 0 10px; } .ic-oz .kutu { position: relative; padding: 5px 11px; border: 1px solid var(--y-cizgi2); border-radius: 999px; font-size: 13px; } .ic-oz .kutu b { font-weight: 600; }
+.ic-oz .kutu input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; } .ic-oz .kutu:hover { border-color: var(--y-vurgu); }
+.ic-oz .kutu:has(input:checked) { border-color: var(--y-vurgu); background: var(--y-vurgu-hafif); color: var(--y-vurgu-metin); } .ic-oz .kutu:has(input:focus-visible) { outline: 2px solid var(--y-vurgu); outline-offset: 2px; }
+.ic-ozet { margin: 4px 0 12px; padding: 9px 12px; border-radius: 10px; background: var(--y-yuzey2); font-size: 13.5px; line-height: 1.45; }
+.bs-kendi { margin: 8px 0; font-size: 13px; color: var(--y-soluk); }
+@media (max-width: 480px) { .ic-blok:is([data-ic-blok="yet"], [data-ic-blok="sab"]) .ic-izgara.ic-dar { grid-template-columns: repeat(3, 1fr); } .ic-seg:not(.ic-turler) { display: flex; width: 100%; } .ic-seg:not(.ic-turler) button { flex: 1; padding: 8px 6px; } .ic-turler button { font-size: 12px; } }
+@media print { .ic-oz { display: none; } }

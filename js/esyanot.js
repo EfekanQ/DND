@@ -23,6 +23,7 @@ const enAd = metin => { const o = ozKendi(metin); return o ? o.ad : satirAdet(St
 const enHazir = ad => { const a = kuKucuk(ad).replace(/^günlük /, ''); return ESYA_KATALOG.some(x => !x.ozel && (kuKucuk(x.ad) === a || x.anahtarlar.includes(a))); };
 /* tür seçilebilir mi: sitede hazır olanın, kitabın ve DM'in tanımladığı eşyanın türü zaten bellidir */
 function enTurOlur(c, metin) {
+  if (!IC_DM && (ozKendi(metin) || {}).lanet) return false; // lanetliyi yalnızca DM değiştirir
   const ad = enAd(metin), k = icAdS(ad); if (!k || /^📖 /.test(ad) || IC_HAZIR.e.has(k) || ksBul(c, metin) && !ozKendi(metin) || enHazir(ad) && !ozKendi(metin)) return false;
   if (!IC_DM && !IC.kendi.e.some(x => icAdS(x.ad) === k) && IC.dmden.e.some(x => icAdS(x.ad) === k)) return false;
   return !!ozKendi(metin) || ozEkipmanSatirlari(c).includes(String(metin).trim());
@@ -56,19 +57,17 @@ function enDoldur(c, metin, x) {
   return Object.assign({}, x, x.t === 'silah' ? enSilahtan(c, v) : enZirhtan(v));
 }
 function enForm(c, metin, x, not, turlu) {
-  let h = '';
-  if (turlu) {
-    h = `<div class="ic-izgara">${icAl('Türü', `<select data-ic-a="t" data-en-tur>${icOps(IC_TUR, x.t)}</select>`)}`;
-    if (x.t === 'silah') h += `${icAl('Neye benziyor?', `<select data-ic-a="baz" data-en-baz>${icOps(SILAHLAR.filter(w => !w.ozel && (!w.k24 || K24(c))).map(w => [w.id, w.ad]), x.baz)}</select>`)}${icAl('Hasar zarı', icGir('zar', x.zar, '1d8', 12))}${icAl('Hasar türü', `<select data-ic-a="tur">${icOps(IC_HASAR.map(z => [z, z]), x.tur || 'kesme')}</select>`)}`;
-    if (x.t === 'zirh') h += icAl('Neye benziyor?', `<select data-ic-a="zbaz" data-en-baz>${icOps([['', '— seç —'], ...ZIRHLAR.filter(z => !z.ozel && z.id !== 'none').map(z => [z.id, z.ad])], x.zbaz || '')}</select>`);
-    if (x.t !== 'esya') h += icAl('Ağırlık (lb)', icGir('kg', x.kg, '0', 8));
-    h += '</div>';
-    if (x.t === 'silah') h += `<details class="en-ayr"${x.acik ? ' open' : ''}><summary>Büyülü bonus, menzil ve özellikler</summary><div class="ic-izgara">${icTurSilah(x)}${icAl('Kullanımı', `<select data-ic-a="st">${icOps([['melee', 'Yakın dövüş'], ['ranged', 'Menzilli']], x.st || 'melee')}</select>`)}${icAl('İki elle hasar', icGir('iki', x.iki, 'yoksa boş', 12))}${icAl('Menzil (ft)', icGir('menzil', x.menzil, '20/60', 12))}</div><div class="ic-sinif">${IC_OZL.map(o => `<label class="kutu"><input type="checkbox" data-ic-ozl="${o}"${(x.ozl || []).includes(o) ? ' checked' : ''}> ${OZELLIK_AD[o]}</label>`).join('')}</div></details>`;
-    h += icTurForm(x);
-  }
-  return `${h}<label class="en-al">Açıklama<textarea rows="4" maxlength="1000" placeholder="Ne işe yarar, nereden geldi, özel bir etkisi var mı?">${esc(not)}</textarea></label><p class="ic-hata" role="alert"></p>
-    <div class="en-alt"><button type="button" class="dugme ana" data-en-is="kaydet">Kaydet</button> <button type="button" class="dugme" data-en-is="vazgec">Vazgeç</button></div>`;
+  const dol = x.t === 'silah' ? icAl('Hazır silahtan doldur', `<select data-ic-a="baz" data-en-baz>${icOps(SILAHLAR.filter(w => !w.ozel && (!w.k24 || K24(c))).map(w => [w.id, w.ad]), x.baz)}</select>`) : x.t === 'zirh' ? icAl('Hazır zırhtan doldur', `<select data-ic-a="zbaz" data-en-baz>${icOps([['', '— seç —'], ...ZIRHLAR.filter(z => !z.ozel && z.id !== 'none').map(z => [z.id, z.ad])], x.zbaz || '')}</select>`) : '';
+  return `${EN.yeni ? icAl('Eşyanın adı', `<input type="text" data-en-ad value="${esc(EN.yeniAd || '')}" placeholder="ör. Kurt dişi kolye" maxlength="60">`, 1) : ''}${turlu ? icTurSec(x, 'data-en-tur') + icOzForm(x, dol) : ''}<label class="en-al">Açıklama<textarea rows="3" maxlength="1000" placeholder="Ne işe yarar, nereden geldi, özel bir etkisi var mı?">${esc(not)}</textarea></label>
+    ${turlu && x.t !== 'esya' ? `<div class="ic-izgara">${icAl('Ağırlık (lb)', icGir('kg', x.kg, '0', 8))}</div>` : ''}<p class="ic-hata" role="alert"></p>
+    <div class="en-alt"><button type="button" class="dugme ana" data-en-is="kaydet">${EN.yeni ? 'Çantaya ekle' : 'Kaydet'}</button> <button type="button" class="dugme" data-en-is="vazgec">Vazgeç</button></div>`;
 }
+/* adı, türü ve özellikleri tek pencerede: yeni eşya */
+function enYeniAc(ad) {
+  const c = enKisi(); if (!c) return; Object.assign(EN, { yeni: true, yeniAd: String(ad || '').slice(0, 60), turlu: true, x: { t: 'esya' } });
+  document.getElementById('modal-icerik').innerHTML = `<h3>Yeni eşya</h3><div class="en-kutu" data-en="">${enForm(c, '', EN.x, '', true)}</div>`; document.getElementById('modal').hidden = false; document.querySelector('[data-en-ad]').focus();
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-en-yeni]'); if (!b) return; const g = b.closest('.s-yeni') && b.closest('.s-yeni').querySelector('[data-yeni-esya]'); enYeniAc(b.dataset.enYeni || (g && g.value.trim()) || ''); });
 const EN_NOT = { silah: 'Kuşanınca saldırılarına eklenir.', zirh: 'Kuşanınca üstündeki zırhın yerine geçer.', kalkan: '', taki: 'Zırhınla birlikte takılır.', iksir: '', firlat: 'Hedef seçip “Fırlat”a bas.', sarf: '' };
 {
   const _html = esyaDetayHTML;
@@ -107,7 +106,64 @@ const iksirKalan = e => { const n = +e.kalanTur; return e.sure === 'uzun' || !(n
 /* DAY veren iksirin etkisi bitince can yeni üst sınırı aşmaz */
 { const _h = hesapla; hesapla = function (c) {
   const s = _h.apply(this, arguments), o = c && c.oyun; if (!s || !o) return s;
-  const v = iksirL(c).some(b => (b.yet || {}).CON); if (o.iksirDay && !v && typeof o.hp === 'number') o.hp = Math.min(o.hp, s.hp); if (v) o.iksirDay = 1; else delete o.iksirDay; return s;
+  const v = iksirL(c).some(b => (b.yet || {}).CON || (b.sab || {}).CON); if (o.iksirDay && !v && typeof o.hp === 'number') o.hp = Math.min(o.hp, s.hp); if (v) o.iksirDay = 1; else delete o.iksirDay; return s;
+}; }
+/* ---------- avantaj, direnç, ek hasar: takılı eşyalar ve içilmiş iksirler */
+function esyaEtkiL(c) {
+  if (!c) return []; const ad = [String(c.zirh || '').startsWith('oz:') ? c.zirh.slice(3) : '', c.kalkan ? c.kalkanOz : '', ...(c.silahlar || []).filter(i => String(i).startsWith('oz:')).map(i => i.slice(3)), ...(c.takili || [])];
+  return [...ad.filter(Boolean).map(a => ozKendi(a)).filter(x => x && IC_KUSAN.includes(x.t)), ...iksirL(c)].filter(icEtkiVar);
+}
+const esyaAv = (c, k, v) => { const x = esyaEtkiL(c).find(z => icCokVar(z[k], v)); return x ? x.ad : ''; };
+{ const _de = durumEtkisi; durumEtkisi = function (dz, tur, yet) {
+  const r = _de.apply(this, arguments), c = dz && dz.ch; if (!c) return r; let n = '';
+  if (tur === 'kurtarma' && yet) n = esyaAv(c, 'avK', yet); else if (tur === 'kontrol') { const A = OZ._zirhAt && OZ._zirhAt.tur === tur ? OZ._zirhAt : null, k = krBec(tur, yet || '', A ? A.ad : '').k; if (k) n = esyaAv(c, 'avB', k); }
+  if (n && !r.av.includes(n)) r.av = [...r.av, n]; return r;
+}; }
+{ const _ia = krIrkAv; krIrkAv = function (c, s, v) {
+  const r = _ia.apply(this, arguments); if (r || !esyaEtkiL(c).some(x => x.avN)) return r; const D = [...(v.durumlar || []), ...(v.tekrarD || [])];
+  return ((D.includes('Zehirlenmiş') || /zehir/i.test(v.tip || '')) && esyaAv(c, 'avN', 'zehir')) || ((v.buyu || /^🔁/.test(v.ne || '')) && esyaAv(c, 'avN', 'buyu')) || (D.includes('Korkmuş') && esyaAv(c, 'avN', 'korku')) || (D.includes('Büyülenmiş') && esyaAv(c, 'avN', 'buyulenme')) || '';
+}; }
+{ const _ie = iniEtki24; iniEtki24 = function (c) { const r = _ie.apply(this, arguments), n = esyaAv(c, 'avN', 'ini'); return n ? { av: [...r.av, n], dez: r.dez } : r; }; }
+/* avantajlı beceride pasif değer +5 */
+{ const _h = hesapla; hesapla = function (c) { const s = _h.apply(this, arguments); if (s && !s.esyaPasif && c) { s.esyaPasif = true; [['perception', 'pasifAlgi'], ['insight', 'pasifSezgi'], ['investigation', 'pasifAras']].forEach(([b, p]) => { if (typeof s[p] === 'number' && esyaAv(c, 'avB', b)) s[p] += 5; }); } return s; }; }
+if (typeof oyuncuDirencleri === 'function' && IC_DM) { const _od = oyuncuDirencleri; oyuncuDirencleri = function (k) {
+  return _od.apply(this, arguments).concat(esyaEtkiL(k.ch).filter(x => x.dir).map(x => ({ t: x.dir === 'hepsi' ? ['hepsi'] : [...new Set(IC_DIR.filter(([d]) => icCokVar(x.dir, d)).flatMap(z => hasarTurleri(z[1])))], ad: x.ad })));
+}; }
+/* silahın ek hasar zarı: isabet edince hasarla birlikte atılır, kritikte iki katı */
+const ekZarli = (c, ad) => { const a = ad && typeof yanSatir === 'function' ? yanSatir(hesapla(c.ch), ad) : null; return a && a.ekZ ? a : null; };
+if (typeof kritikEkler === 'function') { const _ke = kritikEkler; kritikEkler = function (c, ifade, sald, kritik) {
+  const L = _ke.apply(this, arguments), a = (sald === 'melee' || sald === 'ranged') && ekZarli(c, OZ._hasarAd); if (!a) return L; const r = ozIfade(a.ekZ, kritik); return [...L, { ad: '✨', tur: a.ekT, toplam: r.toplam, detay: r.detay }];
+}; }
+if (typeof silahBuyulu === 'function') { const _sb = silahBuyulu; silahBuyulu = function (c, ad) { return _sb.apply(this, arguments) || !!ekZarli(c, ad); }; }
+/* ---------- iksiri yanındakine içirme: 2014'te eylem, 5.5'te bonus eylem */
+const IV_HAZIR = [[/panzehir|antitoxin/i, 'Panzehir'], [/ateş direnci|fire resistance/i, 'Ateş Direnci İksiri']];
+const ivHazir = ad => (ozTur(ad) ? '' : (IV_HAZIR.find(x => x[0].test(ad)) || [])[1] || '');
+const iksirMi = x => ozSarfTur(x) === 'iksir' || !!ivHazir(satirAdet(x).ad) && !!ozSarfTur(x);
+function iksirVer(i) {
+  const c = tpBaglam(), satir = c && ozEkipmanSatirlari(c.ch)[i]; if (!satir || !iksirMi(satir)) return; const ad = satirAdet(satir).ad, tur = K24(c.ch) ? 'b' : 'e', x = ozTur(satir) === 'iksir' ? ozKendi(satir) : null, zar = iyilesmeIksiri(ad) ? IKSIR_ZAR(ad) : '', hz = ivHazir(ad);
+  if (!ekoIzin(c, tur, 'İksir içirme')) return;
+  tpKisiSec({ baslik: `🧪 ${ad}: kime içiriyorsun?`, aciklama: `${tur === 'b' ? 'Bonus eylem' : 'Eylem'}: 5 ft yakınındaki, yerde yatan ya da ayakta birine.`, benDahil: false, disi: true }, sec => {
+    const c2 = tpBaglam() || c, kim = sec[0]; if (!kim) return;
+    if (mzAktif()) { const a = mzBen(c2), b = mzJeton(kim), u = a && b ? mzMesafe(a, b) : 0; if (u > 5) { ekoUyar(`📏 ${kim} ${u} ft uzakta: iksiri içirmek için yanına git (5 ft).`); return; } }
+    if (!ekoIzin(c2, tur, 'İksir içirme')) return;
+    const L = ozEkipmanSatirlari(c2.ch), j = L[i] === satir ? i : L.indexOf(satir); if (j < 0) return;
+    const r = zar ? ozIfade(zar) : null, d = [], bag = gnBagli();
+    if (r) { if (bag) gnYolla({ tur: 'iyiles', miktar: r.toplam, enCok: koEnCok(zar), hedef: [kim], ad: '🧪 ' + ad }); d.push(r.detay); }
+    if (x && icBonusVar(x)) { if (bag) gnYolla({ tur: 'iksirVer', x, hedef: [kim] }); d.push(icBonusYazi(x)); }
+    if (hz) { if (bag) gnYolla({ tur: 'iksirVer', hz, hedef: [kim] }); d.push((YETENEK_ETKI[hz].yazi || (() => ''))({})); }
+    if (x && x.metin) d.push(x.metin); d.push(bag ? 'DM\'e gitti' : 'oturum dışı: karşı taraf kendi sayfasına elle ekler', kulAzalt(c2.ch, j)); ekoHarca(c2, tur, 'İksir içirme');
+    const g = { ad: `🧪 ${ad} → ${kim}`, toplam: r ? '+' + r.toplam : '✓', detay: esc(d.filter(Boolean).join(' · ')) }; ykBitir(c2, g); if (c2.kayit) c2.kayit(g.ad, g);
+  });
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-iksir-ver]'); if (b && !IC_DM) { e.stopPropagation(); iksirVer(+b.dataset.iksirVer); } });
+/* DM: içirilen iksirin etkisini hedefin karakterine yaz */
+if (IC_DM) { const _ev = tpDmEtkiVer; tpDmEtkiVer = function (b, m) {
+  if (!m || m.tur !== 'iksirVer') return _ev.apply(this, arguments); const k = esDmKarakter(b.esId), h = hedefAdla(String((Array.isArray(m.hedef) ? m.hedef : [])[0] || '')); if (!k || !h) return undefined;
+  const yaz = (ne, detay) => { kayitEkle({ kim: k.ch.ad || 'Oyuncu', ne, detay, toplam: '🧪', oyuncu: true }); ES.cizBekle = true; };
+  const x = m.x && icTemizE(Object.assign({}, m.x, { t: 'iksir' })), hz = IV_HAZIR.some(z => z[1] === m.hz) ? m.hz : ''; if (!x && !hz) return undefined; const ad = x ? x.ad : hz;
+  if (!h.k) { yaz(`🧪 ${ad} → ${h.ad}`, 'etkisi yalnızca oyuncu karakterlerine kendiliğinden işlenir'); return undefined; }
+  if (x) { if (!icBonusVar(x)) return undefined; iksirIc(h.k.ch, x); } else etkiKurH(h, { id: tpId(), etki: true, ad: hz, n: 0, zar: '', turler: [], kons: false, kalanTur: YETENEK_ETKI[hz].sure, kimden: k.ch.ad || 'Oyuncu', kaynakEsId: b.esId });
+  yaz(`🧪 ${ad} → ${h.ad}`, x ? icBonusYazi(x) : ''); return undefined;
 }; }
 /* kalan kullanımı elle düzeltmek (eylem harcamaz) */
 document.addEventListener('click', e => {
@@ -121,25 +177,33 @@ document.addEventListener('click', e => { const t = e.target.closest && e.target
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-en-is]'); if (!b) return; const k = b.closest('.en-kutu'), c = enKisi(); let ad = k.dataset.en; if (!c) return;
   if (b.dataset.enIs === 'ac') {
-    const o = ozKendi(ad); EN.turlu = enTurOlur(c, ad); EN.x = o ? JSON.parse(JSON.stringify(o)) : { t: 'esya' };
-    k.innerHTML = enForm(c, ad, EN.x, esyaNotu(c, ad), EN.turlu); (k.querySelector('[data-en-tur]') || k.querySelector('textarea')).focus(); return;
+    const o = ozKendi(ad); EN.yeni = false; EN.turlu = enTurOlur(c, ad); EN.x = o ? JSON.parse(JSON.stringify(o)) : { t: 'esya' };
+    k.innerHTML = enForm(c, ad, EN.x, esyaNotu(c, ad), EN.turlu); (k.querySelector('.ic-turler [aria-pressed="true"]') || k.querySelector('textarea')).focus(); return;
   }
   if (b.dataset.enIs === 'kaydet') {
-    const not = k.querySelector('textarea').value;
-    if (EN.turlu) { const x = icOku(k, EN.x), h = icTurDenetle(x); if (h) { k.querySelector('.ic-hata').textContent = '⚠ ' + h; return; } const yeni = enTurYaz(c, ad, x); if (enAnahtar(yeni) !== enAnahtar(ad)) { esyaNotYaz(c, ad, ''); ad = yeni; } }
+    const not = k.querySelector('textarea').value, hata = m => { k.querySelector('.ic-hata').textContent = '⚠ ' + m; };
+    if (EN.turlu) {
+      const x = icOku(k, EN.x), h = icTurDenetle(x); if (EN.yeni) {
+        const y = icMetin(satirAdet(k.querySelector('[data-en-ad]').value.trim()).ad, 60), n = satirAdet(k.querySelector('[data-en-ad]').value.trim()).adet; if (!y) { hata('Eşyaya bir ad yazın.'); return; }
+        if (x.t !== 'esya' && (IC_HAZIR.e.has(icAdS(y)) || ozKendi(y))) { hata(`"${y}" adında bir eşya zaten var; başka bir ad yazın.`); return; } if (h) { hata(h); return; }
+        ad = n > 1 ? `${n} ${y}` : y; c.ekipman = [...ozEkipmanSatirlari(c), ad].join('\n'); EN.yeni = false;
+      }
+      if (h) { hata(h); return; } const yeni = enTurYaz(c, ad, x); if (enAnahtar(yeni) !== enAnahtar(ad)) { esyaNotYaz(c, ad, ''); ad = yeni; }
+    }
     esyaNotYaz(c, ad, not);
     if (IC_DM) { document.getElementById('sayfa').innerHTML = sayfaOlustur(c, hesapla(c)); dmKaydet(); } else ciz(true);
   }
-  document.getElementById('modal-icerik').innerHTML = esyaDetayHTML(ad);
+  if (!ad) { EN.yeni = false; document.getElementById('modal').hidden = true; return; } // yeni eşyadan vazgeçildi
+  EN.sayfadan = true; document.getElementById('modal-icerik').innerHTML = esyaDetayHTML(ad);
 });
 /* tür ya da "neye benziyor" değişince alanlar yenilenir */
 document.addEventListener('change', e => {
-  const t = e.target; if (!t.matches || !t.matches('[data-en-tur], [data-en-baz]')) return; const k = t.closest('.en-kutu'), c = enKisi(), not = k.querySelector('textarea').value, ay = k.querySelector('.en-ayr:not(.en-sarj)'), sa = k.querySelector('.en-sarj'); if (!c) return;
-  let x = icOku(k, EN.x); x.acik = !!(ay && ay.open); x.sarjAcik = !!(sa && sa.open);
-  if (t.matches('[data-en-tur]')) { const o = ozKendi(k.dataset.en); x = o && o.t === x.t ? JSON.parse(JSON.stringify(o)) : enDoldur(c, k.dataset.en, { t: x.t }); }
-  else if (x.t === 'silah') Object.assign(x, enSilahtan(c, SILAHLAR.find(w => w.id === t.value)));
+  const t = e.target; if (!t.matches || !t.matches('[data-en-tur], [data-en-baz]')) return; const k = t.closest('.en-kutu'), c = enKisi(), not = k.querySelector('textarea').value, ad = k.querySelector('[data-en-ad]'); if (!c) return; if (ad) EN.yeniAd = ad.value;
+  let x = icOku(k, EN.x);
+  if (t.matches('[data-en-tur]')) { const o = ozKendi(k.dataset.en); x = o && o.t === x.t ? JSON.parse(JSON.stringify(o)) : enDoldur(c, ad ? ad.value : k.dataset.en, { t: x.t }); }
+  else if (x.t === 'silah') { x._ac = (x._ac || []).filter(b => b !== 'oz'); Object.assign(x, enSilahtan(c, SILAHLAR.find(w => w.id === t.value))); }
   else { const z = ZIRHLAR.find(w => w.id === t.value); if (z) Object.assign(x, enZirhtan(z)); }
-  EN.x = x; const s = t.matches('[data-en-tur]') ? '[data-en-tur]' : '[data-en-baz]'; k.innerHTML = enForm(c, k.dataset.en, x, not, EN.turlu); k.querySelector(s).focus();
+  EN.x = x; const s = t.matches('[data-en-tur]') ? '[data-en-tur]' : '[data-en-baz]'; k.innerHTML = enForm(c, k.dataset.en, x, not, EN.turlu); const o2 = k.querySelector(s); if (!o2.hidden) o2.focus();
 });
 /* ---------- şarjlı eşyanın gücü: "Kullan" (eşya listesi, eylem çubuğu ve zar paneli) */
 function enGuc(c, s, r) {

@@ -31,9 +31,18 @@ function ksIzin(tur, zirh, cikar) {
   if (tur === 'zirh') return confirm(`${zirh.ad} ${cikar ? 'çıkarmak' : 'giymek'} ${KS_SURE[zirh.tur][cikar ? 1 : 0]} sürer, savaşın ortasında yetişmez.\nDM izin verdiyse Tamam'a bas.`);
   return true;
 }
+/* lanetli eşya: oyuncu çıkaramaz; DM çıkarınca lanet kalkmış sayılır. Oturum dışında DM'in izni sorulur */
+const ksAdi = (ch, ne) => (ne === 'zirh' ? String(ch.zirh || '').replace(/^oz:/, '') : ne === 'kalkan' ? ch.kalkanOz || '' : ne.startsWith('silah:') ? ne.slice(6).replace(/^oz:/, '') : ne.startsWith('taki:') ? ne.slice(5) : '');
+function ksLanet(ch, ne) {
+  const ad = ksAdi(ch, ne), x = ad && ozKendi(ad); if (!x || !x.lanet) return true;
+  if (typeof dm !== 'undefined') return confirm(`${x.ad} lanetli.\nLaneti kaldırıp eşyayı çantaya koymak istiyor musun?`);
+  if (typeof gnBagli === 'function' && gnBagli()) { alert(`🔒 ${x.ad} lanetli: çıkarmaya çalışıyorsun ama elinden ya da üstünden ayrılmıyor.\nLaneti ancak DM kaldırabilir.`); return false; }
+  return confirm(`🔒 ${x.ad} lanetli: çıkarmaya çalışıyorsun ama elinden ya da üstünden ayrılmıyor.\nDM laneti kaldırdıysa Tamam'a bas.`);
+}
 function ksKusan(ch, i) {
   const L = ozEkipmanSatirlari(ch), b = L[i] !== undefined && ksBul(ch, L[i]); if (!b) return false;
   if (ksVar(ch, b)) return false;
+  if (b.tur === 'zirh' && ch.zirh && ch.zirh !== 'none' && !ksLanet(ch, 'zirh')) return false;
   if (!ksIzin(b.tur, b.v)) return false;
   if (!(b.tur === 'silah' && ksSayili(b.v, b.adet))) ozSatirAzalt(ch, i);
   if (b.tur === 'kalkan') { ch.kalkan = true; if (b.v) ch.kalkanOz = b.v.ad; else delete ch.kalkanOz; }
@@ -44,6 +53,7 @@ function ksKusan(ch, i) {
 }
 /* ne: 'zirh' | 'kalkan' | 'silah:<id>' | 'taki:<ad>' */
 function ksCikar(ch, ne) {
+  if (!ksLanet(ch, ne)) return false;
   if (ne === 'kalkan') { if (!ch.kalkan || !ksIzin('kalkan', null, true)) return false; ch.kalkan = false; ksCantaya(ch, ch.kalkanOz || 'Kalkan'); delete ch.kalkanOz; return true; }
   if (ne.startsWith('taki:')) { const ad = ne.slice(5); if (!(ch.takili || []).includes(ad)) return false; ch.takili = ch.takili.filter(x => x !== ad); ksCantaya(ch, ad); return true; }
   if (ne === 'zirh') { const z = ZIRHLAR.find(x => x.id === ch.zirh && x.id !== 'none'); if (!z || !ksIzin('zirh', z, true)) return false; ch.zirh = 'none'; ksCantaya(ch, z.ad); return true; }

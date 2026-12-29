@@ -244,6 +244,7 @@ function dukkanBolumu() {
     <p class="bs-alt"><span><b>Ekle</b> ücretsizdir; <b>Satın al</b> fiyatı kesenden düşer. Kesende: <b>${bsParaYaz(cuzdan)}</b> <small>(ap altın · gp gümüş · bp bakır)</small></span></p>
     <div class="fs-kat" role="group" aria-label="Tür">${[['', 'Hepsi'], ['s', 'Silahlar'], ['z', 'Zırhlar'], ['e', 'Eşyalar']].map(([k, a]) => `<button type="button" class="dugme kucuk${FS.kat === k ? ' ana' : ''}" data-fs="kat" data-kat="${k}" aria-pressed="${FS.kat === k}">${a}</button>`).join('')}</div>
     <input type="search" class="bs-ara" data-bs-ara placeholder="Ara (ör. iksir, ip, kılıç)" value="${esc(BS.ara)}">
+    <p class="bs-kendi">Aradığın listede yok mu? <button type="button" class="dugme kucuk" data-en-yeni>✨ Kendi eşyanı yap</button></p>
     <div class="bs-liste">${satirlar}</div>
     <p class="fs-ozel"${BS.ara.trim() ? '' : ' hidden'}>Listede yok mu? <button type="button" class="dugme kucuk" data-fs="ozel">“<b>${esc(BS.ara.trim())}</b>” adıyla ekle</button></p>
   </div>`;
