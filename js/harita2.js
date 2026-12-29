@@ -227,7 +227,7 @@ function hxZamanDegis(f) { const H = hxDm(); f(H); H.zaman = hvZaman(H.zaman); d
 function hxTik(k, e) {
   const t = e.target.closest('[data-hx],[data-hv-ek],[data-hv-saat],[data-hv-hava],[data-hx-esya],[data-hx-renk],[data-hx-kalin],[data-ex]'); if (!t) return;
   const dmMi = hxDmMi(k);
-  if (t.dataset.hvEk && dmMi) { const n = +t.dataset.hvEk; hxZamanDegis(H => { const top = H.zaman.dk + n; H.zaman.gun += Math.floor(top / 1440); H.zaman.dk = top % 1440; }); return; }
+  if (t.dataset.hvEk && dmMi) { const n = +t.dataset.hvEk; hxZamanDegis(H => { const top = H.zaman.dk + n; H.zaman.gun += Math.floor(top / 1440); H.zaman.dk = top % 1440; }); if (!shYayinda() && iksirZaman(n)) { dmKaydet(); ciz(); } return; }
   if (t.dataset.hvSaat && dmMi) { const n = +t.dataset.hvSaat; hxZamanDegis(H => { if (n < H.zaman.dk) H.zaman.gun += 1; H.zaman.dk = n; }); return; }
   if (t.dataset.hvHava && dmMi) { hxZamanDegis(H => { H.hava = t.dataset.hvHava; }); return; }
   if (t.dataset.hxEsya) { HX.esyaTur = t.dataset.hxEsya; k._mod = 'esya'; if (typeof HR !== 'undefined') HR.arac = null; { const p = k.querySelector('.hx-panel'), u = p.scrollTop, g = p.querySelector('.hx-p-esya'), v = g ? g.scrollTop : 0; p.innerHTML = hxEsyaPanel(); p.scrollTop = u; const g2 = p.querySelector('.hx-p-esya'); if (g2) g2.scrollTop = v; } if (typeof matchMedia === 'function' && matchMedia('(max-width: 760px)').matches) { hxPanelKapat(k); if (typeof gaBilgi === 'function') gaBilgi(`${(HE_ESYA[HX.esyaTur] || HE_ESYA.ozel).ikon} Haritada bir kareye dokunun`); } hxCiz(k); return; }

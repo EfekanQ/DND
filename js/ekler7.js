@@ -291,7 +291,7 @@ if (E5_DM) {
     const mil = Math.round(hiz * gecen * 10) / 10; Y.kalan = Math.max(0, saat - gecen); Y.ozet = `${gecen} saat, ${mil} mil (≈${Math.round(mil * 1.6)} km)`; Y.bitis = an(gecen);
     Y.yurunen = (devam ? +Y.yurunen || 0 : 0) + gecen; Y.uyari = Y.yurunen > 8 ? `Günde 8 saatten uzun yürüyüş: her ek saat için DAY kurtarması (KZ 10 + ek saat sayısı), başaramayan 1 yorgunluk alır.` : '';
     sahneler(H => { ilerlet(H, gecen * 60); if (hava) H.hava = hava; });
-    kayitEkle({ kim: 'Grup', ne: '🧭 Yolculuk', detay: `${A.ad.replace(/^\S+\s/, '')} · ${Y.ozet} · ${Y.bitis}`, toplam: '🧭', oyuncu: true });
+    kayitEkle({ kim: 'Grup', ne: '🧭 Yolculuk', detay: `${A.ad.replace(/^\S+\s/, '')} · ${Y.ozet} · ${Y.bitis}`, toplam: '🧭', oyuncu: true }); iksirZaman(gecen * 60);
     if (dur) kayitEkle({ kim: 'DM', ne: '⚔ Yolda karşılaşma', detay: dur.m, toplam: '⚔', dmOzel: true });
   };
   const kutu = () => {
@@ -302,7 +302,7 @@ if (E5_DM) {
       <div class="ar-satir"><button type="button" class="dugme ana" data-yol-is="git">🧭 Yola çık</button><button type="button" class="dugme" data-yol-is="olay">🎲 Şimdi bir olay at</button></div>
       ${Y.ozet || Y.kayit.length ? `<div class="ar-sonuc">${Y.ozet ? `<p><b>${esc(Y.ozet)}</b> · ${esc(Y.bitis || '')}</p>` : ''}${Y.kayit.length ? `<ul class="yol-l">${Y.kayit.map((o, i) => `<li class="yol-${o.t}">${o.z ? `<small>${esc(o.z)}</small> ` : ''}${o.t === 'k' ? `⚔ <b>Karşılaşma:</b> ${esc(o.m)} <button type="button" class="dugme kucuk ana" data-yol-is="al" data-i="${i}" title="Karşılaşma penceresine koyar; oradan savaşa eklersiniz">📋 Karşılaşmaya al</button>` : o.t === 'o' ? `❖ ${esc(o.m)}` : esc(o.m)}</li>`).join('')}</ul>` : '<p>Olaysız geçti.</p>'}
         ${Y.uyari ? `<p class="bilgi">⚠ ${esc(Y.uyari)}</p>` : ''}${Y.kalan ? `<button type="button" class="dugme" data-yol-is="devam">▶ Kalan ${Y.kalan} saate devam et</button> ` : ''}<button type="button" class="dugme kucuk" data-yol-is="gunluk">📜 Günlüğe ekle</button></div>` : ''}
-      <p class="bilgi">Haritanın saati ve havası da ilerler. Her 4 saatte bir karşılaşma zarı atılır; savaş çıkarsa yolculuk orada durur. Olayları yalnızca siz görürsünüz.</p></section>`;
+      <p class="bilgi">Haritanın saati ve havası da ilerler, içilen iksirlerin süresi azalır. Her 4 saatte bir karşılaşma zarı atılır; savaş çıkarsa yolculuk orada durur. Olayları yalnızca siz görürsünüz.</p></section>`;
   };
   const _ah7 = araclarHTML; araclarHTML = function () { return _ah7.apply(this, arguments).replace('<section class="ar-kutu ar-gunluk">', kutu() + '<section class="ar-kutu ar-gunluk">'); };
   document.addEventListener('change', e => {

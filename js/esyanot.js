@@ -90,9 +90,20 @@ function iksirIc(c, x) {
 }
 if (typeof kaynakYenile === 'function') {
   const _ky = kaynakYenile; kaynakYenile = function (c, s, tur) {
-    const r = _ky.apply(this, arguments), o = c && c.oyun; if (o && Array.isArray(o.etkiler)) o.etkiler = o.etkiler.filter(e => !e.iksir || (tur !== 'uzun' && !(parseInt(e.sure) <= 600))); if (o) hesapla(c); return r;
+    const r = _ky.apply(this, arguments), o = c && c.oyun; if (o && Array.isArray(o.etkiler)) o.etkiler = o.etkiler.filter(e => !e.iksir || (tur !== 'uzun' && (e.kalanTur == null || (e.kalanTur -= 600) > 0))); if (o) hesapla(c); return r;
   };
 }
+/* DM saati ilerletince (yolculuk ya da haritanın saati) iksirlerin süresi de azalır; 1 dakika = 10 tur */
+function iksirZaman(dk) {
+  if (!(dk > 0) || typeof dm === 'undefined') return 0; let say = 0;
+  dm.karakterler.forEach(k => {
+    const o = k.ch && k.ch.oyun; if (!o || !Array.isArray(o.etkiler)) return; const biten = [];
+    o.etkiler = o.etkiler.filter(e => { if (!e.iksir || e.kalanTur == null) return true; e.kalanTur -= dk * 10; if (e.kalanTur > 0) return true; biten.push(e.ad); return false; });
+    if (biten.length) { say++; hesapla(k.ch); kayitEkle({ kim: k.ch.ad, ne: `⏱ ${biten.join(', ')} sona erdi`, detay: 'saat ilerledi, süresi doldu', toplam: '⏱', oyuncu: true }); }
+  });
+  return say;
+}
+const iksirKalan = e => { const n = +e.kalanTur; return e.sure === 'uzun' || !(n > 0) ? '' : n >= 600 ? `${Math.round(n / 60) / 10} saat`.replace('.', ',') : n > 10 ? `${Math.ceil(n / 10)} dakika` : `${n} tur`; };
 /* DAY veren iksirin etkisi bitince can yeni üst sınırı aşmaz */
 { const _h = hesapla; hesapla = function (c) {
   const s = _h.apply(this, arguments), o = c && c.oyun; if (!s || !o) return s;
