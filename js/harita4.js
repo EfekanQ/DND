@@ -787,6 +787,7 @@ function dvPanel(k) {
   const mod = (v, a, t) => `<button type="button" class="dugme kucuk${m === v ? ' ana' : ''}" data-dv-mod="${v}" title="${t}">${a}</button>`;
   const kapi = H.duvarlar.filter(d => d.k).length;
   return `<div class="hx-p-bas"><b>🧱 Duvar ve kapı</b><button type="button" data-hx="kapat" title="Kapat">×</button></div>
+    ${H.yap || !H.resimId ? '<p class="hx-p-not">Buradaki çizgiler haritada görünmez, yalnızca görüşü ve geçişi keser.</p><button type="button" class="dugme kucuk" data-yp="ac" data-v="duvar">🧱 Taş, ahşap gibi görünen duvar çiz</button>' : ''}
     <div class="hx-p-sat">${mod('dvDuvar', '🧱 Duvar çiz', 'Düz duvar: görüşü ve geçişi keser')}${mod('dvKapi', '🚪 Kapı çiz', 'Kapı parçası çizin; ✋ modunda tıklayınca açılıp kapanır')}${mod('dvSil', '✂ Sil', 'Tıkladığınız duvarı siler; serbest çizim, kutu ve daire bütün olarak silinir (Shift: yalnızca o parça)')}</div>
     <div class="hx-p-sat dv-turler">${Object.entries(DV_MOD).map(([v, t]) => mod(v, `<i class="dv-renk ${t}"></i>${DV_TUR[t][0]} ${DV_TUR[t][1]}`, DV_TUR[t][2])).join('')}</div>
     ${m === 'dvSil' || m === 'dvBoy' || m === 'dvKapi' ? '' : `<div class="hx-p-sat dv-sekil"><small>Şekil:</small>${Object.entries(DVC_SEKIL).map(([v, [i, a, t]]) => `<button type="button" class="dugme kucuk${DVC.sekil === v ? ' ana' : ''}" data-dv-sekil="${v}" title="${t}">${i} ${a}</button>`).join('')}</div><p class="hx-p-not">${DVC_SEKIL[DVC.sekil][2]}.</p>`}

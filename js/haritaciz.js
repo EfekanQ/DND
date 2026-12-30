@@ -43,8 +43,8 @@ const ypUc = a => { const [x, y, t] = a.split(','); return t === 'h' ? [+x, +y, 
 const ypSayi = (a, b) => { let n = Math.imul(a * 73856093 ^ b * 19349663, 0x5bd1e995); n ^= n >>> 15; n = Math.imul(n, 0x2c1b3c6d); return ((n ^ n >>> 13) >>> 0) / 4294967296; };
 
 function ypOdaYap(Y, L, z, tur) {
-  L = L.filter(([x, y]) => ypIc(Y, x, y)); const S = new Set(L.map(c => c.join())), eski = new Set(L.filter(([x, y]) => Y.o[y][x] !== '0').map(c => c.join()));
-  L.forEach(([x, y]) => { ypKenar(x, y).forEach(([a, p, q]) => { if (S.has(p + ',' + q)) delete Y.e[a]; else if (!Y.e[a] && !(eski.has(x + ',' + y) && ypIc(Y, p, q) && Y.o[q][p] !== '0')) Y.e[a] = 1 + ypStil(); }); });
+  L = L.filter(([x, y]) => ypIc(Y, x, y)); const S = new Set(L.map(c => c.join())), eski = new Set(L.filter(([x, y]) => Y.o[y][x] !== '0').map(c => c.join())), icte = tur !== '2' && L.length > 1 && eski.size === S.size; // bütünüyle bir odanın içinde: çevresine duvar gelir
+  L.forEach(([x, y]) => { ypKenar(x, y).forEach(([a, p, q]) => { if (S.has(p + ',' + q)) delete Y.e[a]; else if (!Y.e[a] && !(!icte && eski.has(x + ',' + y) && ypIc(Y, p, q) && Y.o[q][p] !== '0')) Y.e[a] = 1 + ypStil(); else if (Y.e[a] && tur !== '2') Y.e[a] = Y.e[a] % 10 + ypStil(); }); }); // yeni oda ortak duvara da kendi görünümünü verir
   L.forEach(([x, y]) => { Y.o[y][x] = tur || '1'; Y.z[y][x] = z; });
 }
 function ypKoridor(Y, P, z) {
@@ -113,9 +113,11 @@ function ypKoridorDuvar(s) {
 }
 function ypParca(Y) {
   const R = { duvar: [], kapi: [], cam: [] }, H = new Map(), V = new Map(), ser = Y.s.some(s => /[ok]/.test(s.t)), kes = (x, y) => Y.g.some(g => dvUzaklik(x, y, g) < 0.13), cift = (f, x, y, nx, ny) => f(x + nx, y + ny) && f(x - nx, y - ny), hucre = (x, y) => (Y.o[Math.floor(y)] || [])[Math.floor(x)] || '0';
-  Object.keys(Y.e).forEach(a => { const u = ypUc(a), t = Y.e[a] % 10, dv = ypStilAd(Y, Y.e[a]), mx = (u[0] + u[2]) / 2, my = (u[1] + u[3]) / 2; if (u[2] > Y.W || u[3] > Y.H || ypDaire(Y, mx, my, 0.12)) return; if (t !== 1) { if (!(ser && ypBolge(Y, mx, my, 'o'))) R[t === 2 ? 'kapi' : 'cam'].push([...u, a, dv, 'e']); return; } const yat = u[1] === u[3], M = yat ? H : V, k = (yat ? u[1] : u[0]) + '|' + dv; if (!M.has(k)) M.set(k, []); M.get(k).push(yat ? u[0] : u[1]); });
+  /* iki yanında da kareli oda olmayan kenar elle çizilmiş duvardır: yuvarlak ve serbest odanın içinde de kalır */
+  const elle = (x, y, nx, ny) => hucre(x + nx, y + ny) === '0' && hucre(x - nx, y - ny) === '0';
+  Object.keys(Y.e).forEach(a => { const u = ypUc(a), t = Y.e[a] % 10, dv = ypStilAd(Y, Y.e[a]), mx = (u[0] + u[2]) / 2, my = (u[1] + u[3]) / 2; if (u[2] > Y.W || u[3] > Y.H || (ypDaire(Y, mx, my, 0.12) && !elle(mx, my, u[0] === u[2] ? 0.1 : 0, u[0] === u[2] ? 0 : 0.1))) return; if (t !== 1) { if (!(ser && ypBolge(Y, mx, my, 'o')) || elle(mx, my, u[0] === u[2] ? 0.1 : 0, u[0] === u[2] ? 0 : 0.1)) R[t === 2 ? 'kapi' : 'cam'].push([...u, a, dv, 'e']); return; } const yat = u[1] === u[3], M = yat ? H : V, k = (yat ? u[1] : u[0]) + '|' + dv; if (!M.has(k)) M.set(k, []); M.get(k).push(yat ? u[0] : u[1]); });
   let E = []; [[H, 1], [V, 0]].forEach(([M, yat]) => M.forEach((L, kk) => { const [ks, dv] = kk.split('|'), k = +ks; L.sort((a, b) => a - b); for (let i = 0; i < L.length;) { let j = i; while (j + 1 < L.length && L[j + 1] === L[j] + 1) j++; const a = L[i], b = L[j] + 1; E.push(yat ? [a, k, b, k, 'h' + a + '-' + k, dv, 'e'] : [k, a, k, b, 'v' + k + '-' + a, dv, 'e']); i = j + 1; } }));
-  if (ser || Y.g.length) E = ypKirp(E, (x, y, nx, ny) => kes(x, y) || (ser && (cift((a, b) => !!ypBolge(Y, a, b, 'o'), x, y, nx, ny) || (hucre(x + nx, y + ny) !== '1' && hucre(x - nx, y - ny) !== '1' && (hucre(x + nx, y + ny) === '2' || hucre(x - nx, y - ny) === '2') && !!ypBolge(Y, x, y, 'k')))));
+  if (ser || Y.g.length) E = ypKirp(E, (x, y, nx, ny) => kes(x, y) || (ser && ((!elle(x, y, nx, ny) && cift((a, b) => !!ypBolge(Y, a, b, 'o'), x, y, nx, ny)) || (hucre(x + nx, y + ny) !== '1' && hucre(x - nx, y - ny) !== '1' && (hucre(x + nx, y + ny) === '2' || hucre(x - nx, y - ny) === '2') && !!ypBolge(Y, x, y, 'k')))));
   R.duvar = E; const delik = (o, x, y) => (o.b || []).some(q => Math.hypot(x - q[0], y - q[1]) < q[2]);
   Y.d.forEach(c => {
     const y = ypYari(c), dv = c.dv || Y.dv, K = (c.k || []).slice().sort((a, b) => a[0] - b[0]), N = a => [Math.round((c.x + c.r * Math.cos(a)) * 1000) / 1000, Math.round((c.y + c.r * Math.sin(a)) * 1000) / 1000], ad = `d${c.x}-${c.y}-`, L = [], yay = (a, b) => { const s = Math.max(1, Math.ceil((b - a) / Math.min(0.42, 0.9 / c.r))); for (let i = 0; i < s; i++) L.push([...N(a + (b - a) * i / s), ...N(a + (b - a) * (i + 1) / s), ad + Math.round(a * 100) + '-' + i, dv, 'c', c]); };
@@ -170,13 +172,17 @@ function ypBoya(g, Y, P, B) {
   /* doğal zeminler: kenarları kıvrımlı */
   const dis = (x, y, c) => x >= 0 && y >= 0 && x < Y.W && y < Y.H && Y.z[y][x] === c && Y.o[y][x] === '0';
   const lekeYol = (L, var_) => { const p = new Path2D(); L.forEach(([x, y]) => { const u = P * (0.5 + ypSayi(x, y) * 0.07); p.moveTo((x + 0.5) * P + u, (y + 0.5) * P); p.arc((x + 0.5) * P, (y + 0.5) * P, u, 0, Math.PI * 2); if (var_(x + 1, y)) p.rect((x + 0.5) * P, y * P, P, P); if (var_(x, y + 1)) p.rect(x * P, (y + 0.5) * P, P, P); }); return p; };
-  const dogal = (p, c) => { g.strokeStyle = YP_KIYI[c] || YP_Z[c][1]; g.globalAlpha = YP_KIYI[c] ? 1 : 0.45; g.lineWidth = P * (YP_KIYI[c] ? 0.24 : 0.14); g.lineJoin = 'round'; g.stroke(p); g.globalAlpha = 1; g.fillStyle = desen(c); g.fill(p); };
-  for (const c of YP_DOGA) { const L = []; hep((x, y) => { if (dis(x, y, c)) L.push([x, y]); }); if (L.length) dogal(lekeYol(L, (x, y) => dis(x, y, c)), c); }
+  const kenar = (p, c) => { g.strokeStyle = YP_KIYI[c] || YP_Z[c][1]; g.globalAlpha = YP_KIYI[c] ? 1 : 0.45; g.lineWidth = P * (YP_KIYI[c] ? 0.24 : 0.14); g.lineJoin = 'round'; g.stroke(p); g.globalAlpha = 1; }, ici = (p, c) => { g.fillStyle = desen(c); g.fill(p); }, baz = {};
+  for (const c of YP_DOGA) { const L = []; hep((x, y) => { if (dis(x, y, c)) L.push([x, y]); }); if (L.length) { const p = baz[c] = lekeYol(L, (x, y) => dis(x, y, c)); kenar(p, c); ici(p, c); } }
   const yakin = s => { const b = ypKutu(s); return b[2] >= X1 && b[3] >= Y1 && b[0] <= X2 && b[1] <= Y2; };
   const kalin = p => { const Q = p.length === 1 ? [p[0], p[0]] : p, y = new Path2D(); Q.forEach((q, i) => (i ? y.lineTo(q[0] * P + (p.length === 1 ? 0.01 : 0), q[1] * P) : y.moveTo(q[0] * P, q[1] * P))); return y; };
-  const zeminCiz = s => { if (s.t === 'h') { if (YP_DOGA.includes(s.z)) { const S = new Set(s.c.map(c => mkNo(...c))); dogal(lekeYol(s.c, (x, y) => S.has(mkNo(x, y))), s.z); } else { g.fillStyle = desen(s.z); s.c.forEach(([x, y]) => g.fillRect(x * P, y * P, P + 0.5, P + 0.5)); } return; }
-    const y = kalin(s.p), dg = YP_DOGA.includes(s.z); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = YP_KIYI[s.z] || YP_Z[s.z][1]; g.globalAlpha = YP_KIYI[s.z] ? 1 : 0.45; g.lineWidth = (s.w + (YP_KIYI[s.z] ? 0.24 : dg ? 0.14 : 0.06)) * P; g.stroke(y); g.globalAlpha = 1; g.strokeStyle = desen(s.z); g.lineWidth = s.w * P; g.stroke(y); };
-  Y.s.forEach(s => { if ((s.t === 'z' || s.t === 'h') && !s.ic && yakin(s)) zeminCiz(s); });
+  /* aynı zeminle boyananlar, araya üstlerinden geçen başka zemin girmediyse birleşir: önce hepsinin kıyısı, sonra hepsinin içi */
+  const zeminCiz = (L, altla) => { const G = []; L.forEach(s => { const b = ypKutu(s); for (let i = G.length - 1; i >= 0; i--) { if (G[i][0].z === s.z) { G[i].push(s); return; } if (G[i].some(q => { const c = ypKutu(q); return c[0] < b[2] && b[0] < c[2] && c[1] < b[3] && b[1] < c[3]; })) break; } G.push([s]); });
+    G.forEach((T, i) => { const z = T[0].z, dg = YP_DOGA.includes(z), M = T.map(s => { if (s.t !== 'h') return [s, kalin(s.p)]; const S = new Set(s.c.map(c => mkNo(...c))); return [s, lekeYol(s.c, (x, y) => S.has(mkNo(x, y)))]; });
+    M.forEach(([s, y]) => { if (s.t === 'h') { if (dg) kenar(y, z); return; } g.lineCap = g.lineJoin = 'round'; g.strokeStyle = YP_KIYI[z] || YP_Z[z][1]; g.globalAlpha = YP_KIYI[z] ? 1 : 0.45; g.lineWidth = (s.w + (YP_KIYI[z] ? 0.24 : dg ? 0.14 : 0.06)) * P; g.stroke(y); g.globalAlpha = 1; });
+    if (altla && !i && baz[z]) ici(baz[z], z);
+    M.forEach(([s, y]) => { if (s.t !== 'h') { g.lineCap = g.lineJoin = 'round'; g.strokeStyle = desen(z); g.lineWidth = s.w * P; g.stroke(y); } else if (dg) ici(y, z); else { g.fillStyle = desen(z); s.c.forEach(([a, b]) => g.fillRect(a * P, b * P, P + 0.5, P + 0.5)); } }); }); };
+  zeminCiz(Y.s.filter(s => (s.t === 'z' || s.t === 'h') && !s.ic), true);
   /* büyük lekeler: tekrar eden doku göze batmasın */
   for (let y = Math.floor(Y1 / 3) - 1; y <= Y2 / 3 + 1; y++) for (let x = Math.floor(X1 / 3) - 1; x <= X2 / 3 + 1; x++) { const a = ypSayi(x + 50, y + 90), b = ypSayi(x + 7, y + 300); g.fillStyle = a < 0.5 ? 'rgba(0,0,0,.055)' : 'rgba(255,250,225,.045)'; g.beginPath(); g.ellipse((x * 3 + b * 3) * P, (y * 3 + a * 3) * P, P * (1.2 + a * 1.4), P * (1 + b * 1.4), a * 3, 0, 7); g.fill(); }
   /* döşemeler ve odalar: tam kare */
@@ -191,7 +197,7 @@ function ypBoya(g, Y, P, B) {
   kare.forEach((p, c) => { g.fillStyle = desen(c); g.fill(p); });
   SB.filter(q => q[0].t === 'o').forEach(([s, p]) => { g.fillStyle = desen(s.z); g.fill(p); });
   Y.d.forEach(c => { g.fillStyle = desen(c.z); g.beginPath(); g.arc(c.x * P, c.y * P, c.r * P, 0, 7); g.fill(); });
-  { const I = Y.s.filter(s => s.ic && yakin(s)); if (I.length && odaVar) { g.save(); g.clip(oda); I.forEach(zeminCiz); g.restore(); } }
+  { const I = Y.s.filter(s => s.ic); if (I.length && odaVar) { g.save(); g.clip(oda); zeminCiz(I); g.restore(); } }
   /* duvarlar */
   const D = ypParca(Y), hepsi = D.duvar.concat(D.cam), cz = (L, w, r, k = 0, uc = 'square') => { g.strokeStyle = r; g.lineWidth = P * w; g.lineCap = uc; g.beginPath(); L.forEach(([a, b, d, e]) => { g.moveTo(a * P, b * P + k); g.lineTo(d * P, e * P + k); }); g.stroke(); };
   if (odaVar) { g.save(); g.clip(oda); cz(hepsi, 1.0, 'rgba(10,6,3,.1)', P * 0.08); cz(hepsi, 0.72, 'rgba(10,6,3,.14)', P * 0.06); cz(hepsi, 0.5, 'rgba(10,6,3,.18)', P * 0.04); g.restore(); }
@@ -273,7 +279,7 @@ function ypPanelYenile() { const k = HR.dmKok, p = k && k.querySelector('.hx-pan
 document.addEventListener('click', e => {
   if (!e.target.closest) return; const k = HR.dmKok; if (k && k._mod === 'yp' && e.target.closest('.hx-panel [data-hx="kapat"]')) { k._mod = ''; if (k._ypG === JSON.stringify(k._g)) { k._g = null; hrUygula(k); } setTimeout(() => hxCiz(k), 0); return; }
   const b = e.target.closest('[data-yp]'); if (!b) return; const a = b.dataset.yp, v = b.dataset.v;
-  if (a === 'ac') { ypAc(); return; } if (a === 'yeni') { SH.hedef = undefined; shYeniBos(); ypAc(); return; } if (!k) return;
+  if (a === 'ac') { if (v) YP.arac = v; ypAc(); return; } if (a === 'yeni') { SH.hedef = undefined; shYeniBos(); ypAc(); return; } if (!k) return;
   if (a === 'geri') { gaGeriAl(); ypPanelYenile(); return; } if (a === 'esya') { if (!HX.esyaTur) HX.esyaTur = 'kutu'; k._mod = 'esya'; hxPanelYaz(k, 'esya', hxEsyaPanel(k)); hxCiz(k); return; }
   if (a === 'arac') YP.arac = v; else if (a === 'renk') YP[YP.arac === 'zemin' ? 'z' : 'oz'] = v; else if (a === 'sekil') YP.sekil = v; else if (a === 'boy') YP.boy = +v; else if (a === 'dv') YP.dv = v; else if (a === 'duz') YP.duz = !!v; else if (a === 'ser') { YP.ser = !!v; if (v && YP.sekil === 'serbest') YP.sekil = 'elle'; if (!v && YP.boy < 1) YP.boy = 1; }
   else { const Y = ypAl(); if (!Y) return;
@@ -349,7 +355,7 @@ function ypSerbest(k, e, Y, nk, h) {
   const ilerle = ([x, y]) => { let [a, b] = son; while (a !== x || b !== y) { if (Math.abs(x - a) >= Math.abs(y - b)) a += Math.sign(x - a); else b += Math.sign(y - b); P.push([a, b]); adim(a, b); } son = [x, y]; };
   const sekil = ev => {
     if (surekli) { ilerle(hc(ev)); if (A !== 'zemin') goster(); return; }
-    if (A === 'duvar') { const [u, v] = nk(ev), a = [Math.round(u0), Math.round(v0)], b = [Math.max(0, Math.min(Y.W, Math.round(u))), Math.max(0, Math.min(Y.H, Math.round(v)))], yat = Math.abs(u - u0) >= Math.abs(v - v0); L = yat ? (a[0] === b[0] ? [] : [...a, b[0], a[1]]) : a[1] === b[1] ? [] : [...a, a[0], b[1]]; goster(); return; }
+    if (A === 'duvar') { const [u, v] = nk(ev), a = [Math.round(u0), Math.round(v0)], b = [Math.max(0, Math.min(Y.W, Math.round(u))), Math.max(0, Math.min(Y.H, Math.round(v)))], yat = Math.abs(u - u0) >= Math.abs(v - v0), i = yat ? 0 : 1, uz = yat ? u - u0 : v - v0, en = i ? Y.H : Y.W; if (a[i] === b[i] && Math.abs(uz) > 0.3) { if (uz > 0 ? a[i] < en : !a[i]) b[i] = a[i] + 1; else b[i] = a[i] - 1; } L = yat ? (a[0] === b[0] ? [] : [...a, b[0], a[1]]) : a[1] === b[1] ? [] : [...a, a[0], b[1]]; goster(); return; }
     const [x1, y1] = hc(ev); if (x1 !== x0 || y1 !== y0) oynadi = true;
     if (A === 'oda' && YP.sekil === 'daire') { const n = Math.min(Math.abs(x1 - x0), Math.abs(y1 - y0)) + 1; c = n < 2 ? null : { x: (x1 >= x0 ? x0 : x0 + 1 - n) + n / 2, y: (y1 >= y0 ? y0 : y0 + 1 - n) + n / 2, r: n / 2, z: YP.oz, k: [], dv: YP.dv }; L = c ? [] : [[x0, y0]]; }
     else L = A === 'sil' ? ypHucreler.call(null, x0, y0, x1, y1) : ypHucreler(x0, y0, x1, y1); goster();
@@ -368,4 +374,4 @@ function ypSerbest(k, e, Y, nk, h) {
   };
   addEventListener('pointermove', hareket); addEventListener('pointerup', bit); addEventListener('pointercancel', bit); return true;
 }; }
-{ const _x = hxCiz; hxCiz = function (k) { const r = _x.apply(this, arguments); if (hxDmMi(k)) { k.classList.toggle('yp-boya', k._mod === 'yp'); try { ypDenetle(); } catch (e) { console.error(e); } } return r; }; } // eslint-disable-line no-func-assign
+{ const _x = hxCiz; hxCiz = function (k) { const r = _x.apply(this, arguments); if (hxDmMi(k)) { k.classList.toggle('yp-boya', k._mod === 'yp'); k.classList.toggle('alt-acik', !!k._alt && !!k.querySelector('.hx-alt')); try { ypDenetle(); } catch (e) { console.error(e); } } return r; }; } // eslint-disable-line no-func-assign
