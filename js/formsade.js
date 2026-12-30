@@ -47,10 +47,6 @@ function ekipmanKarti(s, ustalikH) {
   ${fsEsyalarim(s)}
   ${ustalikH}
   ${alan('Para', `<div class="para">${['pp', 'gp', 'ep', 'sp', 'cp'].map(p => `<span>${{ pp: 'PP', gp: 'AP', ep: 'EP', sp: 'GP', cp: 'BP' }[p]} ${sayi('para.' + p, 0, 99999)}</span>`).join('')}</div>`, 'PP platin · AP altın · EP elektrum · GP gümüş · BP bakır')}
-  <div class="izgara">
-    ${alan(`Ek diller (virgülle) — ${s.ekDilSayisi} seçim hakkı`, metin('diller', 'ör. Cüce dili, Ejder dili'), `Sabit: ${s.dillerSabit.join(', ')}`)}
-    ${alan('Seçilen araç / müzik aleti / oyun takımı', metin('araclar', 'ör. Lavta, Zar takımı'), s.araclar.filter(a => a !== (ch.araclar || '').trim()).join(', ') || '')}
-  </div>
   <details class="fs-diger"><summary>Yük ve çanta listesini yazarak düzenleme</summary><div class="izgara">
     <div>${alan('Çantadakiler (her satıra bir eşya)', uzunMetin('ekipman', '', 6), 'Adet için başa sayı yazın: "20 ok", "3 iyileşme iksiri".')}</div>
     <div>${yukBilgi(s)}<label class="kutu"><input type="checkbox" data-k="esyaAciklamaPdf"${ch.esyaAciklamaPdf !== false ? ' checked' : ''}> PDF'e ekipman açıklamaları sayfasını ekle</label></div></div></details>

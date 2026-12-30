@@ -355,7 +355,7 @@ function haritaDmHTML() {
       ${HR.arac ? `<small>${HR.arac === 'sil' ? 'Silmek için alanı sürükleyin.' : 'Haritada kareleri sürükleyerek boyayın.'}</small>` : ''}</div>
     <div class="hr-duzen"><div class="hr-yer" id="hr-yer"></div>
       <aside class="hr-yan"><h4>Jetonlar</h4>${J.length ? `<ul>${J.map(j => `<li class="${j.sirada ? 'sirada' : ''}${j.dustu ? ' dustu' : ''}"><span class="hr-nokta ${j.oyuncu ? 'oyuncu' : j.yoldas ? 'yoldas' : j.npc ? 'npc' : 'canavar'}"></span><span class="hr-yan-ad">${esc(j.ad)}${j.can ? ` <small>${j.can[0]}/${j.can[1]}</small>` : ''}</span>${jtSatir(j)}</li>`).join('')}</ul>` : `<p><small>${dm.karakterler.length && typeof shYayinda === 'function' && shYayinda() ? `Oyuncu jetonları ${esc(shYayinda().ad)} haritasında. Buraya getirmek için haritanın üstündeki 📺 Bu haritayı oyunculara göster düğmesine basın.` : 'Gruba karakter ya da inisiyatife yaratık ekleyin; jetonları burada belirir.'}</small></p>`}
-      <p class="es-not">Jetonu sürükleyin (mesafe ft olarak görünür). Boş alanı sürükleyince harita kayar, fare tekerleği yakınlaştırır.${bagli ? '' : ' Çevrimiçi oturum açıkken harita oyunculara da gider.'}</p></aside>
+      <p class="es-not">Jetonu sürükleyin: mesafe ft olarak görünür.</p></aside>
     </div>`;
 }
 function haritaDmSonra() {

@@ -1205,7 +1205,7 @@ function masaHTML() {
   return `<div class="masa">
     <aside class="masa-sol">
       <section class="masa-kutu">
-        <div class="masa-ust"><b>⚔ Tur ${dm.ini.tur || 1}</b><span><button class="dugme kucuk" data-eylem="iniOnceki" title="Önceki sıra">◀</button> <button class="dugme ana kucuk" data-eylem="iniSonraki">Sıradaki ▶</button></span></div>
+        <div class="masa-ust"><b>⚔ ${L.length ? `Tur ${dm.ini.tur || 1}` : 'Savaş'}</b><span>${L.length ? '<button class="dugme kucuk" data-eylem="iniOnceki" title="Önceki sıra">◀</button> <button class="dugme ana kucuk" data-eylem="iniSonraki">Sıradaki ▶</button>' : ''}</span></div>
         ${L.length ? `<ol class="masa-ini">${satir}</ol>` : `<p class="bilgi">${(hrDm().bekleyen || []).length ? 'Savaş başlamadı. Yaratıklar haritada bekliyor; oyuncular onları görünce savaşı başlatın: herkes inisiyatif atar, sıra kurulur.' : 'Savaş başlamadı. Haritanın üstündeki <b>📋 Karşılaşma</b> düğmesinden yaratık seçin.'}</p>`}
         <div class="masa-alt">${savasBaslar() ? '<button class="dugme ana masa-basla" data-eylem="savasBaslat" title="Oyuncular ve gördükleri yaratıklar inisiyatif atar, sıraya girer">⚔ Savaşı başlat</button>' : dm.karakterler.length ? '<button class="dugme kucuk" data-eylem="grupIni" title="Oyuncuların inisiyatifi yeniden atılır, tur 1\'e döner">🎲 Oyuncu inisiyatifini yeniden at</button>' : ''}</div>
       </section>

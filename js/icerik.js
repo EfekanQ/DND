@@ -259,12 +259,13 @@ function icOzet(x) {
   if (y.t === 'taki' && !icBonusVar(y) && !y.sarj) return 'Ne verdiğini yukarıdaki düğmelerden ekle.';
   return [icTurYazi(y), y.t === 'silah' ? [...y.ozl.map(o => OZELLIK_AD[o]), y.iki ? `iki elle ${y.iki}` : '', y.menzil && (y.st === 'ranged' || y.ozl.includes('thrown')) ? y.menzil + ' ft' : ''].filter(Boolean).join(', ') : '', y.sarj ? '⚡ ' + icSarjYazi(y) : ''].filter(Boolean).join(' · ');
 }
+const IC_BAG = 'Güçlü büyülü eşyalar içindir: karakter eşyayla kısa bir dinlenme (1 saat) geçirip bağ kurar, sonra gücünü kullanır. Aynı anda en çok 3 eşyaya bağlanılır; site sınırı aşınca uyarır. Emin değilsen DM\'e sor ya da boş bırak.';
 function icOzForm(x, dol) {
   const B = icBloklar(x), ac = b => b[2] || (x._ac || []).includes(b[0]), oz = icOzet(x);
   return `<div class="ic-oz" data-ic-oz>${icTemelForm(x, dol)}
     ${B.map(b => `<section class="ic-blok" data-ic-blok="${b[0]}"${icGizli(!ac(b))}><header><b>${b[1]}</b><button type="button" data-ic-blok-sil="${b[0]}" title="Kaldır" aria-label="${b[1]}: kaldır">✕</button></header>${b[3]}</section>`).join('')}
     ${B.length ? `<div class="ic-ekle" role="group" aria-label="Özellik ekle"><span>Özellik ekle</span>${B.map(b => `<button type="button" data-ic-blok-ac="${b[0]}"${icGizli(ac(b))}>${b[1]}</button>`).join('')}</div>` : ''}
-    ${IC_KUSAN.includes(x.t) && (x.t === 'taki' || IC_DM) ? `<div class="ic-sinif">${x.t === 'taki' ? icKutu('bag', x.bag, 'Bağlanma ister (en çok 3 eşya)') : ''}${IC_DM ? icKutu('lanet', x.lanet, '🔒 Lanetli: oyuncu kuşanınca çıkaramaz, sen çıkarırsın') : ''}</div>` : ''}
+    ${IC_KUSAN.includes(x.t) && (x.t === 'taki' || IC_DM) ? `<div class="ic-sinif">${x.t === 'taki' ? icKutu('bag', x.bag, 'Bağlanma ister <span aria-hidden="true">ⓘ</span>') : ''}${IC_DM ? icKutu('lanet', x.lanet, '🔒 Lanetli: oyuncu kuşanınca çıkaramaz, sen çıkarırsın') : ''}</div>${x.t === 'taki' ? `<p class="ic-ipucu ic-bag-not">${IC_BAG}</p>` : ''}` : ''}
     <p class="ic-ozet" aria-live="polite"${icGizli(!oz)}>${esc(oz)}</p></div>`;
 }
 /* görünen alanları ve özeti seçime göre yeniler */

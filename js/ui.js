@@ -247,7 +247,11 @@ function formOlustur(s) {
     ${apEk}
   </div>
   <p class="bilgi">Sabit beceriler: <b>${sabit.map(beceriAd).join(', ') || '—'}</b>${ap.araclar.length ? ` · Araçlar: <b>${ap.araclar.join(', ')}</b>` : ''}</p>
-  <div class="izgara">${becEk}</div></section>`);
+  <div class="izgara">${becEk}</div>
+  <div class="izgara">
+    ${alan(`Ek diller (virgülle) — ${s.ekDilSayisi} seçim hakkı`, metin('diller', 'ör. Cüce dili, Ejder dili'), `Sabit: ${s.dillerSabit.join(', ')}`)}
+    ${alan('Seçilen araç / müzik aleti / oyun takımı', metin('araclar', 'ör. Lavta, Zar takımı'), s.araclar.filter(a => a !== (ch.araclar || '').trim()).join(', ') || '')}
+  </div></section>`);
 
   /* 6. Ekipman */
   let ustalikH = '';
