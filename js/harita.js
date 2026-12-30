@@ -134,11 +134,12 @@ function hrBoyutDegisti(k) {
 /* d: { resimId, gen, yuk, hucre, ox, oy, izgara, jetonlar:[{ad,x,y,boy,oyuncu,sirada,ben,hedef,gizli,dustu,can:[hp,max],durumlar}] }
    sec: { tasinabilir(j), birak(j,x,y), tikla(j) } */
 function hrGuncelle(k, d, resim, sec) {
-  if (k._d && k._d.resimId !== d.resimId) k._g = null;
+  const ypA = v => (/^yp[a-z0-9]+x\d+x\d+-/.exec(v || '') || [''])[0], ayni = ypA(d.resimId) && k._d && ypA(k._d.resimId) === ypA(d.resimId); // DM aynı haritayı çizmeyi sürdürüyor: görünüm yerinde kalır
+  if (k._d && k._d.resimId !== d.resimId && !ayni) k._g = null;
   k._d = d; k._sec = sec || {};
   const img = k.querySelector('.hr-resim');
   const kimlik = d.resimId && resim ? d.resimId : '';
-  if (img._id !== kimlik) { img._id = kimlik; if (kimlik) img.src = resim; else img.removeAttribute('src'); img.hidden = !kimlik; }
+  if (img._id !== kimlik && !(!kimlik && d.resimId && ypA(img._id) && ypA(img._id) === ypA(d.resimId))) { img._id = kimlik; if (kimlik) img.src = resim; else img.removeAttribute('src'); img.hidden = !kimlik; }
   const h = Math.max(10, +d.hucre || 50); const iz = k.querySelector('.hr-izgara');
   iz.hidden = d.izgara === false;
   agIzgara(iz, agT(d), h, +d.ox || 0, +d.oy || 0, 0.35);
@@ -371,6 +372,7 @@ function haritaDmHTML() {
   const bagli = typeof ES !== 'undefined' && ES.durum === 'acik';
   return `<div class="hr-arac">
       <label class="dugme ana">🖼 Harita resmi yükle<input type="file" accept="image/*" data-hr="resim" hidden></label>
+      ${typeof ypAc === 'function' ? '<button type="button" class="dugme" data-yp="ac" title="Boş haritayı kendiniz doldurun: çim, su, taş zemin; oda, koridor, duvar, kapı">🖌 Kendin çiz</button>' : ''}
       ${typeof znAc === 'function' ? '<button type="button" class="dugme" data-zn-ac title="Zindan, ev, han, kale, şato, köy ya da şehir haritası üretir: odaları, kapıları, eşyaları ve katlarıyla">🏰 Rastgele mekân</button>' : ''}
       ${sayi('hucre', agT(H) ? 'Altıgen (px)' : 'Kare (px)', 10, 400)} ${sayi('ox', 'Kaydır X', -400, 400)} ${sayi('oy', 'Y', -400, 400)}
       <label><input type="checkbox" data-hr-ayar="izgara"${H.izgara !== false ? ' checked' : ''}> Izgara</label>
@@ -506,7 +508,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-hr]'); if (!t || typeof dm === 'undefined') return;
   const H = hrDm();
   if (t.dataset.hr === 'dagit') { if (confirm('Tüm jetonlar sol üste yeniden dizilsin mi?')) { H.konum = {}; dmKaydet(); ciz(); } }
-  else if (t.dataset.hr === 'kaldir') { if (confirm('Harita resmi kaldırılsın mı? (Jetonlar ve ızgara kalır.)')) { Object.assign(H, { resimId: '', gen: 0, yuk: 0, ox: 0, oy: 0 }); HR.resim = ''; HR.resimId = ''; try { hrResimSilDepo(); } catch (er) { /* yok */ } if (HR.dmKok) HR.dmKok._g = null; dmKaydet(); ciz(); } }
+  else if (t.dataset.hr === 'kaldir') { if (confirm('Harita resmi kaldırılsın mı? (Jetonlar ve ızgara kalır.)')) { if (H.yap) { delete H.yap; delete H.yapR; delete H.yapK; H.duvarlar = (H.duvarlar || []).filter(d => !d.yp); H.duvarSurum = (H.duvarSurum || 0) + 1; } Object.assign(H, { resimId: '', gen: 0, yuk: 0, ox: 0, oy: 0 }); HR.resim = ''; HR.resimId = ''; try { hrResimSilDepo(); } catch (er) { /* yok */ } if (HR.dmKok) HR.dmKok._g = null; dmKaydet(); ciz(); } }
   else if (t.dataset.hr === 'arac') {
     const p = t.closest('.hx-panel'), a = t.dataset.arac || null; HR.arac = p && HR.arac === a ? null : a; if (HR.dmKok) HR.dmKok._mod = ''; HX.secEsya = null; ciz(); hrIsaretTazele();
     if (p && HR.arac && matchMedia('(max-width: 760px)').matches) { hxPanelKapat(HR.dmKok); if (typeof gaBilgi === 'function') gaBilgi('Haritada kareleri sürükleyerek boyayın. Bitince ✋ Taşı deyin.'); }

@@ -236,7 +236,7 @@ if (typeof haritaDmHTML === 'function') {
     const al = sec => { const e = a.querySelector(sec); return e ? e.closest('label') || e : null; };
     const kat = (k, ad, L, acik) => { const e = document.createElement('details'); e.className = 'ks-kat'; e.dataset.katlanir = k; if (acik || (dm.katlar || {})[k]) e.setAttribute('open', ''); e.innerHTML = `<summary>${ad}</summary><div class="sd-hr-sat"></div>`; e.lastChild.append(...L.filter(Boolean)); return e; };
     const secim = document.createElement('div'); secim.className = 'sd-hr-sec';
-    secim.append(...['[data-hr="resim"]', '[data-zn-ac]', '[data-sh-ac]'].map(al).filter(Boolean));
+    secim.append(...['[data-hr="resim"]', '[data-yp="ac"]', '[data-zn-ac]', '[data-sh-ac]'].map(al).filter(Boolean));
     const gor = document.createElement('div'); gor.className = 'sd-hr-sat'; gor.append(...['[data-hr-ayar="paylas"]', '[data-es-ayar="canGoster"]'].map(al).filter(Boolean));
     const izgara = kat('izgara', '📐 Izgara (kareler resme oturmuyorsa)', ['[data-ag-tur]', '[data-izo]', '[data-hr-ayar="izgara"]', '[data-hr-ayar="hucre"]', '[data-hr-ayar="ox"]', '[data-hr-ayar="oy"]'].map(al));
     const diger = kat('haritaDiger', '⚙ Diğer', [...a.children]);

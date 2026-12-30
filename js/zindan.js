@@ -352,7 +352,7 @@ function znPanelHTML() {
   if (mkTur() !== 'zindan') return bas + mkPanelIc(S);
   return `${bas}
     <div class="zn-duzen"><div class="zn-secenekler">${ZN_ANA.map(k => grup(k, ZN_SECENEK[k])).join('')}
-      <div class="zn-dugmeler"><button type="button" class="dugme" data-zn-eylem="uret">🎲 Başka bir tane</button><button type="button" class="dugme ana" data-zn-eylem="uygula"${Z ? '' : ' disabled'}>✔ Haritaya koy</button></div>
+      <div class="zn-dugmeler"><button type="button" class="dugme" data-zn-eylem="uret">🎲 Başka bir tane</button><button type="button" class="dugme ana" data-zn-eylem="uygula"${Z ? '' : ' disabled'}>${ZN.yeni ? '✔ Yeni harita olarak ekle' : '✔ Haritaya koy'}</button></div>${ZN.yeni ? `<p class="es-not">${SH.hedef && SH.hedef !== '-' ? `📁 <b>${esc(SH.hedef)}</b> klasörüne` : 'Sahnelere'} yeni harita olarak eklenir; açık haritanıza dokunulmaz.</p>` : ''}
       <details class="ks-kat" data-katlanir="zindan"${(dm.katlar || {}).zindan ? ' open' : ''}><summary>⚙ Daha fazla ayar</summary>${Object.entries(ZN_SECENEK).filter(([k]) => !ZN_ANA.includes(k)).map(([k, T]) => grup(k, T)).join('')}
       <label class="zn-k"><input type="checkbox" data-zn-yer${dm.zindanYerlestir !== false ? ' checked' : ''}> Oyuncuları girişe (G), inisiyatifteki yaratıkları diğer odalara yerleştir</label>
       <label class="zn-k"><input type="checkbox" data-zn-ayar="zindanBekle"${dm.zindanBekle !== false ? ' checked' : ''}> Üretilen yaratıkları odalarına ⏸ beklemede koy (siz sokana kadar savaşa girmezler)</label>
@@ -400,6 +400,7 @@ function znBeklet(Z, H, dolu, R) {
 function znUygula() {
   const Z = ZN.son; if (!Z) return;
   if (Z.hazir && !Z.hazirOldu) { Z.hazir.then(() => { if (ZN.son === Z) znUygula(); }); return; } // eşya resimleri daha yüklenmedi
+  if (ZN.yeni) { ZN.yeni = false; shYeniBos(); SH.hedef = undefined; if (!Z.bina) shEkleAd('Zindan'); } // sahneler penceresinden: var olan haritaya dokunmaz, yeni sahneye konur
   const H = hxDm();
   const B0 = (H.bekleyen || []).length, esk = ((H.zindan || {}).altlar || []).filter(id => shListe().some(s => s.id === id && s.h && s.h.zindan) && id !== dm.sahneAktif);
   if ((H.resimId || H.esyalar.length || H.cizimler.length || H.isaretler.length || (H.igneler || []).length || (H.duvarlar || []).length || B0) && !confirm(`Mevcut haritanın resmi, duvarları, eşyaları, çizimleri, işaretleri ve iğneleri${B0 ? ` ile beklemedeki ${B0} yaratık` : ''}${esk.length ? ` ve bağlı ${esk.length} katı` : ''} silinip yerine ${Z.bina ? `“${Z.ad}”` : 'bu zindan'} konsun mu? (Saklamak için önce sahne olarak kaydedin.)`)) return;
@@ -494,7 +495,7 @@ function znYerles(Z, H, dolu) {
 }
 document.addEventListener('click', e => {
   if (typeof dm === 'undefined') return;
-  if (e.target.closest('[data-zn-ac]')) { znAc(); return; }
+  if (e.target.closest('[data-zn-ac]')) { ZN.yeni = false; znAc(); return; }
   const s = e.target.closest('[data-zn]');
   if (s) {
     const S = znSecenek(); const k = s.dataset.zn, v = s.dataset.v;

@@ -153,6 +153,28 @@ function shYeniBos() {
   kayitEkle({ kim: 'DM', ne: '🗺 Yeni sahne', detay: `Sahne ${n}` + (shYayinda() ? ' (oyuncular eski haritada)' : ''), toplam: '＋' });
   ciz();
 }
+/* klasörden harita eklemek: SH.hedef = yeni sahnenin gireceği klasör ('-' klasörsüz, tanımsız = şeritte seçili klasör) */
+{ const _y = shYeniBos; shYeniBos = function () { // eslint-disable-line no-func-assign
+  const r = _y.apply(this, arguments), A = shAktif(); if (SH.hedef === undefined || !A) return r;
+  delete A.klasorOto; if (SH.hedef === '-') delete A.klasor; else { A.klasor = SH.hedef; shKlasorler(); } SH.kapali.delete(SH.hedef); SH.sonAk = null; dmKaydet(); ciz(); return r; }; }
+function shEkleAd(t) { const L = shListe(), A = shAktif(); t = String(t || 'Harita').trim().slice(0, 54); let ad = t, n = 2; while (L.some(s => s !== A && s.ad === ad)) ad = `${t} ${n++}`; if (A) A.ad = ad; }
+const shEkleHTML = k => `<div class="sh-ekle" data-ekle-kl="${esc(k)}"><b>Ne ekleyelim?</b>
+    <div class="sh-ekle-sat"><button type="button" class="dugme" data-she="bos" title="Zemini ve odaları kendiniz çizersiniz">📄 Boş harita (kendin çiz)</button><label class="dugme">🖼 Harita resmi yükle<input type="file" accept="image/*" data-she-resim hidden></label><button type="button" class="dugme" data-she="dosya" title="Foundry sahnesi ya da Dungeondraft (Universal VTT) haritası; duvarları ve ışıklarıyla gelir">📥 Foundry / VTT dosyası</button></div>
+    <small>🎲 Rastgele üret:</small><div class="sh-ekle-sat">${Object.entries(MK_TUR).map(([v, [i, a]]) => `<button type="button" class="dugme kucuk" data-she="uret" data-v="${v}">${i} ${a}</button>`).join('')}</div></div>`;
+function shEkleBitti() { SH.ekle = null; document.getElementById('modal').hidden = true; dm.masaPop = ''; if (dm.sekme !== 'masa') dm.sekme = 'masa'; ciz(); const A = shAktif(); if (A) shUyar(`＋ ${shAdli(A)} eklendi`); }
+document.addEventListener('click', e => {
+  const b = typeof dm !== 'undefined' && e.target.closest && e.target.closest('[data-she], [data-sh-ekle]'); if (!b) return; e.preventDefault();
+  if (b.dataset.shEkle !== undefined) { const k = b.dataset.shEkle; SH.ekle = SH.ekle === k ? null : k; SH.kapali.delete(k); shYenile(); const y = document.querySelector('#modal .sh-ekle'); if (y) y.scrollIntoView({ block: 'nearest' }); return; }
+  const k = b.closest('.sh-ekle').dataset.ekleKl, a = b.dataset.she; SH.hedef = k || undefined;
+  if (a === 'bos') { shYeniBos(); SH.hedef = undefined; shEkleBitti(); if (typeof ypAc === 'function') ypAc(); }
+  else if (a === 'dosya') { SH.ekle = null; fvAc(); }
+  else if (a === 'uret') { SH.ekle = null; const S = znSecenek(); S.mekan = b.dataset.v; dm.zindanSecenek = S; dmKaydet(); ZN.yeni = true; znAc(); }
+});
+document.addEventListener('change', e => {
+  const t = e.target; if (typeof dm === 'undefined' || !t.dataset || t.dataset.sheResim === undefined) return; const f = t.files && t.files[0]; if (!f || !/^image\//.test(f.type)) return;
+  SH.hedef = t.closest('.sh-ekle').dataset.ekleKl || undefined; shYeniBos(); SH.hedef = undefined; shEkleAd(f.name.replace(/\.[a-z0-9]+$/i, '').replace(/[_]+/g, ' ')); const id = dm.sahneAktif;
+  hrResimYukle(f, () => { const A = shAktif(); if (A && A.id === id) { shKaydet(A); grKaydet(); } }); shEkleBitti();
+});
 function shKaydir(n) {
   const f = shSuzgec(), L = shSirali().filter(s => !f || shKl(s) === f); if (!L.length) return;
   const i = L.findIndex(s => s.id === dm.sahneAktif);
@@ -161,7 +183,7 @@ function shKaydir(n) {
 }
 document.addEventListener('click', e => {
   if (typeof dm === 'undefined' || !e.target.closest) return;
-  if (e.target.closest('[data-shs-yeni]')) { shYeniBos(); return; }
+  if (e.target.closest('[data-shs-yeni]')) { SH.hedef = undefined; shYeniBos(); return; }
   const f = e.target.closest('[data-shf]'); if (f) { dm.shSuzgec = f.dataset.shf; dmKaydet(); ciz(); return; }
   const b = e.target.closest('[data-shs]'); if (!b) return;
   const s = shListe().find(x => x.id === b.dataset.shs); if (s) shGec(s);
@@ -189,18 +211,18 @@ function shPanelHTML() {
       <div class="sh-bilgi"><b>${i + 1}. ${esc(s.ad)}</b>${s.id === dm.sahneAktif ? ' <small class="sh-etiket">sizde açık</small>' : ''}<small>${boyut(s)} · ${new Date(s.guncel || 0).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></div>
       <div class="sh-dugme"><label class="sh-kl" title="Bu sahnenin klasörü">📁 <select data-sh-kl="${s.id}" aria-label="${esc(s.ad)} klasörü"><option value="">Klasörsüz</option>${K.map(k => `<option${s.klasor === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}<option value="+">＋ Yeni klasör…</option></select></label>${s.id === dm.sahneAktif ? `<button type="button" class="dugme kucuk" data-sh="guncelle" data-id="${s.id}" title="Şu anki haritayı bu sahneye kaydet">💾 Kaydet</button>` : `<button type="button" class="dugme kucuk ana" data-sh="gec" data-id="${s.id}" title="Bu sahneyi açıp düzenleyin${dm.sahneTakip ? ' (oyuncular da geçer)' : ' (oyuncular şu anki haritada kalır)'}">▶ Aç</button>`}${shGosterilenId() === s.id ? '<span class="sh-yayinda" title="Oyuncular bu haritayı görüyor">📺 Oyuncularda</span>' : `<button type="button" class="dugme kucuk" data-sh="goster" data-id="${s.id}" title="Oyuncuları bu haritaya geçir (siz hangi sahnedeyseniz orada kalırsınız)">📺 Oyunculara göster</button>`}
         <button type="button" class="dugme kucuk" data-sh="yukari" data-id="${s.id}" title="Yukarı taşı"${i ? '' : ' disabled'}>↑</button><button type="button" class="dugme kucuk" data-sh="asagi" data-id="${s.id}" title="Aşağı taşı"${i < n - 1 ? '' : ' disabled'}>↓</button><button type="button" class="dugme kucuk" data-sh="ad" data-id="${s.id}" title="Yeniden adlandır">✎</button><button type="button" class="dugme kucuk" data-sh="sil" data-id="${s.id}" title="Sahneyi sil">🗑</button></div></li>`;
-  const grup = k => { const G = L.filter(s => shKl(s) === k), i = K.indexOf(k), o = k === '-', d = (a, t, y, kp) => `<button type="button" class="dugme kucuk" data-shk="${a}" title="${t}" aria-label="${t}"${kp ? ' disabled' : ''}>${y}</button>`; return o && !G.length ? '' : `<details class="sh-grup" data-shg="${esc(k)}"${SH.kapali.has(k) ? '' : ' open'}><summary><b>${o ? 'Klasörsüz' : '📁 ' + esc(k)}</b> <small>${G.length} sahne${G.some(s => s.id === shGosterilenId()) ? ' · 📺 oyuncular burada' : ''}</small>${o ? '' : `<span>${d('yukari', 'Klasörü yukarı taşı', '↑', !i)}${d('asagi', 'Klasörü aşağı taşı', '↓', i === K.length - 1)}${d('ad', 'Klasörün adını değiştir', '✎')}${d('sil', 'Klasörü kaldır (sahneler silinmez)', '🗑')}</span>`}</summary>${G.length ? `<ul class="sh-liste">${G.map((s, j) => satir(s, j, G.length)).join('')}</ul>` : '<p class="es-not">Boş klasör. Sahneleri buraya sürükleyin ya da sahnenin 📁 listesinden bu klasörü seçin.</p>'}</details>`; };
+  const grup = k => { const G = L.filter(s => shKl(s) === k), i = K.indexOf(k), o = k === '-', d = (a, t, y, kp) => `<button type="button" class="dugme kucuk" data-shk="${a}" title="${t}" aria-label="${t}"${kp ? ' disabled' : ''}>${y}</button>`; return o && !G.length ? '' : `<details class="sh-grup" data-shg="${esc(k)}"${SH.kapali.has(k) ? '' : ' open'}><summary><b>${o ? 'Klasörsüz' : '📁 ' + esc(k)}</b> <small>${G.length} sahne${G.some(s => s.id === shGosterilenId()) ? ' · 📺 oyuncular burada' : ''}</small><span><button type="button" class="dugme kucuk sh-kl-ekle" data-sh-ekle="${esc(k)}" aria-expanded="${SH.ekle === k}" title="${o ? 'Klasörsüz' : 'Bu klasöre'} yeni harita ekle">＋ Harita</button>${o ? '' : `${d('yukari', 'Klasörü yukarı taşı', '↑', !i)}${d('asagi', 'Klasörü aşağı taşı', '↓', i === K.length - 1)}${d('ad', 'Klasörün adını değiştir', '✎')}${d('sil', 'Klasörü kaldır (sahneler silinmez)', '🗑')}`}</span></summary>${SH.ekle === k ? shEkleHTML(k) : ''}${G.length ? `<ul class="sh-liste">${G.map((s, j) => satir(s, j, G.length)).join('')}</ul>` : '<p class="es-not">Boş klasör. <b>＋ Harita</b> ile yeni harita ekleyin ya da sahneleri buraya sürükleyin.</p>'}</details>`; };
   const gruplar = K.length ? [...K, '-'].map(grup).join('') : `<ul class="sh-liste">${L.map((s, i) => satir(s, i, L.length)).join('')}</ul>`;
   return `<h3>🗺 Sahneler (kayıtlı haritalar)</h3>
     <p class="bilgi">Her sahne kendi harita resmini, jeton konumlarını, savaş sisini, eşyalarını, çizimlerini, saatini ve havasını saklar. Başka sahne açınca şu anki harita ${A ? `<b>${esc(A.ad)}</b> sahnesine otomatik kaydedilir` : 'kaydedilmemişse kaybolur (önce kaydedin)'}.</p>
     <div class="sh-yayin-bilgi"><span>📺 Oyuncular şu an <b>${esc(shGosterilenAd())}</b> haritasını görüyor.</span>
       <label><input type="checkbox" data-sh-takip${dm.sahneTakip ? ' checked' : ''}> Bir sahneyi açınca oyunculara da hemen göster</label>
       <small>İşaret kaldırılırsa sahneyi arka planda açıp hazırlarsınız; oyuncular, siz <b>📺 Oyunculara göster</b> diyene kadar eski haritada kalır.</small></div>
-    <div class="sh-yeni"><input type="text" id="sh-ad" maxlength="60" placeholder="Sahne adı (ör. Köy meydanı)" value="${A ? '' : esc(hrDm().zindan ? 'Zindan' : '')}"><button type="button" class="dugme ana" data-sh="kaydetYeni">💾 Şu anki haritayı yeni sahne olarak kaydet</button><button type="button" class="dugme" data-sh="bos">➕ Boş harita</button></div>
+    <div class="sh-yeni"><input type="text" id="sh-ad" maxlength="60" placeholder="Sahne adı (ör. Köy meydanı)" value="${A ? '' : esc(hrDm().zindan ? 'Zindan' : '')}"><button type="button" class="dugme ana" data-sh="kaydetYeni">💾 Şu anki haritayı yeni sahne olarak kaydet</button><button type="button" class="dugme" data-sh-ekle="" aria-expanded="${SH.ekle === ''}">＋ Yeni harita</button></div>${SH.ekle === '' ? shEkleHTML('') : ''}
     ${L.length ? `<div class="sh-ust"><button type="button" class="dugme kucuk" data-sh="klYeni">📁 Yeni klasör</button>${L.length > 7 ? `<input type="search" id="sh-ara" placeholder="Sahne ara…" aria-label="Sahne ara" value="${esc(SH.ara || '')}">` : ''}</div>${gruplar}` : '<p><small>Henüz kayıtlı sahne yok.</small></p>'}
     <p class="es-not">Sahneler tarayıcı belleğinde durur; çok sayıda büyük resim belleği doldurabilir. Tam yedek alırken sahneler de yedeğe girer.</p>`;
 }
-function shAc() { SH.ara = ''; modalAc(shPanelHTML()); const k = document.querySelector('#modal .modal-kutu'); if (k) k.classList.add('sh-modal'); }
+function shAc() { SH.ara = ''; SH.ekle = null; modalAc(shPanelHTML()); const k = document.querySelector('#modal .modal-kutu'); if (k) k.classList.add('sh-modal'); }
 function shYenile() { const ic = document.getElementById('modal-icerik'); if (ic && ic.querySelector('.sh-liste, .sh-yeni')) { const k = ic.closest('.modal-kutu') || ic, st = k.scrollTop, st2 = ic.scrollTop; ic.innerHTML = shPanelHTML(); k.scrollTop = st; ic.scrollTop = st2; shAra(); } }
 /* klasör işlemleri */
 function shAra() { const a = (SH.ara || '').trim().toLocaleLowerCase('tr'); document.querySelectorAll('#modal .sh-liste li').forEach(e => { const s = shListe().find(x => x.id === e.dataset.shli); e.hidden = !!a && !(s && shAdli(s).toLocaleLowerCase('tr').includes(a)); }); document.querySelectorAll('#modal .sh-grup').forEach(g => { g.hidden = !!a && !g.querySelector('li:not([hidden])'); if (a && !g.hidden) g.open = true; }); }
@@ -250,7 +272,6 @@ document.addEventListener('click', e => {
   else if (a === 'guncelle' && s) { shKaydet(s); dmKaydet(); shYenile(); }
   else if (a === 'gec' && s) { shGec(s); document.getElementById('modal').hidden = true; }
   else if (a === 'goster' && s) { shGoster(s.id); shYenile(); ciz(); }
-  else if (a === 'bos') { if (!shGecmedenKaydet()) return; shSabitle(); dm.harita = null; dm.sahneAktif = ''; HR.resim = ''; HR.resimId = ''; try { hrResimSilDepo(); } catch (er) { /* yok */ } if (HR.dmKok) HR.dmKok._g = null; if (typeof HS !== 'undefined') { HS.sonKonum = ''; HS.gorA = ''; } hrDm(); dmKaydet(); document.getElementById('modal').hidden = true; ciz(); }
   else if (a === 'klYeni') { const k = shKlasorSor(); if (k) { shKlasorler().push(k); dmKaydet(); shYenile(); } }
   else if ((a === 'yukari' || a === 'asagi') && s) { const G = L.filter(x => shKl(x) === shKl(s)), k = G[G.indexOf(s) + (a === 'yukari' ? -1 : 1)], i = L.indexOf(s), j = L.indexOf(k); if (k) { [L[i], L[j]] = [L[j], L[i]]; dmKaydet(); shYenile(); ciz(); } }
   else if (a === 'ad' && s) { const ad = prompt('Sahnenin yeni adı:', s.ad); if (ad && ad.trim()) { s.ad = ad.trim().slice(0, 60); dmKaydet(); shYenile(); ciz(); } }
@@ -738,7 +759,7 @@ function dvCiz(k) {
   const H = dvDm(); const h = Math.max(10, +d.hucre || 50), ox = +d.ox || 0, oy = +d.oy || 0;
   const [W, Hh] = hrSahneBoyut(d);
   const arac = !!(k._mod && k._mod.startsWith('dv'));
-  const html = H.duvarlar.filter(s => !s.k || arac).map(s => {
+  const html = H.duvarlar.filter(s => arac || (!s.k && !s.yp)).map(s => {
     const x1 = ox + s.x1 * h, y1 = oy + s.y1 * h, x2 = ox + s.x2 * h, y2 = oy + s.y2 * h;
     const T = !s.k && DV_TUR[s.t]; const sinif = s.k ? (s.a ? 'kapi acik' : 'kapi') : T ? 'duvar dv-' + s.t : 'duvar';
     const uz = Math.hypot(x2 - x1, y2 - y1) || 1, ok = !s.k && s.t === 'tekyon' ? `<path class="dv-ok" d="M${(x1 + x2) / 2} ${(y1 + y2) / 2}l${-(y2 - y1) / uz * h * 0.35} ${(x2 - x1) / uz * h * 0.35}"/>` : '';
@@ -893,7 +914,7 @@ function hxAltSigdir(k) {
   m.style.marginTop = (Math.max(ust, alt - r.height) - r.top) / o + 'px';
 }
 if (typeof hxCiz === 'function') { const _c = hxCiz; hxCiz = function (k) { const r = _c.apply(this, arguments); if (k && k._alt) hxAltSigdir(k); return r; }; }
-function hxGrupAktif(k) { const m = k._mod || ''; if (!m && typeof HR !== 'undefined' && HR.arac && k === HR.dmKok) return 'koy'; if (/^kt/.test(m)) return m === 'ktUst' ? 'koy' : 'gor'; return m === 'olc' || (typeof HR !== 'undefined' && HR.sablon && HR.sablon.kok === k) ? 'olc' : m === 'kalem' || m === 'silgi' ? 'ciz' : m === 'esya' || m === 'igne' ? 'koy' : /^(sis|dv)/.test(m) ? 'gor' : 'tasi'; }
+function hxGrupAktif(k) { const m = k._mod || ''; if (!m && typeof HR !== 'undefined' && HR.arac && k === HR.dmKok) return 'koy'; if (/^kt/.test(m)) return m === 'ktUst' ? 'koy' : 'gor'; return m === 'olc' || (typeof HR !== 'undefined' && HR.sablon && HR.sablon.kok === k) ? 'olc' : m === 'kalem' || m === 'silgi' || m === 'yp' ? 'ciz' : m === 'esya' || m === 'igne' ? 'koy' : /^(sis|dv)/.test(m) ? 'gor' : 'tasi'; }
 if (typeof hxAracHTML === 'function') {
   const _a7 = hxAracHTML;
   hxAracHTML = function (k, dmMi) {
@@ -905,7 +926,7 @@ if (typeof hxAracHTML === 'function') {
     const sat = (html, ad) => html ? html.replace('</button>', ` <em>${ad}</em></button>`).replace('<button ', '<button data-hxs="1" ') : '';
     const renk = HV_RENKLER.map(r => `<button type="button" class="hx-alt-renk${r === k._renk ? ' aktif' : ''}" data-hx-renk="${r}" style="background:${r}" title="Renk ${r}"></button>`).join('');
     const kalin = HV_KALIN.map(n => `<button type="button" class="hx-alt-kalin${n === k._kalin ? ' aktif' : ''}" data-hx-kalin="${n}" title="${n}px"><i style="width:${n + 2}px;height:${n + 2}px"></i></button>`).join('');
-    const ciz = sat(al('[data-mod="kalem"]'), 'Kalem') + sat(al('[data-mod="silgi"]'), 'Silgi') + `<div class="hx-alt-sat">${renk}</div><div class="hx-alt-sat">Kalınlık ${kalin}</div>` + sat(al('[data-hx="temizle"]'), dmMi ? 'Tüm çizimleri sil' : 'Çizimlerimi sil');
+    const ciz = (dmMi && typeof ypAc === 'function' ? '<button type="button" data-hxs="1" data-yp="ac">🖌 <em>Zemin ve oda çiz</em></button>' : '') + sat(al('[data-mod="kalem"]'), 'Kalem') + sat(al('[data-mod="silgi"]'), 'Silgi') + `<div class="hx-alt-sat">${renk}</div><div class="hx-alt-sat">Kalınlık ${kalin}</div>` + sat(al('[data-hx="temizle"]'), dmMi ? 'Tüm çizimleri sil' : 'Çizimlerimi sil');
     const koy = dmMi ? sat(al('[data-mod="esya"]'), 'Eşya (sandık, çadır…)') + '<button type="button" data-hxs="1" data-ign="koy">📌 <em>Not iğnesi</em></button><button type="button" data-hxs="1" data-ign="merdiven">🪜 <em>Merdiven (başka kata geçiş)</em></button>' + '<button type="button" data-hxs="1" data-isaret-ac>📍 <em>İşaretler (tuzak, alev, su…)</em></button><button type="button" data-hxs="1" data-kt="ust">🏠 <em>Çatı ve üst görsel</em></button><button type="button" data-hxs="1" data-hr="arac" data-arac="bolge">🎯 <em>Tetikli bölge (girince olsun)</em></button>' : '';
     const gor = dmMi ? sat(al('[data-hs="panel"]'), 'Savaş sisi') + sat(al('[data-dv="panel"]'), 'Duvar ve kapı') + sat(al('[data-zo="panel"]'), 'Odalar ve kişiler') + '<button type="button" data-hxs="1" data-kt="panel">🏢 <em>Katlar ve boşluk</em></button>' : '';
     return `${tasi ? tasi.outerHTML : ''}${g('ciz', ciz)}${g('olc', typeof olcAltHTML === 'function' ? olcAltHTML(k, dmMi) : '')}${g('koy', koy)}${g('gor', gor)}${al('[data-jg-oy]').replace('>🖼<', ' class="hx-g"><span>🖼</span><small>Görselim</small><')}`;

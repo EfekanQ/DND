@@ -638,7 +638,8 @@ DM PANELİ
   * Kapılar: oyuncu yanındaki kapıyı haritada dokunarak açıp kapatır. DM Shift + tık ile kilitler.
   * Rastgele köy ve şehir: aynı pencerede. Her yapının içine girilir, önünde adını yazan tabela durur; üst katlar ve bodrumlar bağlı gelir. Şehre iç kale de eklenebilir.
   * Rastgele ev, han, kale, şato, büyük tapınak, gemi/liman ve büyücü kulesi: Harita > Rastgele mekân penceresinde. Eşyalı, katlı, çatılı bina; kişileri ya da düşmanlarıyla gelir.
-  * Sahne klasörleri: sahne şeridindeki çark > Yeni klasör. Sahneleri bölgelere ayırır; şeritte klasör adına basınca yalnızca o bölge görünür.
+  * Haritayı kendin çiz: boş haritada Çiz > Zemin ve oda çiz. Zemin boyanır; oda, koridor, duvar, kapı ve pencere sürükleyerek ya da tıklayarak konur. Duvarlar görüşü kendiliğinden keser.
+  * Sahne klasörleri: sahne şeridindeki çark > Yeni klasör. Sahneleri bölgelere ayırır; şeritte klasör adına basınca yalnızca o bölge görünür. Klasör başlığındaki "+ Harita" yeni haritayı doğrudan o klasöre ekler.
   * Rastgele zindan: yaratıklar odalarında beklemede, meşaleler ve su sesiyle hazır gelir.
   * Haritada boş yere basılı tutunca o nokta herkesin ekranında yanıp söner.
   * "Gizli mesaj" (DM) ve "DM'e yaz" (oyuncu): yalnızca ikisinin gördüğü yazışma.
