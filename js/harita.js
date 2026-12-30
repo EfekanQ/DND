@@ -289,6 +289,14 @@ function hrYaratikBoy(yad) {
   const y = yaratikBul(yad);
   return HR_BOY[y && String(y.tur || '').split(' ')[0]] || 1;
 }
+/* üretilmiş haritada yeni yaratığın yeri: DM'in baktığı yere en yakın boş oda karesi (yoksa null) */
+function hrOdaYer(H, b, bos, tp) {
+  const Z = H.zindan; if (!Z || !Z.oda || (H.resimId && Z.resimId !== H.resimId)) return null; const k = HR.dmKok; let m = null;
+  if (k && k.isConnected && k._g && k._d && H === dm.harita && !(typeof SH !== 'undefined' && SH.icinde)) { const r = hrRect(k), [x, y] = hrSahneNokta(k, { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 }), h = Math.max(10, +H.hucre || 50); m = [(x - (+H.ox || 0)) / h, (y - (+H.oy || 0)) / h]; }
+  const S = new Set(Z.oda.flat()), L = [...S].map(n => [n % 1000, Math.floor(n / 1000)]); if (!m) m = [(+Z.W || 20) / 2, (+Z.H || 20) / 2];
+  const mer = new Set((H.igneler || []).filter(i => i.git).map(i => Math.floor(i.x) + ',' + Math.floor(i.y))), uz = c => Math.hypot(c[0] + b / 2 - m[0], c[1] + b / 2 - m[1]);
+  return L.filter(([x, y]) => bos(x, y, b) && agKare(x, y, b, tp).every(c => S.has(c[1] * 1000 + c[0]) && !mer.has(c.join()))).sort((p, q) => uz(p) - uz(q))[0] || null;
+}
 function hrDmJetonlar() {
   const H = hrDm(); const I = dm.ini || { liste: [], sira: 0 };
   const L = I.liste.length
@@ -316,7 +324,7 @@ function hrDmJetonlar() {
   L.forEach(j => {
     if (H.konum[j.ad]) return;
     if (j.yoldas && typeof yjYer === 'function') { const p = yjYer(H, L, j, bos); if (p) { H.konum[j.ad] = p; kapla(p[0], p[1], j.boy || 1); yeni = true; return; } }
-    const b = j.boy || 1; let x = 1, y = j.oyuncu ? 1 : 4;
+    const b = j.boy || 1, oy = j.oyuncu ? null : hrOdaYer(H, b, bos, tp); if (oy) { H.konum[j.ad] = oy; kapla(oy[0], oy[1], b); yeni = true; return; } let x = 1, y = j.oyuncu ? 1 : 4;
     while (!bos(x, y, b)) { x += 1; if (x + b > sutun - 1) { x = 1; y += 1; } }
     H.konum[j.ad] = [x, y]; kapla(x, y, b); yeni = true;
   });

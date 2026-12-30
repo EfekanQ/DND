@@ -67,7 +67,11 @@ function d20At(bonus, kim, ne, mod = dm.zarModu) {
   kayitEkle({ kim, ne: ne + (mod !== 'normal' ? ` (${mod})` : ''), detay: `d20[${mod === 'normal' ? a : a + ',' + b}] ${isaret(bonus)}`, toplam, nat: secilen });
   return toplam;
 }
-function kayitEkle(x) { dm.kayit.unshift(Object.assign({ zaman: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) }, x)); dm.kayit = dm.kayit.slice(0, 80); }
+function kayitEkle(x) {
+  /* art arda açılıp kapanan kapılar tek satırda toplanır */
+  const s = dm.kayit[0]; if (x.toplam === '🚪' && !/ilit/.test(x.ne) && s && s.toplam === '🚪' && s.kim === x.kim && !/ilit/.test(s.ne)) { x.kapiN = (s.kapiN || 1) + 1; x.detay = `kapılar: art arda ${x.kapiN} kez`; dm.kayit.shift(); }
+  dm.kayit.unshift(Object.assign({ zaman: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) }, x)); dm.kayit = dm.kayit.slice(0, 80);
+}
 
 /* ------------------------------------------------------------ GRUP */
 function kartHTML(k) {

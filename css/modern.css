@@ -1095,3 +1095,7 @@ html .ic-seg.ic-turler button[aria-pressed="true"] { border-color: var(--y-vurgu
   .zn-sec.zn-katsec { flex-wrap: wrap; } .zn-sec.zn-katsec button { flex: 1 0 auto; min-width: 58px; min-height: 36px; padding-inline: 8px; }
   .zn-duzen > * { min-width: 0; }
 }
+/* oyun sayfasında ve savaş masasında yedek hatırlatması çubukların üstünü kapatmaz; düzenleme sayfasında görünür */
+@media screen { body.onizleme #yedek-hatirlat, body:has(.sekme.aktif[data-sekme="masa"]) #yedek-hatirlat { display: none; } .s-esya-ad { display: inline-block; } .s-esya-ad::first-letter, .fs-liste .fs-ad::first-letter { text-transform: uppercase; } }
+/* sahne şeridi soldaki savaş listesi ile sağdaki saat düğmesinin arasında kalır */
+@media screen and (min-width: 1361px) { :root:root:root .masa .sh-sekmeler { left: calc(50% + 50px); max-width: calc(100% - 504px); } :root:root:root .masa.ak-acik .sh-sekmeler { left: calc(50% + 50px + var(--ak) / 2); max-width: calc(100% - 504px - var(--ak)); } }
