@@ -7,9 +7,18 @@ function sayfaOlustur(ch, s) {
 }
 const sCanYuzde = (v, max) => Math.max(0, Math.min(100, max ? (parseInt(v) || 0) / max * 100 : 0));
 document.addEventListener('input', e => { if (e.target.dataset && e.target.dataset.sk === 'oyun.hp') { const b = e.target.closest('.s-canlar') && e.target.closest('.s-canlar').querySelector('.s-canbar'); if (b) b.firstElementChild.style.width = sCanYuzde(e.target.value, +b.dataset.max) + '%'; } });
+/* uzun açıklamalar ekranda kapalı durur, başlığına dokununca açılır; yazdırma ve PDF'te hepsi açıktır */
+const S_ACIK = new Set();
+const sKatla = (anahtar, kapaliAd) => { const v = S_ACIK.has(anahtar); return `data-s-kat="${esc(anahtar)}" role="button" tabindex="0" aria-expanded="${v}"${v || !kapaliAd ? '' : ` title="${kapaliAd}"`}`; };
+function sKatCevir(b) {
+  const k = b.dataset.sKat, v = !S_ACIK.has(k); if (v) S_ACIK.add(k); else S_ACIK.delete(k);
+  document.querySelectorAll('[data-s-kat]').forEach(x => { if (x.dataset.sKat !== k) return; x.setAttribute('aria-expanded', v); x.removeAttribute('title'); });
+}
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-s-kat]'); if (!b || e.target.closest('button, a, input') || String(getSelection())) return; sKatCevir(b); });
+document.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches && e.target.matches('[data-s-kat]')) { e.preventDefault(); sKatCevir(e.target); } });
 function sayfaOlusturIc(ch, s) {
   const e = t => esc(t);
-  const kutuBilgi = (deger, etiket) => `<div class="s-hucre"><div class="s-deger">${e(deger) || '&nbsp;'}</div><div class="s-etiket">${etiket}</div></div>`;
+  const kutuBilgi = (deger, etiket) => `<div class="s-hucre${e(deger) ? '' : ' bos'}"><div class="s-deger">${e(deger) || '&nbsp;'}</div><div class="s-etiket">${etiket}</div></div>`;
   const nokta = (dolu, cift) => `<span class="s-nokta${dolu ? ' dolu' : ''}${cift ? ' cift' : ''}"></span>`;
   const oy = ch.oyun || {};
   const girdi = (k, v, cls = '') => `<input type="text" class="s-girdi ${cls}" data-sk="${k}" value="${e(v ?? '')}" autocomplete="off">`;
@@ -100,8 +109,8 @@ function sayfaOlusturIc(ch, s) {
   </div>`;
 
   /* --- Sayfa 2: özellikler ve kişilik */
-  const ozellik = s.ozellikler.map(g => `<div class="s-ozgrup"><h3>${e(g.baslik)}</h3>${g.liste.map(o => `<p><b>${e(o.ad)}${o.seviye ? ` <i>(${o.seviye}. sv)</i>` : ''}.</b> ${e(o.aciklama)}</p>`).join('')}</div>`).join('');
-  const kisilikKutu = (baslik, metin) => `<div class="s-kutu s-kisilik"><div class="s-metin">${e(metin).replace(/\n/g, '<br>') || '&nbsp;'}</div><div class="s-kutu-ad">${baslik}</div></div>`;
+  const ozellik = s.ozellikler.map(g => `<div class="s-ozgrup"><h3>${e(g.baslik)}</h3>${g.liste.map(o => `<p${String(o.aciklama || '').length > 130 ? ' ' + sKatla('o:' + o.ad, 'Tamamını göster') : ''}><b>${e(o.ad)}${o.seviye ? ` <i>(${o.seviye}. sv)</i>` : ''}.</b> ${e(o.aciklama)}</p>`).join('')}</div>`).join('');
+  const kisilikKutu = (baslik, metin) => `<div class="s-kutu s-kisilik${String(metin || '').trim() ? '' : ' bos'}"><div class="s-metin">${e(metin).replace(/\n/g, '<br>') || '&nbsp;'}</div><div class="s-kutu-ad">${baslik}</div></div>`;
   const miniUst = `<header class="s-ust mini"><div class="s-adkutu"><div class="s-ad">${e(ch.ad) || '&nbsp;'}</div><div class="s-etiket">Karakter Adı</div></div>
     <div class="s-bilgi">${kutuBilgi(ch.yas, 'Yaş')}${kutuBilgi(ch.boy, 'Boy')}${kutuBilgi(ch.kilo, 'Kilo')}${kutuBilgi(ch.gozler, 'Gözler')}${kutuBilgi(ch.ten, 'Ten')}${kutuBilgi(ch.sac, 'Saç')}</div></header>`;
   const sayfa2 = `<div class="sayfa akan sy-ozet">${miniUst}
@@ -175,7 +184,7 @@ function sayfaOlusturIc(ch, s) {
     if (sirali.length) {
       const kart = ad => {
         const bb = BUYU_BUL[ad], d = BUYU_DETAY[ad];
-        return `<div class="s-bkart"><div class="s-bkart-ust"><b>${e(ad)}</b><span>${bb.seviye === 0 ? 'Cantrip' : bb.seviye + '. sv'} · ${OKUL_AD[bb.okul]}${bb.ritual ? ' · R' : ''}${bb.kons ? ' · K' : ''}</span></div>
+        return `<div class="s-bkart"><div class="s-bkart-ust"${d ? ' ' + sKatla('b:' + ad, 'Açıklamayı göster') : ''}><b>${e(ad)}</b><span>${bb.seviye === 0 ? 'Cantrip' : bb.seviye + '. sv'} · ${OKUL_AD[bb.okul]}${bb.ritual ? ' · R' : ''}${bb.kons ? ' · K' : ''}</span></div>
           ${d ? `<div class="s-bkart-bilgi"><span><i>Yapılış:</i> ${e(d[0])}</span><span><i>Menzil:</i> ${e(d[1])}</span><span><i>Bileşen:</i> ${e(d[2])}</span><span><i>Süre:</i> ${e(d[3])}</span></div><p>${e(d[4])}</p>` : ''}</div>`;
       };
       sayfa4 = `<div class="sayfa akan sy-aciklama"><header class="s-ust mini"><div class="s-adkutu"><div class="s-ad">${e(ch.ad) || '&nbsp;'}</div><div class="s-etiket">Karakter Adı</div></div>
@@ -192,7 +201,7 @@ function sayfaOlusturIc(ch, s) {
     if (kartlar.length) {
       sayfa5 = `<div class="sayfa akan sy-aciklama"><header class="s-ust mini"><div class="s-adkutu"><div class="s-ad">${e(ch.ad) || '&nbsp;'}</div><div class="s-etiket">Karakter Adı</div></div>
         <div class="s-bilgi uclu">${kutuBilgi(String(s.zs), 'Zırh Sınıfı')}${kutuBilgi(String(kartlar.length), 'Açıklanan Eşya')}${kutuBilgi(String((s.puan.STR || 10) * 15) + ' lb', 'Taşıma Kapasitesi')}</div></header>
-        <div class="s-kutu s-baciklama"><div class="s-sutunlu">${kartlar.map(o => `<div class="s-bkart"><div class="s-bkart-ust"><b class="s-esya-ad" data-esya="${e(o.ad)}">${e(o.ad)}</b><span>${e(o.alt)}</span></div><p>${e(o.metin)}</p></div>`).join('')}</div><div class="s-kutu-ad">Ekipman Açıklamaları</div></div>
+        <div class="s-kutu s-baciklama"><div class="s-sutunlu">${kartlar.map(o => `<div class="s-bkart"><div class="s-bkart-ust" ${sKatla('e:' + o.ad, 'Açıklamayı göster')}><b>${e(o.ad)}</b><span>${e(o.alt)}</span></div><p>${e(o.metin)}</p></div>`).join('')}</div><div class="s-kutu-ad">Ekipman Açıklamaları</div></div>
         <p class="s-bnot">Açıklamalar kısa özettir. Fiyat: ap altın, gp gümüş, bp bakır · 1 lb ≈ 0,45 kg.</p></div>`;
     }
   }

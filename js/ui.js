@@ -267,10 +267,10 @@ function formOlustur(s) {
   (s.ekBuyu || []).forEach(b2 => { if (!b2.sadeceIrk) h.push(buyuBolumu(s, b2)); });
 
   /* 8. Kişilik */
-  h.push(`<section class="kart"><h2><span>${s.buyu && !s.buyu.sadeceIrk ? 8 : 7}</span> Kişilik ve Görünüm</h2><div class="izgara">
-    </div>
-    ${kisilikDoldurHTML(s)}
+  h.push(`<section class="kart"><h2><span>${s.buyu && !s.buyu.sadeceIrk ? 8 : 7}</span> Kişilik ve Görünüm</h2>
     ${typeof gorselAlaniHTML === 'function' ? gorselAlaniHTML() : ''}
+    <details class="ks-ornek ks-tum"><summary>Kişilik, geçmiş ve notlar (isteğe bağlı)</summary>
+    ${kisilikDoldurHTML(s)}
     <div class="kisilik-izgara">${KISILIK_ALANLARI.map(kisilikAlani).join('')}</div>
     <details class="ks-ornek"><summary>Örnek listelerden kendim seçeyim</summary><p class="bilgi">${esc(s.ap.ad)} arka planının örnekleri. Kişilik özelliğinde genelde 2, diğerlerinde 1 madde seçilir.</p><div class="kisilik-izgara">${KISILIK_ALANLARI.map(kisilikListe).join('')}</div></details>
     <details class="ks-ornek"><summary>Görünüm ayrıntıları (yaş, boy, saç…)</summary><div class="izgara">
@@ -279,7 +279,7 @@ function formOlustur(s) {
     ${alan('Görünüm', uzunMetin('gorunum'))}</div></details>
     <div class="izgara">${alan('Geçmiş / Hikâye', uzunMetin('hikaye', '', 4))}
     ${alan('Notlar', uzunMetin('notlar'))}
-  </div></section>`);
+  </div></details></section>`);
   return h.join('');
 }
 

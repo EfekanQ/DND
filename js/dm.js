@@ -477,28 +477,37 @@ function yaratikZar(y, tip, k, kim) {
     if (hm) { const r = yHasarAt(a[3]); if (r) kayitEkle({ kim, ne: a[0] + ' hasarı', detay: r.detay + ' ' + r.son, toplam: Math.max(0, r.toplam) }); }
   }
 }
+/* hız: ilk sayı büyük, uçma ve yüzme altında */
+function sbHiz(h) { const m = /^(\d+\s*ft)\s*[,;·]?\s*(.*)$/.exec(String(h || '')); return `<div><small>Hız</small><b>${esc(m ? m[1] : h || '—')}</b>${m && m[2] ? `<em>${esc(m[2])}</em>` : ''}</div>`; }
+function sbResim(y, ad) {
+  const r = (typeof hxDmResim === 'function' && hxDmResim({ ad, yad: y.ad }, null)) || (typeof jrAnahtar === 'function' && jrResim(jrAnahtar(y.ad, y))) || '';
+  return r ? `<img class="sb-resim" src="${esc(r)}" alt="">` : '';
+}
+/* zarı olan eylem baştan sona bir düğmedir; olmayan (Çoklu saldırı gibi) düz yazı kalır */
+function sbEylemler(y, ad) {
+  const L = y.eylemler || []; if (!L.length) return '';
+  return '<h4>Eylemler</h4>' + L.map((a, i) => {
+    const at = a[2] !== null && a[2] !== undefined, ik = typeof dbIkon === 'function' ? dbIkon(a[0], '⚔') : '⚔';
+    if (!at && !a[3]) return `<p class="sb-duz"><b>${esc(a[0])}.</b> ${esc(a[1])}</p>`;
+    return `<button type="button" class="sb-ey" data-eylem="yZar" data-yad="${esc(y.ad)}" data-kim="${esc(ad)}" data-tip="saldiri" data-k="${i}" title="Zarını at"><i aria-hidden="true">${ik}</i><span class="sb-ey-ad"><b>${esc(a[0])}</b>${a[1] ? `<small>${esc(a[1])}</small>` : ''}</span><span class="sb-ey-z">${at ? `<strong>${isaret(a[2])}</strong>` : ''}${a[3] ? `<em>${esc(a[3])}</em>` : ''}</span></button>`;
+  }).join('');
+}
 function statBlokHTML(y, kim) {
   const ad = kim || y.ad;
   const ozn = (et, v) => (v ? `<div><b>${et}</b> ${esc(v)}</div>` : '');
   const buyuLink = t => esc(t).replace(new RegExp('\\b(' + (y.buyuler || ['@@']).map(b => b.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')\\b', 'g'), m => `<button class="buyu-ad" data-detay="${m}">${m}</button>`);
-  return `<div class="stat-blok">
+  return `<div class="stat-blok"><div class="sb-bas">${sbResim(y, ad)}<div>
     <h3>${esc(ad)}${kim && kim !== y.ad ? ` <small>(${esc(y.ad)})</small>` : ''} <small>${esc(y.en || '')}</small></h3>
-    <div class="sb-tur">${esc(y.tur)} · <span class="sb-kaynak ${y.kaynak}">${y.k24 ? (y.not ? 'SRD 5.1' : 'SRD 5.2') : y.kaynak === 'PHB' ? 'PHB Ek D' : y.kaynak}</span></div>${y.not ? `<div class="sb-tur">${esc(y.not)}</div>` : ''}
-    <div class="sb-cizgi"></div>
-    <div><b>Zırh Sınıfı</b> ${y.zs}${y.zsNot ? ' (' + esc(y.zsNot) + ')' : ''}</div>
-    <div><b>Can Puanı</b> ${y.hp}${y.hpZar ? ' (' + esc(y.hpZar) + ')' : ''}</div>
-    <div><b>Hız</b> ${esc(y.hiz)}</div>${y.k24 ? `<div><b>İnisiyatif</b> ${isaret(yIni(y))}</div>` : ''}
-    <div class="sb-cizgi"></div>
+    <div class="sb-tur">${esc(y.tur)} · <span class="sb-kaynak ${y.kaynak}">${y.k24 ? (y.not ? 'SRD 5.1' : 'SRD 5.2') : y.kaynak === 'PHB' ? 'PHB Ek D' : y.kaynak}</span></div>${y.not ? `<div class="sb-tur">${esc(y.not)}</div>` : ''}</div></div>
+    <div class="sb-kutular"><div><small>Zırh Sınıfı</small><b>${y.zs}</b>${y.zsNot ? `<em>${esc(y.zsNot)}</em>` : ''}</div><div><small>Can Puanı</small><b>${y.hp}</b>${y.hpZar ? `<em>${esc(y.hpZar)}</em>` : ''}</div>${sbHiz(y.hiz)}<div><small>Zorluk</small><b>${esc(y.kd)}</b><em>${y.xp} TP</em></div>${y.k24 ? `<div><small>İnisiyatif</small><b>${isaret(yIni(y))}</b></div>` : ''}</div>
     <div class="sb-puanlar">${YETENEKLER.map((k, i) => `<div><small>${YETENEK_KISA[k]}</small><b>${y.puan[i]}</b>
       <button class="dm-zar" data-eylem="yZar" data-yad="${esc(y.ad)}" data-kim="${esc(ad)}" data-tip="yetenek" data-k="${k}" title="${YETENEK_AD[k]} kontrolü">${isaret(yMod(y.puan[i]))}</button>
       <button class="dm-zar kurt" data-eylem="yZar" data-yad="${esc(y.ad)}" data-kim="${esc(ad)}" data-tip="kurtarma" data-k="${k}" title="${YETENEK_AD[k]} kurtarması">K ${isaret(yKurtarma(y, k))}</button></div>`).join('')}</div>
-    <div class="sb-cizgi"></div>
-    ${ozn('Kurtarma', y.kurtarma)}${ozn('Beceriler', y.beceri)}${ozn('Zayıflık', y.zayif)}${ozn('Direnç', y.direnc)}${ozn('Hasar bağışıklığı', y.bagisik)}${ozn('Durum bağışıklığı', y.durumBagisik)}${ozn('Duyular', y.duyu)}${ozn('Diller', y.dil || '—')}
-    <div><b>Zorluk</b> ${esc(y.kd)} (${y.xp} TP)</div>
-    ${(y.ozellikler || []).length ? '<div class="sb-cizgi"></div>' + y.ozellikler.map(o => `<p><b><i>${esc(o[0])}.</i></b> ${buyuLink(o[1])}</p>`).join('') : ''}
-    ${typeof tpYaratikBuyuHTML === 'function' ? tpYaratikBuyuHTML(y, kim) : ''}
-    ${(y.eylemler || []).length ? '<h4>Eylemler</h4>' + y.eylemler.map((a, i) => `<p><b><i>${esc(a[0])}.</i></b> ${a[2] !== null && a[2] !== undefined ? `<span class="sb-atak">${isaret(a[2])} isabet</span> ` : ''}${esc(a[1])}${a[3] ? ` <span class="sb-hasar">Hasar: ${esc(a[3])}</span>` : ''}
-      ${a[2] !== null && a[2] !== undefined || a[3] ? `<button class="dm-zar" data-eylem="yZar" data-yad="${esc(y.ad)}" data-kim="${esc(ad)}" data-tip="saldiri" data-k="${i}">🎲 At</button>` : ''}</p>`).join('') : ''}
+    <div class="sb-govde"><div class="sb-kol">${sbEylemler(y, ad)}
+    ${typeof tpYaratikBuyuHTML === 'function' ? tpYaratikBuyuHTML(y, kim) : ''}</div>
+    <div class="sb-kol"><div class="sb-bilgi">${ozn('Kurtarma', y.kurtarma)}${ozn('Beceriler', y.beceri)}${ozn('Zayıflık', y.zayif)}${ozn('Direnç', y.direnc)}${ozn('Hasar bağışıklığı', y.bagisik)}${ozn('Durum bağışıklığı', y.durumBagisik)}${ozn('Duyular', y.duyu)}${ozn('Diller', y.dil || '—')}</div>
+    ${(y.ozellikler || []).length ? '<h4>Özellikler</h4>' + y.ozellikler.map(o => `<p><b><i>${esc(o[0])}.</i></b> ${buyuLink(o[1])}</p>`).join('') : ''}
+    </div></div>
   </div>`;
 }
 function yaratikListeHTML() {
@@ -748,10 +757,31 @@ function ciz() {
   dmKaydet();
   if ((dm.sekme === 'harita' || dm.sekme === 'masa') && typeof haritaDmSonra === 'function') haritaDmSonra();
 }
+/* zar satırı mı, yoksa "sahne değişti" gibi bir olay mı */
+const kyZarMi = x => /d\d+\s*\[/.test(String(x.detay || ''));
+const KY_ACIK = new WeakSet();
+/* "d20[4,17] +5" → zar kutucukları; avantajda sayılmayan zarın üstü çizilir */
+function kyZarlar(x) {
+  const mod = (/\((avantaj|dezavantaj)\)/.exec(x.ne || '') || [])[1];
+  return esc(x.detay || '').replace(/(\d*d\d+)\s*\[(\d+(?:\s*,\s*\d+)*)\]/g, (m, z, l) => {
+    const L = l.split(',').map(Number); if (L.length > 12) return m;
+    const c = z === 'd20' && L.length === 2 && mod ? ((mod === 'avantaj' ? L[0] >= L[1] : L[0] <= L[1]) ? 1 : 0) : -1;
+    return `<span class="ky-zarlar" title="${z}">${L.map((n, i) => `<i${i === c ? ' class="yok"' : ''}>${n}</i>`).join('')}</span>`;
+  });
+}
+function kyDugmeler(x) {
+  return `${x.hid ? `<div class="dm-kayit-hasar">${x.hedef.map(a => { const u = (x.uyg || {})[a]; return '<span class="ky-h">' + (u != null ? `<small>✓ ${esc(a)} −${u}${(x.kalan || {})[a] != null ? ` (kalan ${x.kalan[a]})` : ''}</small>${u > Math.floor(x.hasar / 2) ? `<button class="dugme kucuk" data-eylem="kayitHasarGeri" data-h="${x.hid}" data-ad="${esc(a)}" data-mod="yari" title="Yarıya indir (kurtarmayı başardıysa)">½</button>` : ''}<button class="dugme kucuk" data-eylem="kayitHasarGeri" data-h="${x.hid}" data-ad="${esc(a)}" data-mod="geri" title="Uygulanan hasarı geri al">↶</button>` : `<button class="dugme kucuk" data-eylem="kayitHasar" data-h="${x.hid}" data-ad="${esc(a)}" data-k="1" title="Hasarı uygula">−${x.hasar} ${esc(a)}</button><button class="dugme kucuk" data-eylem="kayitHasar" data-h="${x.hid}" data-ad="${esc(a)}" data-k="0.5" title="Yarı hasar (kurtarmayı başardıysa)">½</button>`) + '</span>'; }).join(' ')}</div>` : ''}${x.firsat && !x.firsat.yapildi ? `<div class="dm-kayit-hasar"><button class="dugme kucuk ana" data-eylem="firsatSaldir" data-i="${dm.kayit.indexOf(x)}">⚔ Fırsat saldırısı yap</button></div>` : ''}`;
+}
+function kySatir(x, son) {
+  const ne = typeof kaLinkle === 'function' ? kaLinkle(x.ne, x.kim) : esc(x.ne), zar = kyZarMi(x), nat = x.nat === 20 ? ' nat20' : x.nat === 1 ? ' nat1' : '', dug = kyDugmeler(x), det = String(x.detay || '').trim();
+  if (son) return `<li class="ky-son${nat}"><div class="ky-ad"><b>${esc(x.kim)}</b><small>${x.zaman}</small></div><div class="ky-ne">${ne}</div><div class="dm-kayit-alt"><span>${kyZarlar(x)}</span><strong${String(x.toplam).length > 4 ? ' class="uzun"' : ''}>${x.toplam}</strong></div>${dug}</li>`;
+  return `<li class="${zar ? 'ky-zar' : 'ky-olay'}${nat}${KY_ACIK.has(x) ? ' acik' : ''}" data-ky="${dm.kayit.indexOf(x)}" title="${esc([x.zaman, det].filter(Boolean).join(' · '))}"><div class="ky-sat"><span class="ky-ne"><b>${esc(x.kim)}</b> ${ne}</span><strong>${x.toplam}</strong></div><div class="dm-kayit-alt"><span>${zar ? kyZarlar(x) : esc(det)}</span><small>${x.zaman}</small></div>${dug}</li>`;
+}
+document.addEventListener('click', e => { const li = e.target.closest && e.target.closest('#zar-kaydi [data-ky]'); if (!li || e.target.closest('button, a, [data-ka]') || String(getSelection())) return; const x = dm.kayit[+li.dataset.ky]; if (!x) return; const v = !KY_ACIK.has(x); if (v) KY_ACIK.add(x); else KY_ACIK.delete(x); li.classList.toggle('acik', v); });
 function kayitCiz() {
   document.getElementById('zar-kaydi').innerHTML = `<button type="button" class="zar-pop-d" data-zar-pop title="Taşınabilir zar penceresini açar, kapatır">🎲 Zar at</button><div class="dm-mod">${zarModHTML()}</div>
     <h3>Zar kaydı <button class="dugme kucuk" data-eylem="kayitTemizle">Temizle</button></h3>
-    <ul class="dm-kayit">${dm.kayit.map(x => `<li class="${x.nat === 20 ? 'nat20' : x.nat === 1 ? 'nat1' : ''}"><div><b>${esc(x.kim)}</b> · ${typeof kaLinkle === 'function' ? kaLinkle(x.ne, x.kim) : esc(x.ne)}</div><div class="dm-kayit-alt"><span>${esc(x.detay)}</span><strong>${x.toplam}</strong></div>${x.hid ? `<div class="dm-kayit-hasar">${x.hedef.map(a => { const u = (x.uyg || {})[a]; return u != null ? `<small>✓ ${esc(a)} −${u}${(x.kalan || {})[a] != null ? ` (kalan ${x.kalan[a]})` : ''}</small>${u > Math.floor(x.hasar / 2) ? `<button class="dugme kucuk" data-eylem="kayitHasarGeri" data-h="${x.hid}" data-ad="${esc(a)}" data-mod="yari" title="Yarıya indir (kurtarmayı başardıysa)">½</button>` : ''}<button class="dugme kucuk" data-eylem="kayitHasarGeri" data-h="${x.hid}" data-ad="${esc(a)}" data-mod="geri" title="Uygulanan hasarı geri al">↶</button>` : `<button class="dugme kucuk" data-eylem="kayitHasar" data-h="${x.hid}" data-ad="${esc(a)}" data-k="1" title="Hasarı uygula">−${x.hasar} ${esc(a)}</button><button class="dugme kucuk" data-eylem="kayitHasar" data-h="${x.hid}" data-ad="${esc(a)}" data-k="0.5" title="Yarı hasar (kurtarmayı başardıysa)">½</button>`; }).join(' ')}</div>` : ''}${x.firsat && !x.firsat.yapildi ? `<div class="dm-kayit-hasar"><button class="dugme kucuk ana" data-eylem="firsatSaldir" data-i="${dm.kayit.indexOf(x)}">⚔ Fırsat saldırısı yap</button></div>` : ''}<small>${x.zaman}</small></li>`).join('') || '<li class="dm-bos-hucre">Henüz zar atılmadı.</li>'}</ul>`;
+    <ul class="dm-kayit">${(() => { const son = dm.kayit.find(kyZarMi); return (son ? kySatir(son, true) : '') + dm.kayit.filter(x => x !== son).map(x => kySatir(x)).join(''); })() || '<li class="dm-bos-hucre">Henüz zar atılmadı.</li>'}</ul>`;
   zarPopCiz();
 }
 
