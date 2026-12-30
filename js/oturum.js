@@ -324,7 +324,7 @@ if (typeof haritaDmHTML === 'function') {
     const h = _hh2.apply(this, arguments);
     const npcler = (dm.defter || []).filter(x => x.tur === 'npc');
     const kutu = `<div class="npcj-ekle"><b>🧍 NPC jetonu koy</b> <small>savaşa girmez</small><div class="ar-satir"><input type="text" data-npcj-ad list="npcj-liste" placeholder="NPC adı (ör. Muhtar Faruk)"><datalist id="npcj-liste">${npcler.map(x => `<option value="${esc(x.ad)}">`).join('')}</datalist><button type="button" class="dugme kucuk ana" data-npcj="yeni">＋ Koy</button></div></div>`;
-    return h.replace('<p class="es-not">Jetonu sürükleyin', kutu + '<p class="es-not">Jetonu sürükleyin');
+    return h.replace('<h4>Jetonlar</h4>', m => m + kutu);
   };
 }
 

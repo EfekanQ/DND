@@ -379,7 +379,7 @@ function haritaDmHTML() {
       ${H.resimId ? '<button type="button" class="dugme" data-hr="kaldir">Resmi kaldır</button>' : ''}
     </div>
     <div class="hr-duzen"><div class="hr-yer" id="hr-yer"></div>
-      <aside class="hr-yan"><h4>Jetonlar</h4>${J.length ? jtListe(J) : `<p><small>${dm.karakterler.length && typeof shYayinda === 'function' && shYayinda() ? `Oyuncu jetonları ${esc(shYayinda().ad)} haritasında. Buraya getirmek için haritanın üstündeki 📺 Bu haritayı oyunculara göster düğmesine basın.` : 'Gruba karakter ya da inisiyatife yaratık ekleyin; jetonları burada belirir.'}</small></p>`}
+      <aside class="hr-yan"><h4>Jetonlar</h4>${J.length ? jtKutu(J) : `<p><small>${dm.karakterler.length && typeof shYayinda === 'function' && shYayinda() ? `Oyuncu jetonları ${esc(shYayinda().ad)} haritasında. Buraya getirmek için haritanın üstündeki 📺 Bu haritayı oyunculara göster düğmesine basın.` : 'Gruba karakter ya da inisiyatife yaratık ekleyin; jetonları burada belirir.'}</small></p>`}
       <p class="es-not">Jetonu sürükleyin: mesafe ft olarak görünür.</p></aside>
     </div>`;
 }

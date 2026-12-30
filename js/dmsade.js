@@ -29,9 +29,21 @@ function jtTurler(L, bol) {
   return L.map(j => {
     const t = [...G].find(([, M]) => M.length > 2 && M.includes(j)); if (!t) return jtSira(j); if (yapilan.has(t[0])) return ''; yapilan.add(t[0]);
     const M = t[1], k = bol + '|' + t[0], gz = M.every(x => x.gizli), bek = M.filter(x => x.bekle), olu = M.filter(x => x.dustu).length;
-    return `<li class="jt-tur${M.some(x => x.sirada) ? ' sirada' : ''}"><details data-jt-ac="${esc(k)}"${JT.tur.has(k) ? ' open' : ''}><summary><span class="hr-nokta canavar"></span><span class="hr-yan-ad">${esc(t[0])} ×${M.length}${olu ? ` <small>${olu} düştü</small>` : ''}</span><button type="button" class="dugme kucuk${gz ? ' ana' : ''}" data-hr="gizleHep" data-adlar="${jtAdlar(M)}" title="${gz ? 'Hiçbirini oyuncular göremiyor. Tıkla: hepsini göster' : 'Tıkla: hepsini gizle'}">${gz ? '🚫 Gizli' : '👁 Görünür'}</button>${bek.length ? `<button type="button" class="dugme kucuk ana" data-jt-sok="${jtAdlar(bek)}" title="Hepsine inisiyatif atılır, sıraya girerler">⚔ Savaşa sok</button>` : ''}</summary><ul>${M.map(jtSira).join('')}</ul></details></li>`;
+    return `<li class="jt-tur${M.some(x => x.sirada) ? ' sirada' : ''}"><details data-jt-ac="${esc(k)}"${JT.ara || JT.tur.has(k) ? ' open' : ''}><summary><span class="hr-nokta canavar"></span><span class="hr-yan-ad">${esc(t[0])} ×${M.length}${olu ? ` <small>${olu} düştü</small>` : ''}</span><button type="button" class="dugme kucuk${gz ? ' ana' : ''}" data-hr="gizleHep" data-adlar="${jtAdlar(M)}" title="${gz ? 'Hiçbirini oyuncular göremiyor. Tıkla: hepsini göster' : 'Tıkla: hepsini gizle'}">${gz ? '🚫 Gizli' : '👁 Görünür'}</button>${bek.length ? `<button type="button" class="dugme kucuk ana" data-jt-sok="${jtAdlar(bek)}" title="Hepsine inisiyatif atılır, sıraya girerler">⚔ Savaşa sok</button>` : ''}</summary><ul>${M.map(jtSira).join('')}</ul></details></li>`;
   }).join('');
 }
+/* üstte arama: ad, tür ya da oda adı; ararken bölümler ve aynı tür grupları açık durur */
+JT.ara = '';
+const jtKucuk = s => String(s || '').toLocaleLowerCase('tr-TR');
+const jtKutu = J => `<div class="jt-ara"><input type="search" data-jt-ara value="${esc(JT.ara)}" placeholder="🔍 Jeton ara: ad, tür ya da oda" aria-label="Jetonlarda ara" autocomplete="off"></div><div class="jt-govde">${jtListe(J)}</div>`;
+document.addEventListener('input', e => { if (!e.target.dataset || e.target.dataset.jtAra === undefined) return; JT.ara = e.target.value; const g = document.querySelector('.jt-govde'); if (g) g.innerHTML = jtListe(hrDmJetonlar()); });
+/* oyunculardan gelen olay masayı yeniden çizerken yazılan arama ya da NPC adı ve imleç kaybolmaz */
+{ const _c = ciz; ciz = function () { // eslint-disable-line no-global-assign
+  const a = document.activeElement, s = a && a.matches && ['[data-jt-ara]', '[data-npcj-ad]'].find(q => a.matches('.masa-pop ' + q)), v = s && [a.value, a.selectionStart], r = _c.apply(this, arguments), y = s && dm.masaPop === 'jeton' && document.querySelector('.masa-pop ' + s);
+  if (y && !y.closest('[hidden]')) { if (!JT.koydu) y.value = v[0]; y.focus({ preventScroll: true }); try { y.setSelectionRange(v[1], v[1]); } catch (x) { /* yok */ } } JT.koydu = false; return r; }; }
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-npcj="yeni"]')) { JT.koydu = true; setTimeout(() => { JT.koydu = false; }, 0); } }, true);
+/* yeni konan NPC süzgecin arkasında kalmasın */
+{ const _n = npcJetonKoy; npcJetonKoy = function () { JT.ara = ''; return _n.apply(this, arguments); }; } // eslint-disable-line no-global-assign
 function jtListe(J) {
   const H = hrDm(), Z = H.zindan, B = [], ekle = (k, ad, L) => { if (L.length) B.push([k, ad, L]); };
   ekle('o', '👤 Oyuncular', J.filter(j => j.oyuncu || j.yoldas)); const K = J.filter(j => !j.oyuncu && !j.yoldas);
@@ -41,10 +53,12 @@ function jtListe(J) {
     D.forEach(j => { const p = H.konum[j.ad], x = j.bekle && (H.bekleyen || []).find(z => z.ad === j.ad), n = p ? yer.get(p[1] * 1000 + p[0]) : undefined, i = n !== undefined ? n : x && x.oda !== undefined && Z.oda[x.oda] ? x.oda : 1e6; R.set(i, (R.get(i) || []).concat(j)); });
     [...R].sort((a, b) => a[0] - b[0]).forEach(([i, L]) => { const m = i < 1e6 ? (t => /^\d+\s*[×x]/.test(t) || yaratikBul(t) ? '' : t)(String(((Z.icerik || [])[i] || {}).metin || '').split(/[:.·\n(]/)[0].trim()) : ''; ekle('r' + i, i < 1e6 ? `<i class="jt-no">${i || 'G'}</i> ${esc(m.length > 34 ? m.slice(0, 33) + '…' : m || (i ? 'Oda ' + i : 'Giriş'))}` : '🚪 Odaların dışında', L); });
   } else { ekle('b', '⏸ Bekleyenler', D.filter(j => j.bekle)); ekle('n', '🧍 NPC\'ler', D.filter(j => j.npc)); }
-  if (B.length < 2) return `<ul>${B.map(([k, , L]) => jtTurler(L, k)).join('')}</ul>`;
-  return B.map(([k, ad, L]) => { const bek = L.filter(j => j.bekle); return `<details class="jt-bol" data-jt-bol="${k}"${JT.kapali.has(k) ? '' : ' open'}><summary><b>${ad}</b><small>${L.length}</small>${bek.length > 1 ? `<button type="button" class="dugme kucuk" data-jt-sok="${jtAdlar(bek)}" title="${esc(bek.map(j => j.ad).join(', '))}: inisiyatif atılır, sıraya girerler">⚔ Hepsini sok</button>` : ''}</summary><ul>${jtTurler(L, k)}</ul></details>`; }).join('');
+  const q = jtKucuk(JT.ara).trim();
+  if (q) { const duz = ad => jtKucuk(ad.replace(/<[^>]*>/g, ' ')); for (let i = B.length - 1; i >= 0; i--) { if (!duz(B[i][1]).includes(q)) B[i][2] = B[i][2].filter(j => jtKucuk(j.ad + ' ' + (j.yad || '')).includes(q)); if (!B[i][2].length) B.splice(i, 1); } if (!B.length) return '<p class="es-not">Bu ada uyan jeton yok.</p>'; }
+  else if (B.length < 2) return `<ul>${B.map(([k, , L]) => jtTurler(L, k)).join('')}</ul>`;
+  return B.map(([k, ad, L]) => { const bek = L.filter(j => j.bekle); return `<details class="jt-bol" data-jt-bol="${k}"${!JT.ara && JT.kapali.has(k) ? '' : ' open'}><summary><b>${ad}</b><small>${L.length}</small>${bek.length > 1 ? `<button type="button" class="dugme kucuk" data-jt-sok="${jtAdlar(bek)}" title="${esc(bek.map(j => j.ad).join(', '))}: inisiyatif atılır, sıraya girerler">⚔ Hepsini sok</button>` : ''}</summary><ul>${jtTurler(L, k)}</ul></details>`; }).join('');
 }
-document.addEventListener('toggle', e => { const D = e.target.dataset || {}; if (D.jtBol) JT.kapali[e.target.open ? 'delete' : 'add'](D.jtBol); else if (D.jtAc) JT.tur[e.target.open ? 'add' : 'delete'](D.jtAc); }, true);
+document.addEventListener('toggle', e => { const D = e.target.dataset || {}; if (JT.ara) return; if (D.jtBol) JT.kapali[e.target.open ? 'delete' : 'add'](D.jtBol); else if (D.jtAc) JT.tur[e.target.open ? 'add' : 'delete'](D.jtAc); }, true);
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-jt-sok]'); if (b) { e.preventDefault(); bkSok(JSON.parse(b.dataset.jtSok)); } });
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-jt-menu]'); if (!b) return; const ad = b.dataset.jtMenu; JT.acik = JT.acik === ad ? '' : ad;
