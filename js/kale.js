@@ -5,7 +5,7 @@
 'use strict';
 
 Object.assign(MK_SECENEK, {
-  kaleKat: { ad: 'İç kalenin kat sayısı', s: [['2', '2 kat'], ['3', '3 kat']] }, satoKat: { ad: 'Kat sayısı', s: [['2', '2 kat'], ['3', '3 kat']] },
+  kaleKat: { ad: 'İç kalenin kat sayısı', s: [['2', '2 kat'], ['3', '3 kat'], ['4', '4 kat'], ['5', '5 kat']] }, satoKat: { ad: 'Kat sayısı', s: [['2', '2 kat'], ['3', '3 kat'], ['4', '4 kat'], ['5', '5 kat']] },
   hendek: { ad: 'Hendek', s: [['var', 'Var'], ['yok', 'Yok']] },
 });
 Object.assign(MK_VARSAYILAN, { kaleKat: '2', satoKat: '2', hendek: 'var' });
@@ -70,7 +70,7 @@ function klKapi(R, K, q, cift) {
 const klRez = (S, L) => L.forEach(m => [m.u, m.k, m.on].forEach(c => S.add(mkNo(...c))));
 /* bodruma inen merdiven için duvar dibi; köşeler öncelikli */
 function klInis(R, o, rez, K) {
-  const L = []; [[0, 1], [-1, 0], [0, -1], [1, 0]].forEach((d, yon) => { for (let y = o.y; y < o.y + o.h; y++) for (let x = o.x; x < o.x + o.w; x++) { const u = [x, y], k = [x + d[0], y + d[1]], on = [x + 2 * d[0], y + 2 * d[1]]; if (mkIcinde(o, [x - d[0], y - d[1]]) || !mkIcinde(o, k)) continue; if ([u, k].some(c => rez.has(mkNo(...c)) || K.some(z => (z[0] === c[0] && z[1] === c[1]) || (z[0] + z[2] === c[0] && z[1] + z[3] === c[1])))) continue; const b = mkIcinde(o, on); L.push([{ u, k, on: b ? on : k, yon }, (b ? 3 : 0) + ([[d[1], d[0]], [-d[1], -d[0]]].some(e => !mkIcinde(o, [x + e[0], y + e[1]])) ? 2 : 0) + R()]); } });
+  const L = []; [[0, 1], [-1, 0], [0, -1], [1, 0]].forEach((d, yon) => { for (let y = o.y; y < o.y + o.h; y++) for (let x = o.x; x < o.x + o.w; x++) { const u = [x, y], k = [x + d[0], y + d[1]], on = [x + 2 * d[0], y + 2 * d[1]]; if (mkIcinde(o, [x - d[0], y - d[1]]) || !mkIcinde(o, k)) continue; if ([u, k].some(c => rez.has(mkNo(...c)) || K.some(z => (z[0] === c[0] && z[1] === c[1]) || (z[0] + z[2] === c[0] && z[1] + z[3] === c[1])))) continue; const b = mkIcinde(o, on); if (b && rez.has(mkNo(...on))) continue; L.push([{ u, k, on: b ? on : k, yon }, (b ? 3 : 0) + ([[d[1], d[0]], [-d[1], -d[0]]].some(e => !mkIcinde(o, [x + e[0], y + e[1]])) ? 2 : 0) + R()]); } });
   return L.length ? L.sort((a, b) => b[1] - a[1])[0][0] : null;
 }
 /* koridorlu kat: [koridor, odalar…]; T önem sırasıyla türler (en büyük oda ilkine) */
@@ -119,7 +119,8 @@ function klKale(S, tohum) {
   /* üst katlar: birincide kuleler, sur üstü ve kapı çarkı da var */
   for (let i = 1; i < kat; i++) {
     const U = { kat: i, katAd: `${i}. kat`, bina: 'kale', durum: S.durum, kapilar: [], merdiven: [Object.assign({ asagi: true }, mer(i - 1))] }; if (i < kat - 1) U.merdiven.push(Object.assign({ yukari: true }, mer(i))); if (i === 1) U.merdiven.push(...km.map(m => Object.assign({ asagi: true }, m))); const rz = new Set(); klRez(rz, U.merdiven);
-    const son = i === kat - 1, T = kat === 2 ? ['lord', 'harp', 'misafir', 'hazineo', 'kutuphane', 'hizmetli', 'misafir'] : son ? ['lord', 'calisma', 'hazineo', 'yatak', 'banyo'] : ['harp', 'kutuphane', 'misafir', 'hizmetli', 'depo', 'misafir'], O = klSerit(R, ic, cy, 4.4, T, 'misafir'), kor = O[0];
+    const son = i === kat - 1, T = kat === 2 ? ['lord', 'harp', 'misafir', 'hazineo', 'kutuphane', 'hizmetli', 'misafir'] : son ? ['lord', 'calisma', 'hazineo', 'yatak', 'banyo'] 
+      : [['harp', 'kutuphane', 'misafir', 'hizmetli', 'depo', 'misafir'], ['yemek', 'muzik', 'misafir', 'calisma', 'banyo', 'misafir'], ['kisla', 'cephane', 'hizmetli', 'depo', 'misafir', 'camasir']][i - 1], O = klSerit(R, ic, cy, 4.4, T, 'misafir'), kor = O[0];
     for (const o of O.slice(1)) { const q = mkOrtak(kor, o).filter(([x, y, , dy]) => !rz.has(mkNo(x, y)) && !rz.has(mkNo(x, y + dy))); if (!q.length) return null; klKapi(R, U.kapilar, q); }
     let ek = []; if (i === 1) {
       const su = [[X0 + 5, Y0 + 1, CW - 10, 2], [X0 + 1, Y0 + 5, 2, CH - 10], [X1 - 3, Y0 + 5, 2, CH - 10], [X0 + 5, Y1 - 3, gx - X0 - 5, 2], [gx + 8, Y1 - 3, X1 - 13 - gx, 2]].map(([x, y, w, h]) => ({ t: 'sur', dis: true, x, y, w, h })), ku = kule.map((o, j) => Object.assign({}, o, { t: j === 1 && R() < 0.6 ? 'simya' : 'kule' })), ck = { t: 'cark', x: gx, y: Y1 - 5, w: 8, h: 5 };
@@ -149,10 +150,11 @@ function klSato(S, tohum) {
   const kt = (L) => kule.map((o, i) => Object.assign({}, o, { t: L[i] })); mkKatKur(Z, Z, [...L0, ...kt(['muhafiz', 'calisma', 'depo', 'muhafiz'])], R, rez); Z.katlar = [Z]; Z.kapiSay -= 4;
   for (let i = 1; i < kat; i++) {
     const U = { kat: i, katAd: `${i}. kat`, bina: 'sato', durum: S.durum, kapilar: [], merdiven: [Object.assign({ asagi: true }, mer(i - 1))] }; if (i < kat - 1) U.merdiven.push(Object.assign({ yukari: true }, mer(i))); const rz = new Set(); klRez(rz, U.merdiven);
-    const T = i === 1 ? ['lord', 'misafir', 'hazineo', 'misafir', 'calisma', 'yatak', 'banyo', 'cocuk', 'misafir', 'camasir'] : ['misafir', 'hizmetli', 'kutuphane', 'hizmetli', 'depo', 'misafir', 'camasir', 'hizmetli'], O = klSerit(R, ana, cy, n > 1 ? 5.4 : 4.8, T, i === 1 ? 'misafir' : 'hizmetli'), kr = O[0];
+    const T = i === 1 ? ['lord', 'misafir', 'hazineo', 'misafir', 'calisma', 'yatak', 'banyo', 'cocuk', 'misafir', 'camasir'] 
+      : [['misafir', 'hizmetli', 'kutuphane', 'hizmetli', 'depo', 'misafir', 'camasir', 'hizmetli'], ['kutuphane', 'misafir', 'muzik', 'misafir', 'calisma', 'banyo', 'misafir', 'yatak'], ['harp', 'hizmetli', 'cephane', 'hizmetli', 'depo', 'camasir', 'hizmetli', 'depo']][i - 2], O = klSerit(R, ana, cy, n > 1 ? 5.4 : 4.8, T, i === 1 ? 'misafir' : 'hizmetli'), kr = O[0];
     for (const o of O.slice(1)) { const q = mkOrtak(kr, o).filter(([x, y, , dy]) => !rz.has(mkNo(x, y)) && !rz.has(mkNo(x, y + dy))); if (!q.length) return null; klKapi(R, U.kapilar, q); }
-    const ka = [0, 1].map(j => ({ t: i === 1 ? ['suit', 'muzik'][j] : ['koguş', 'depo'][j], x: j ? bx + kw + ow : bx, y: yk, w: kw, h: kn })); for (const o of ka) { const q = O.slice(1).map(z => mkOrtak(z, o)).filter(z => z.length).sort((a, b) => b.length - a.length)[0]; if (!q || !klKapi(R, U.kapilar, q)) return null; }
-    const ku = kt(i === 1 ? ['kule', R() < 0.6 ? 'simya' : 'calisma', 'banyo', 'kule'] : ['gozlem', 'kule', 'depo', 'kule']); if (!kuleKapi(U.kapilar, O.slice(1).concat(ka), rz)) return null; mkKatKur(Z, U, [...O, ...ka, ...ku], R, rz); Z.katlar.push(U);
+    const ka = [0, 1].map(j => ({ t: [['suit', 'muzik'], ['koguş', 'depo'], ['yemek', 'yatak'], ['kisla', 'depo']][i - 1][j], x: j ? bx + kw + ow : bx, y: yk, w: kw, h: kn })); for (const o of ka) { const q = O.slice(1).map(z => mkOrtak(z, o)).filter(z => z.length).sort((a, b) => b.length - a.length)[0]; if (!q || !klKapi(R, U.kapilar, q)) return null; }
+    const ku = kt(i === 1 ? ['kule', R() < 0.6 ? 'simya' : 'calisma', 'banyo', 'kule'] : i === kat - 1 ? ['gozlem', 'kule', 'depo', 'kule'] : ['calisma', 'kule', 'depo', 'kule']); if (!kuleKapi(U.kapilar, O.slice(1).concat(ka), rz)) return null; mkKatKur(Z, U, [...O, ...ka, ...ku], R, rz); Z.katlar.push(U);
   }
   if (mb) { const x = kil[0].x, D = klBodrum(Z, R, { x: Math.max(bx, Math.min(bx + bw - 16, x - 4)), y: cy, w: 16, h: ye - cy }, mb, [['mahzen', 5], ['sarap', 2], ['hucre', 1.7], ...(n ? [['depo', 2.4]] : [])]); if (D) Z.katlar.push(D); else Z.merdiven = Z.merdiven.filter(m => !m.asagi); }
   Z.catilar = [[null, bx, by, bw, ana.h], [null, bx, yk, kw, kn], [null, bx + kw + ow, yk, kw, kn], ...kule.map(o => ['kule', o.x, o.y, 4, 4])];
@@ -174,6 +176,7 @@ const klAd = (Z, R) => (Z.bina === 'kale' ? `${sec2(R, ['Kara', 'Demir', 'Kızı
 /* sur gövdesi: taş yürüme yolu, dışa bakan yanda mazgallar */
 function klSur(g, K, P, R) {
   const N = K.zem.N, S = new Set(); K.kutle.forEach(([x, y, w, h]) => { for (let a = 0; a < w; a++) for (let b = 0; b < h; b++) S.add(mkNo(x + a, y + b)); });
+  g.save(); g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = P * 0.55; g.shadowOffsetX = P * 0.14; g.shadowOffsetY = P * 0.22; g.fillStyle = '#3a352d'; g.beginPath(); K.kutle.forEach(([x, y, w, h]) => g.rect(x * P, y * P, w * P, h * P)); g.fill(); g.restore(); /* duvar yerden yüksek dursun */
   S.forEach(n => { const x = n % 1000, y = Math.floor(n / 1000); for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { const v = (R() - 0.5) * 20; g.fillStyle = `rgb(${Math.round(148 + v)},${Math.round(142 + v)},${Math.round(130 + v)})`; g.fillRect((x + i / 2) * P, (y + j / 2) * P, P / 2, P / 2); g.strokeStyle = 'rgba(30,26,20,.32)'; g.lineWidth = Math.max(1, P * 0.025); g.strokeRect((x + i / 2) * P, (y + j / 2) * P, P / 2, P / 2); } });
   S.forEach(n => { const x = n % 1000, y = Math.floor(n / 1000); [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([a, b]) => {
     if (S.has(mkNo(x + a, y + b))) return; const q = N[y + b][x + a], dis = q === -1; if (q >= 0 && !(K.zem.ic || K.zem.odalar)[q].dis) return; const X = (x + (a > 0 ? 1 : 0)) * P, Y = (y + (b > 0 ? 1 : 0)) * P, kal = P * (dis ? 0.3 : 0.12); // kenar çizgisi

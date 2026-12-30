@@ -328,7 +328,9 @@ function ignGorunum(H, dmMi) {
 }
 function ignKatman(k) {
   const el = k.querySelector('.hr-igneler'); const d = k._d; if (!el || !d) return; const h = Math.max(10, +d.hucre || 50), ox = +d.ox || 0, oy = +d.oy || 0; const s = Math.max(20, h * 0.62);
-  const html = (Array.isArray(d.igneler) ? d.igneler : []).slice(0, 200).map(n => `<button type="button" class="hr-igne${n.gizli ? ' gizli' : ''}${n.tb ? ' tabela' : ''}" data-igne="${esc(n.id)}" style="left:${ox + (+n.x || 0) * h}px;top:${oy + (+n.y || 0) * h}px;--ig:${s}px;--ir:${e5Renk(n.renk, '#d32f2f')}" title="${esc(n.ad)}${n.gizli ? ' (yalnızca siz görüyorsunuz)' : ''}"><i>${esc(IGN_IKON.includes(n.ikon) ? n.ikon : '📌')}</i><small>${esc(n.ad)}</small></button>`).join('');
+  const ciz1 = L => L.map(n => `<button type="button" class="hr-igne${n.gizli ? ' gizli' : ''}${n.tb ? ' tabela' : ''}" data-igne="${esc(n.id)}" style="left:${ox + (+n.x || 0) * h}px;top:${oy + (+n.y || 0) * h}px;--ig:${s}px;--ir:${e5Renk(n.renk, '#d32f2f')}" title="${esc(n.ad)}${n.gizli ? ' (yalnızca siz görüyorsunuz)' : ''}"><i>${esc(IGN_IKON.includes(n.ikon) ? n.ikon : '📌')}</i><small>${esc(n.ad)}</small></button>`).join('');
+  /* tabelalar çatıların üstünde durur; önünde jeton varsa jetonu örtmesin diye altta kalır */
+  const I = (Array.isArray(d.igneler) ? d.igneler : []).slice(0, 300), J = Array.isArray(d.jetonlar) ? d.jetonlar : [], ustte = n => n.tb && !J.some(j => { const b = (j.boy || 1) / 2; return Math.abs(j.x + b - n.x) < b + 0.4 && Math.abs(j.y + b - n.y) < b + 0.5; }), html = ciz1(I.filter(n => !ustte(n))), u = k.querySelector('.hr-tabelalar'); if (u) { const h2 = ciz1(I.filter(ustte)); if (u._h !== h2) { u._h = h2; u.innerHTML = h2; } }
   if (el._h !== html) { el._h = html; el.innerHTML = html; }
   k.classList.toggle('ign-koy', k._mod === 'igne');
 }

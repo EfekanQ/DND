@@ -934,6 +934,7 @@ body:not(:has(#sayfa .sy-buyu)) .sg-buyu, body:not(:has(#sayfa .sy-yoldas)) [dat
 /* kapılar: çatının da üstünde, her uzaklıkta seçilir */
 .hr-kapi { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
 .hr-kapi .th { fill: #b4712f; stroke: #ffd27a; stroke-width: var(--kpk, 2px); paint-order: stroke; filter: drop-shadow(0 0 2px #000); }
+.hr-kapi .tb { fill: #231b14; stroke: #4d3c2b; stroke-width: calc(var(--kpk, 2px) * .5); }
 .hr-kapi .cz { stroke: rgba(50,22,4,.7); stroke-width: calc(var(--kpk, 2px) * .7); fill: none; }
 .hr-kapi .kl { fill: #ffe9a8; stroke: #3a1d06; stroke-width: calc(var(--kpk, 2px) * .4); }
 .hr-kapi .es { fill: #cdb591; stroke: #3a2412; stroke-width: calc(var(--kpk, 2px) * .5); }

@@ -91,7 +91,7 @@ document.addEventListener('click', e => {
   if (GN.zo != null) { const Z = hrDm().zindan; const x = Z && Z.icerik && Z.icerik[GN.zo]; if (x) x.dagitildi = true; }
   if (typeof gunlukEkle === 'function') gunlukEkle(`Ganimet${GN.kaynak ? ' (' + GN.kaynak + ')' : ''}: ` + [...alan].map(([id, p]) => `${(kBul(id) || { ch: {} }).ch.ad}: ${p.join(', ')}`).join('; '), 'ganimet');
   document.getElementById('modal').hidden = true; dmKaydet(); ciz();
-  if (typeof zoPanel === 'function' && HR.dmKok) { const p = HR.dmKok.querySelector('.hx-panel'); if (p && !p.hidden && p.dataset.tur === 'zo') p.innerHTML = zoPanel(); }
+  if (typeof zoTazele === 'function') zoTazele(true);
 });
 
 /* Araçlar sekmesi: elle ganimet + üretilen ganimeti bu pencereyle dağıt + oturum özeti */
@@ -701,5 +701,5 @@ document.addEventListener('click', e => {
   const H = hrDm(); const S = new Set((H.zindan.oda || [])[+t.dataset.bkOda] || []);
   const L = bkListe().filter(x => bkOdada(H, x, +t.dataset.bkOda, S)).map(x => x.ad);
   if (L.length) bkSok(L);
-  const p = HR.dmKok && HR.dmKok.querySelector('.hx-panel'); if (p && !p.hidden && p.dataset.tur === 'zo') p.innerHTML = zoPanel();
+  zoTazele(true);
 });

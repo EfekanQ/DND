@@ -10,6 +10,12 @@ function kapKanat(L, d, T) {
   for (let i = 0; i < G.length && G.length < 8; i++) L.forEach(z => { if (!G.includes(z) && hiza(G[i], z) && uc(G[i], z)) G.push(z); });
   return G;
 }
+/* altıgende kapı, altıgenlerin kenarı boyunca zikzak parçalardan oluşur; bunların ortasından geçen düz çizgi (uçtan uca) */
+function kapDuz(G) {
+  const U = new Map(), an = (x, y) => Math.round(x * 50) + ',' + Math.round(y * 50); G.forEach(z => [[z.x1, z.y1], [z.x2, z.y2]].forEach(p => { const a = an(...p), q = U.get(a); if (q) q[1]++; else U.set(a, [p, 1]); }));
+  const T = [...U.values()], uc = T.filter(q => q[1] === 1).map(q => q[0]), L = uc.length > 1 ? uc : T.map(q => q[0]); let a = L[0], b = L[1], en = -1; L.forEach((p, i) => L.slice(i + 1).forEach(q => { const u = Math.hypot(p[0] - q[0], p[1] - q[1]); if (u > en) { en = u; a = p; b = q; } }));
+  const mx = G.reduce((t, z) => t + z.x1 + z.x2, 0) / G.length / 2 - (a[0] + b[0]) / 2, my = G.reduce((t, z) => t + z.y1 + z.y2, 0) / G.length / 2 - (a[1] + b[1]) / 2, w = b[0] - a[0], h = b[1] - a[1], k = (mx * -h + my * w) / (w * w + h * h || 1); return [a[0] - h * k, a[1] + w * k, b[0] - h * k, b[1] + w * k];
+}
 /* jetonun en yakın karesinin kapıya uzaklığı (kare) */
 function kapMesafe(j, d, T) { return Math.min(...agKare(j.x, j.y, j.boy || 1, T).map(c => { const m = agM(c[0], c[1], T); return dvUzaklik(m[0], m[1], d); })); }
 /* kapının iki yanındaki noktalar */
@@ -22,7 +28,7 @@ if (KAP_DM) {
   const sade = d => ({ i: d.id, x1: d.x1, y1: d.y1, x2: d.x2, y2: d.y2, a: d.a ? 1 : 0 });
   const _hv = hrDmVeri; hrDmVeri = function () { const d = _hv.apply(this, arguments); if (d) d.kapilar = (hrDm().duvarlar || []).filter(z => z.k).map(z => Object.assign(sade(z), z.kl ? { kl: 1 } : {}, z.gz ? { gz: 1 } : {})); return d; };
   const _hg = haritaGorunum; haritaGorunum = function () {
-    const a = arguments, t = this; return shYayinIle(() => { const d = _hg.apply(t, a); if (d) { const H = hrDm(), L = (H.duvarlar || []).filter(z => z.k && gorunen(H, z)); if (L.length) { d.kapilar = L.map(sade); if (oyAcar(H)) d.kapiAc = 1; } } return d; });
+    const a = arguments, t = this; return shYayinIle(() => { const d = _hg.apply(t, a); if (d) { const H = hrDm(), T = agT(H), L = (H.duvarlar || []).filter(z => z.k && (gorunen(H, z) || (T && !z.gz && kapGrup(H, z).some(q => gorunen(H, q))))); if (L.length) { d.kapilar = L.map(sade); if (oyAcar(H)) d.kapiAc = 1; } } return d; });
   };
   const _dm = esDmMesaj; esDmMesaj = function (conn, m) {
     if (!m || m.t !== 'kapi') return _dm.apply(this, arguments);
@@ -44,7 +50,7 @@ if (KAP_DM) {
 
 /* ---------- çizim ---------- */
 {
-  const _kk = hrKokOlustur; hrKokOlustur = function () { const k = _kk.apply(this, arguments); (k.querySelector('.kt-ustler') || k.querySelector('.hr-jetonlar')).insertAdjacentHTML('afterend', '<svg class="hr-kapi" xmlns="http://www.w3.org/2000/svg"></svg>'); return k; };
+  const _kk = hrKokOlustur; hrKokOlustur = function () { const k = _kk.apply(this, arguments); (k.querySelector('.kt-ustler') || k.querySelector('.hr-jetonlar')).insertAdjacentHTML('afterend', '<svg class="hr-kapi" xmlns="http://www.w3.org/2000/svg"></svg><div class="hr-igneler hr-tabelalar"></div>'); return k; };
 }
 /* kapalı çatının altındaki iç kapılar çizilmez; dış kapının bir yanı hep açıktadır */
 function kapUstte(d, z) { const U = (Array.isArray(d.ustler) ? d.ustler : []).filter(u => u.tur !== 'agac' && !u.a); return U.length > 0 && kapYan(z, 0.9).every(([x, y]) => U.some(u => x > u.x && y > u.y && x < u.x + u.w && y < u.y + u.h)); }
@@ -55,11 +61,13 @@ function kapCiz(k) {
   const uclar = new Set(L.map(z => z.x2 + ',' + z.y2)); /* çift kapının ikinci kanadı öteki uçtan menteşelidir */
   /* çok kanatlı kapıda tek düğme: jetona en yakın kanatta */
   const YK = new Set(); B.forEach(j => { let A = L.map(z => [z, kapMesafe(j, z, T)]).filter(q => q[1] <= KAP_YAKIN).sort((p, q) => p[1] - q[1]).map(q => q[0]); while (A.length) { const G = kapKanat(L, A[0], T); if (!G.some(z => YK.has(z))) YK.add(A[0]); A = A.filter(z => !G.includes(z)); } });
-  const html = L.map(z => {
-    const w = z.x2 - z.x1, u = z.y2 - z.y1, uz = Math.hypot(w, u) || 1, aci = Math.round(Math.atan2(u, w) * 1800 / Math.PI) / 10, yakin = YK.has(z);
-    const es = uclar.has(z.x1 + ',' + z.y1), kanat = `<g class="kn" transform="${es ? `translate(${v(uz)} 0) scale(-1 1)` : ''}${z.a ? ` rotate(-78 ${v(0.06)} 0)` : ''}"><rect class="th" x="${v(0.04)}" y="${v(-0.13)}" width="${v(uz - 0.08)}" height="${v(0.26)}" rx="${v(0.05)}"/><path class="cz" d="M${v(uz * 0.35)} ${v(-0.1)}v${v(0.2)}M${v(uz * 0.65)} ${v(-0.1)}v${v(0.2)}"/><circle class="kl" cx="${v(uz - 0.17)}" cy="0" r="${v(0.055)}"/></g>`;
-    const rozet = yakin || z.kl ? `<g class="rz" transform="translate(${v(uz / 2)} 0) rotate(${-aci})"${yakin ? ` data-kapi="${esc(z.i)}"` : ''}><title>${yakin ? (z.a ? 'Kapıyı kapat' : 'Kapıyı aç') : 'Kilitli kapı'}</title><circle r="${v(0.27)}"/><text font-size="${v(0.3)}" text-anchor="middle" dominant-baseline="central">${z.kl ? '🔒' : '🚪'}</text></g>` : '';
-    return `<g class="kapi${z.a ? ' acik' : ''}${z.kl ? ' kilitli' : ''}${z.gz ? ' gizli' : ''}${yakin ? ' yakin' : ''}" transform="translate(${ox + z.x1 * h} ${oy + z.y1 * h}) rotate(${aci})">${z.a ? `<rect class="es" x="0" y="${v(-0.17)}" width="${v(uz)}" height="${v(0.34)}"/>` : ''}${kanat}${rozet}</g>`;
+  const Lc = T ? [] : L; if (T) { let A = L.slice(); while (A.length) { const z = A[0], G = kapKanat(A.filter(q => !q.gz === !z.gz), z, T), [x1, y1, x2, y2] = kapDuz(G), uz = Math.hypot(x2 - x1, y2 - y1), n = uz > 1.3 ? 2 : 1, ort = [(x1 + x2) / 2, (y1 + y2) / 2], yk = G.find(q => YK.has(q)); A = A.filter(q => !G.includes(q)); const o = { i: (yk || z).i, a: z.a, gz: z.gz, kl: G.some(q => q.kl) ? 1 : 0, yk: !!yk, tam: uz };
+    if (n === 1) Lc.push(Object.assign({}, o, { x1, y1, x2, y2, rx: uz / 2 })); else { Lc.push(Object.assign({}, o, { x1, y1, x2: ort[0], y2: ort[1], rx: uz / 2 }), Object.assign({}, o, { x1: ort[0], y1: ort[1], x2, y2, ek: 1 })); } } Lc.sort((a, b) => (a.ek ? 0 : 1) - (b.ek ? 0 : 1)); }
+  const html = Lc.map(z => {
+    const w = z.x2 - z.x1, u = z.y2 - z.y1, uz = Math.hypot(w, u) || 1, aci = Math.round(Math.atan2(u, w) * 1800 / Math.PI) / 10, yakin = T ? z.yk && !z.ek : YK.has(z), rx = T ? z.rx : uz / 2;
+    const es = T ? !!z.ek : uclar.has(z.x1 + ',' + z.y1), kanat = `<g class="kn" transform="${es ? `translate(${v(uz)} 0) scale(-1 1)` : ''}${z.a ? ` rotate(-78 ${v(0.06)} 0)` : ''}"><rect class="th" x="${v(0.04)}" y="${v(-0.13)}" width="${v(uz - 0.08)}" height="${v(0.26)}" rx="${v(0.05)}"/><path class="cz" d="M${v(uz * 0.35)} ${v(-0.1)}v${v(0.2)}M${v(uz * 0.65)} ${v(-0.1)}v${v(0.2)}"/><circle class="kl" cx="${v(uz - 0.17)}" cy="0" r="${v(0.055)}"/></g>`;
+    const rozet = yakin || (z.kl && !z.ek) ? `<g class="rz" transform="translate(${v(rx)} 0) rotate(${-aci})"${yakin ? ` data-kapi="${esc(z.i)}"` : ''}><title>${yakin ? (z.a ? 'Kapıyı kapat' : 'Kapıyı aç') : 'Kilitli kapı'}</title><circle r="${v(0.27)}"/><text font-size="${v(0.3)}" text-anchor="middle" dominant-baseline="central">${z.kl ? '🔒' : '🚪'}</text></g>` : '';
+    return `<g class="kapi${z.a ? ' acik' : ''}${z.kl ? ' kilitli' : ''}${z.gz ? ' gizli' : ''}${yakin ? ' yakin' : ''}" transform="translate(${ox + z.x1 * h} ${oy + z.y1 * h}) rotate(${aci})">${T ? `<rect class="tb" x="${v(z.ek ? -0.02 : -0.1)}" y="${v(-0.25)}" width="${v(uz + (z.tam > 1.3 ? 0.12 : 0.2))}" height="${v(0.5)}" rx="${v(0.07)}"/>` : ''}${z.a ? `<rect class="es" x="0" y="${v(-0.17)}" width="${v(uz)}" height="${v(0.34)}"/>` : ''}${kanat}${rozet}</g>`;
   }).join('');
   const a = W + 'x' + Hh + ':' + h + ':' + html; if (sv._h === a) return; sv._h = a; sv.setAttribute('width', W); sv.setAttribute('height', Hh); sv.setAttribute('viewBox', `0 0 ${W} ${Hh}`); sv.style.setProperty('--kpk', Math.max(1.5, h * 0.05) + 'px'); sv.innerHTML = html;
 }

@@ -1069,3 +1069,12 @@ html .ic-seg.ic-turler button[aria-pressed="true"] { border-color: var(--y-vurgu
   .sh-kl { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; } .sh-kl select { width: auto; max-width: 130px; padding: 4px 24px 4px 8px; font-size: 13px; min-height: 0; }
 }
 @media screen and (max-width: 620px) { .sh-liste li { grid-template-columns: 64px minmax(0, 1fr); } .sh-liste li > :is(img, .sh-bos) { grid-row: 1; width: 64px; height: 44px; } .sh-liste .sh-dugme { grid-column: 1 / 3; } .sh-liste .sh-bilgi { flex-wrap: wrap; gap: 0 10px; } .sh-liste .sh-bilgi b { flex: 1 1 100%; } .sh-grup > summary { flex-wrap: wrap; } .sh-cip { padding: 7px 12px; } }
+/* yapılar / odalar penceresi: ayrı durur, sağda açılır */
+@media screen {
+  :root:root:root .hr-alan .zo-pen.hx-panel { left: auto; right: 14px; top: 64px; transform: none; width: 400px; max-width: calc(100% - 28px); z-index: 11; }
+  .zo-pen .zo-ara { position: relative; margin-top: 8px; } :root:root:root .zo-pen .zo-ara input { width: 100%; padding: 8px 90px 8px 12px; border-radius: 9px; border: 1px solid var(--y-cizgi2); background: var(--y-yuzey2); color: var(--y-yazi); font: inherit; } .zo-ara small { position: absolute; right: 30px; top: 50%; transform: translateY(-50%); pointer-events: none; }
+  .zo-liste li[hidden] { display: none; } :root:root:root .zo-pen .zo-no { flex: none; min-width: 24px; height: 24px; padding: 0 4px; border: 0; border-radius: 12px; background: #8b1e1e; color: #fff; font: 700 11px/24px var(--y-font); cursor: pointer; } :root:root:root .zo-pen li:first-child .zo-no { background: #2f6b2f; } :root:root:root .zo-pen .zo-no:is(:hover, :focus-visible) { box-shadow: 0 0 0 2px var(--y-vurgu); }
+  .zo-vurgu { position: absolute; z-index: 5; pointer-events: none; border: 3px solid #ffb35c; border-radius: 6px; box-shadow: 0 0 0 4000px rgba(0, 0, 0, .35); animation: zo-son 2.6s ease forwards; } @keyframes zo-son { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+}
+@media screen and (max-width: 820px) { :root:root:root .hr-alan .zo-pen.hx-panel { z-index: 13; } }
+@media screen and (max-width: 620px) { :root:root:root .hr-alan .zo-pen.hx-panel { right: 8px; left: 8px; top: 8px; width: auto; max-width: none; } }

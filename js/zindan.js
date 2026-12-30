@@ -4,7 +4,7 @@
 
 const ZN_SECENEK = {
   boyut: { ad: 'Boyut', s: [['kucuk', 'Küçük'], ['orta', 'Orta'], ['buyuk', 'Büyük']] },
-  kat: { ad: 'Kat sayısı (merdivenle bağlı)', s: [['1', 'Tek kat'], ['2', '2 kat'], ['3', '3 kat']] },
+  kat: { ad: 'Kat sayısı (merdivenle bağlı)', s: [['1', 'Tek kat'], ['2', '2 kat'], ['3', '3 kat'], ['4', '4 kat'], ['5', '5 kat']] },
   izgara: { ad: 'Izgara', s: [['kare', '⬜ Kare'], ['altigen', '⬢ Altıgen']] },
   oda: { ad: 'Oda sayısı', s: [['az', 'Az'], ['biraz', 'Biraz'], ['cok', 'Çok'], ['pekcok', 'Pek çok']] },
   odaBoy: { ad: 'Oda boyutu', s: [['dar', 'Dar'], ['standart', 'Standart'], ['genis', 'Geniş']] },
@@ -279,7 +279,7 @@ function znCiz(Z, etiket = true) {
   g.stroke(); }
   (Z.cukur || []).forEach(([x, y]) => { const [mx, my] = znM(Z, x, y); g.fillStyle = 'rgba(12,9,8,.9)'; if (Z.alti) g.fill(new Path2D(agYol([[x, y]], P, 0, 0, 'r', 1.02))); else g.fillRect((mx - 0.5) * P, (my - 0.5) * P, P, P); });
   [Z.inis, Z.cikis].forEach((m, i) => { if (!m) return; const [mx, my] = znM(Z, m[0], m[1]), a = P * 0.8; g.fillStyle = '#6d6456'; g.fillRect(mx * P - a / 2, my * P - a / 2, a, a); for (let q = 0; q < 5; q++) { const v = i ? 90 + q * 28 : 200 - q * 34; g.fillStyle = `rgb(${v},${v - 8},${v - 22})`; g.fillRect(mx * P - a / 2 + 2, my * P - a / 2 + 2 + q * (a - 4) / 5, a - 4, (a - 4) / 5 - 1.5); } });
-  if (Z.alti) Z.kapilar.forEach(k => { const [x1, y1, x2, y2] = znKanat(Z, k); [['#2b1a0b', 0.3], ['#9a6733', 0.19]].forEach(([r, w]) => { g.strokeStyle = r; g.lineWidth = P * w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x1 * P, y1 * P); g.lineTo(x2 * P, y2 * P); g.stroke(); }); });
+  if (Z.alti) [...new Set(Z.kapilar.map(k => k[4]))].forEach(gn => { const [x1, y1, x2, y2] = kapDuz(Z.kapilar.filter(k => k[4] === gn).map(k => { const q = znKanat(Z, k); return { x1: q[0], y1: q[1], x2: q[2], y2: q[3] }; })); [['#2b1a0b', 0.3], ['#9a6733', 0.19]].forEach(([r, w]) => { g.strokeStyle = r; g.lineWidth = P * w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x1 * P, y1 * P); g.lineTo(x2 * P, y2 * P); g.stroke(); }); });
   else Z.kapilar.forEach(([x, y, dx, dy]) => {
     const cx = (x + 0.5 + dx * 0.5) * P, cy = (y + 0.5 + dy * 0.5) * P;
     const uzun = P * 0.82, ince = Math.max(5, P * 0.26);
