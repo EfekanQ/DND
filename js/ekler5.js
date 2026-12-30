@@ -449,7 +449,7 @@ const TAS_PENCERE = [
   ['#zar-pop', ':scope > header', () => '#zar-pop'],
   ['#tp-kartlar', '.tp-ust', () => '#tp-kartlar'],
   ['#es-ini-yan', '.es-ini-yan-ust', () => '#es-ini-yan'],
-  ['#zar-panel', '.zp-mod', () => 'body.onizleme #zar-panel'],
+  ['#zar-panel', '.zp-mod, .zp-liste .zp-ust', () => 'body.onizleme #zar-panel'],
   ['#os-pop', '.os-p-bas', null],
   ['.modal-kutu', '', null], ['.es-kutu', '', null], ['.el-kutu', '', null], ['.tp-kisi-kutu', '', null], ['.gr-kirp-kutu', '', null]
 ];

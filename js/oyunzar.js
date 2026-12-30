@@ -236,8 +236,9 @@ function ozEkPanelHTML(c) {
     sec.mark ? chip('mark', "Hunter's Mark 1d6", 'İşaretli hedefe silah isabetlerinde +1d6') : '',
     sec.smite ? chip('smiteEk', 'Hedef ölümsüz/iblis', 'İlahi Darbe +1d8') : '',
   ].filter(Boolean).join('');
-  const etkiler = [];
-  ['saldiri', 'kontrol'].forEach(tur => { const e = durumEtkisi(dz, tur, ''); if (e.dez.length && !e.av.length) etkiler.push((tur === 'saldiri' ? 'saldırı' : 'kontrol') + ': dezavantaj'); else if (e.av.length && !e.dez.length) etkiler.push((tur === 'saldiri' ? 'saldırı' : 'kontrol') + ': avantaj'); });
+  const etkiler = [], AD = { saldiri: 'saldırı', kontrol: 'yetenek ve beceri' }, V = { dez: [], av: [] };
+  ['saldiri', 'kontrol'].forEach(tur => { const e = durumEtkisi(dz, tur, ''); if (!!e.dez.length !== !!e.av.length) V[e.dez.length ? 'dez' : 'av'].push(AD[tur]); });
+  if (V.dez.length) etkiler.push(`${V.dez.join(', ')} zarların dezavantajlı`); if (V.av.length) etkiler.push(`${V.av.join(', ')} zarların avantajlı`);
   if (dz.durumlar.some(d => (DURUM_ZAR[d] || {}).oto)) etkiler.push('GÜÇ/ÇEV kurtarması: otomatik başarısız');
   if (dz.durumlar.includes('Kısıtlanmış')) etkiler.push('ÇEV kurtarması: dezavantaj');
   if (dz.k24 && dz.yorgunluk) etkiler.push(`d20 atışları −${dz.yorgunluk * 2}, hız −${dz.yorgunluk * 5} ft${dz.yorgunluk >= 6 ? ' · 6. seviye: ölüm' : ''}`);
@@ -248,7 +249,7 @@ function ozEkPanelHTML(c) {
     <div class="zp-durumlar">${dz.durumlar.map(d => `<span class="zp-chip aktif" title="${esc(DURUM_ACIKLAMA[d] || '')}">${esc(d)} <b data-oz-durum-sil="${esc(d)}" title="Kaldır">×</b></span>`).join('')}
       <select data-oz-durum-ekle><option value="">+ durum</option>${DURUMLAR.filter(d => !dz.durumlar.includes(d)).map(d => `<option>${d}</option>`).join('')}</select>
       <label>Yorgunluk <select data-oz-yorgunluk>${[0, 1, 2, 3, 4, 5, 6].map(n => `<option${dz.yorgunluk === n ? ' selected' : ''}>${n}</option>`).join('')}</select></label></div>
-    ${etkiler.length ? `<div class="zp-etki">Zarlara etkisi: ${esc(etkiler.join(' · '))}</div>` : ''}
+    ${etkiler.length ? `<div class="zp-etki">${esc(etkiler.join(' · ').replace(/^./, x => x.toLocaleUpperCase('tr')))}</div>` : ''}
     ${ekler ? `<div class="zp-durumlar">${ekler}</div>` : ''}
   </details>`;
 }
@@ -343,7 +344,7 @@ function ozHasarAt(gid) {
   const gi = document.querySelector(`[data-oz-hasar-ifade="${gid}"]`);
   if (gi && /\d*d\d+/.test(gi.value)) b.hasar = gi.value.trim().slice(0, 60);
   delete OZ.bekleyen[gid];
-  OZ.gecmis.forEach(x => { if (x.gid === gid && x.detay) x.detay = x.detay.replace(/<span class="zp-hasar-bekle"[^]*?<\/span><!--hs-->/, '<span class="zp-kullanildi">hasar atıldı ↓</span>'); });
+  OZ.gecmis.forEach(x => { if (x.gid === gid && x.detay) x.detay = x.detay.replace(/<span class="zp-hasar-bekle"[^]*?<\/span><!--hs-->/, '<span class="zp-kullanildi">hasar atıldı ↑</span>'); });
   const yeni = 'g' + (++OZ.sayac);
   OZ._firlat = !!b.firlat; let r; try { r = ozHasarHesapla(c, b.hasar, b.sald, b.finesse, b.kritik, yeni); } finally { OZ._firlat = false; }
   const g = { ad: b.ad + ' hasarı' + (b.hedef.length ? ' → ' + b.hedef.join(', ') : ''), gid: yeni, toplam: r.toplam, detay: r.detay, hasar: r.toplam, hedef: b.hedef, kaynak: gid, sinif: b.kritik ? 'nat20' : '' };
