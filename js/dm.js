@@ -860,8 +860,8 @@ function grupIni() {
 const savasBaslar = () => !dm.ini.liste.length || (dm.karakterler.length > 0 && !dm.ini.liste.some(x => x.kid));
 /* yaratıkları haritaya bekleyen olarak koyar; savaşı yalnızca ⚔ Savaşı başlat açar */
 function haritayaKoy(y, adet, cp) {
-  const B = bkListe(), ayni = dm.ini.liste.concat(B).filter(z => z.yad === y.ad).length;
-  for (let n = 1; n <= adet; n++) { const hp = cp ? cp() : y.hp; B.push({ ad: adet > 1 || ayni ? `${y.ad} ${ayni + n}` : y.ad, bonus: yIni(y), hp, maxhp: hp, zs: y.zs, not: '', yad: y.ad, durumlar: [] }); }
+  const B = bkListe();
+  for (const ad of bkYeniAd(y.ad, adet)) { const hp = cp ? cp() : y.hp; B.push({ ad, bonus: yIni(y), hp, maxhp: hp, zs: y.zs, not: '', yad: y.ad, durumlar: [] }); }
 }
 const koyBilgi = n => setTimeout(() => gaBilgi(`🗺 ${n} yaratık haritada bekliyor · ${savasBaslar() ? '⚔ Savaşı başlat ile savaş başlar' : 'soldaki ⚔ düğmesiyle savaşa girer'}`), 30);
 function savasBaslat() {
@@ -1008,11 +1008,10 @@ document.addEventListener('click', e => {
       const hpIf = document.getElementById('m-hp').value.trim();
       const zs = document.getElementById('m-zs').value;
       const adet = Math.max(1, Math.min(20, parseInt(document.getElementById('m-adet').value) || 1)), bekler = savasBaslar(); if (bekler) koyBilgi(adet);
-      const yy = yaratikBul(ad); const ayni = yy ? dm.ini.liste.filter(z => z.yad === yy.ad).length + (hrDm().bekleyen || []).filter(z => z.yad === yy.ad).length : 0;
-      for (let n = 1; n <= adet; n++) {
+      const yy = yaratikBul(ad);
+      for (const isim of bkYeniAd(ad, adet)) {
         const hpR = hpIf ? ifadeAt(hpIf) : null;
         const hp = hpR ? Math.max(1, hpR.toplam) : null;
-        const isim = adet > 1 || ayni ? `${ad} ${ayni + n}` : ad;
         const x = Object.assign({ ad: isim, bonus, hp, maxhp: hp, zs: zs === '' ? '' : +zs, not: '', durumlar: [] }, yy ? { yad: yy.ad } : {});
         if (bekler) bkListe().push(x); else dm.ini.liste.push(Object.assign(x, { deger: d20At(bonus, isim, 'İnisiyatif', 'normal') }));
       }

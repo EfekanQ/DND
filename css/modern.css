@@ -1089,3 +1089,9 @@ html .ic-seg.ic-turler button[aria-pressed="true"] { border-color: var(--y-vurgu
   .ki-sal { margin: 8px 0 0; font-size: 12.5px; } .ki-kart dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 12px 0 0; font-size: 13px; } .ki-kart dt { opacity: .7; } .ki-kart dd { margin: 0; } .ki-df { white-space: pre-line; font-size: 13px; }
   .ki-not { display: block; margin-top: 12px; font-size: 12px; } :root:root:root .zo-pen .ki-not textarea { display: block; width: 100%; margin-top: 4px; padding: 7px 10px; border-radius: 9px; border: 1px solid var(--y-cizgi2); background: var(--y-yuzey2); color: var(--y-yazi); font: 13px/1.4 var(--y-font); resize: vertical; } .ki-dug { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 }
+/* telefonda mekân türleri ve katlar alt satıra iner, hiçbiri ekran dışında kalmaz */
+@media screen and (max-width: 760px) {
+  .zn-sec.mk-tur { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); } .zn-sec.mk-tur button { font-size: 12px; line-height: 1.2; padding: 7px 2px; border-left: 0; } .zn-sec.mk-tur button span { display: block; margin: 0 0 3px; }
+  .zn-sec.zn-katsec { flex-wrap: wrap; } .zn-sec.zn-katsec button { flex: 1 0 auto; min-width: 58px; min-height: 36px; padding-inline: 8px; }
+  .zn-duzen > * { min-width: 0; }
+}

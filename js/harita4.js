@@ -352,9 +352,8 @@ function zoEkle(i) {
   const yeni = [];
   x.yaratik.forEach(({ yad, adet }) => {
     const y = yaratikBul(yad); if (!y) return;
-    const ayni = I.liste.filter(z => z.yad === y.ad).length + (H.bekleyen || []).filter(z => z.yad === y.ad).length; const bonus = yIni(y);
-    for (let n = 1; n <= adet; n++) {
-      const isim = `${y.ad} ${ayni + n}`;
+    const bonus = yIni(y);
+    for (const isim of bkYeniAd(y.ad, adet)) {
       I.liste.push({ ad: isim, deger: at(bonus), bonus, hp: y.hp, maxhp: y.hp, zs: y.zs, not: `Oda ${i}`, yad: y.ad, durumlar: [] }); if (x.tur === 'son' && typeof efsBilgi === 'function' && efsBilgi(I.liste[I.liste.length - 1])) I.liste[I.liste.length - 1].inde = true;
       yeni.push(isim);
       const b = hrYaratikBoy(y.ad);

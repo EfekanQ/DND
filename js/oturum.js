@@ -614,14 +614,21 @@ function bkBeklet(adlar) {
 }
 /* savaşı kapatır: haritada ayakta kalan yaratıklar yerinde beklemeye geçer, yenilenler kalkar; kalanların sayısını verir */
 function bkSavasSonu() {
-  const kalan = dm.ini.liste.filter(x => bkAyakta(x) && bkYeri(x.ad)); dm.ini = { liste: [], sira: 0, tur: 1, sureler: [] }; dm.karsSekme = '';
-  kalan.forEach(x => { const H = bkYeri(x.ad); ['deger', 'geriCekil', 'efsE'].forEach(a => { delete x[a]; }); H.bekleyen = (Array.isArray(H.bekleyen) ? H.bekleyen : []).filter(b => b.ad !== x.ad).concat(x); });
+  (dm.ini.sureler || []).forEach(s => { const h = hedefCoz(s.hedef); if (h) hedefDurum(h, s.durum, false); }); // süreyi sayacak tur kalmadı
+  const L = dm.ini.liste.filter(x => bkAyakta(x)).map(x => [x, bkYeri(x)]).filter(q => q[1]), kalan = L.map(q => q[0]), dusen = dm.ini.liste.filter(x => !x.kid && !x.esId && !bkAyakta(x)).map(x => [x, bkYeri(x)]);
+  dusen.forEach(([x, H]) => { if (H) delete H.konum[x.ad]; }); dm.ini = { liste: [], sira: 0, tur: 1, sureler: [] }; dm.karsSekme = '';
+  L.forEach(([x, H]) => { (x.buyuDurum || []).forEach(z => { x.durumlar = (x.durumlar || []).filter(d => d !== z.d); }); ['deger', 'geriCekil', 'efsE', 'buyuDurum', 'kat'].forEach(a => { delete x[a]; }); H.bekleyen = (Array.isArray(H.bekleyen) ? H.bekleyen : []).filter(b => b.ad !== x.ad).concat(x); });
   if (kalan.length) kayitEkle({ kim: 'DM', ne: `⏸ Savaş bitti, ${kalan.length} yaratık haritada kaldı`, detay: kalan.map(x => x.ad).join(', '), toplam: '⏸', dmOzel: true });
   return kalan.length;
 }
 const bkAyakta = x => !x.kid && !x.esId && !(x.maxhp && (x.hp ?? x.maxhp) <= 0);
-/* jetonun durduğu harita: önce açık olan, yoksa öteki sahneler */
-function bkYeri(ad) { const L = [hrDm(), ...(typeof shListe === 'function' ? shListe().map(s => s.h) : [])]; return L.find(h => h && h.konum && h.konum[ad]) || null; }
+/* yaratığın durduğu harita: önce bulunduğu kat, sonra açık olan, yoksa öteki sahneler */
+function bkYeri(x) { const S = shListe().filter(s => s.id !== dm.sahneAktif), k = x.kat && S.find(s => s.id === x.kat); return [k && k.h, hrDm(), ...S.map(s => s.h)].find(h => h && h.konum && h.konum[x.ad]) || null; }
+/* yeni yaratıklara boş ad: savaşta ya da herhangi bir haritada duranlarla çakışmaz */
+function bkYeniAd(kok, adet) {
+  const D = new Set(dm.ini.liste.concat(bkListe(), ...shListe().filter(s => s.id !== dm.sahneAktif).map(s => (s.h && s.h.bekleyen) || [])).map(x => x.ad)), L = []; if (adet === 1 && !D.has(kok) && !D.has(kok + ' 1')) return [kok];
+  for (let n = D.has(kok) ? 2 : 1; L.length < adet; n++) if (!D.has(`${kok} ${n}`)) L.push(`${kok} ${n}`); return L;
+}
 /* bekleyenleri savaşa sok: sessizce inisiyatif atılır, sıra korunur */
 function bkSok(adlar) {
   const I = dm.ini; const B = bkListe(); const sirada = I.liste[I.sira]; const giren = [];

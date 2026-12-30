@@ -181,7 +181,7 @@ function svsBolum() {
   return `<h4>Tecrübe puanı</h4>${SVS.L.length ? `<p class="bilgi">Yenilenler işaretli. Kaçan ya da teslim olanı da sayabilirsiniz.</p><ul class="svs-l">${SVS.L.map((z, i) => `<li><label><input type="checkbox" data-svs-c="${i}"${z.say ? ' checked' : ''}> ${esc(z.ad)}</label><small>${z.olu ? 'yenildi' : 'ayakta'} · ${z.xp} TP</small></li>`).join('')}</ul><p id="svs-tp">${svsTpYazi()}</p>` : ''}
     <div class="svs-alt"><button type="button" class="dugme ana" data-svs="tp"${SVS.verildi || !dm.karakterler.length ? ' disabled' : ''}>${SVS.verildi ? '✓ TP verildi' : "⭐ TP'yi dağıt"}</button>
       <span><select data-svs-tip aria-label="Ganimet türü"><option value="bireysel"${SVS.tip === 'bireysel' ? ' selected' : ''}>Üstlerinden çıkan</option><option value="istif"${SVS.tip === 'istif' ? ' selected' : ''}>Hazine istifi</option></select> <button type="button" class="dugme" data-svs="ganimet">💰 Ganimet üret ve dağıt</button></span>
-      ${dm.ini.liste.length ? '<button type="button" class="dugme" data-svs="kapat">🧹 Savaşı kapat</button>' : ''}</div>${(n => (n ? `<p class="bilgi">Kapatınca ayakta kalan ${n} yaratık haritada ⏸ beklemede durur; yenilenler kalkar.</p>` : ''))(dm.ini.liste.filter(x => bkAyakta(x) && bkYeri(x.ad)).length)}`;
+      ${dm.ini.liste.length ? '<button type="button" class="dugme" data-svs="kapat">🧹 Savaşı kapat</button>' : ''}</div>${(n => (n ? `<p class="bilgi">Kapatınca ayakta kalan ${n} yaratık haritada ⏸ beklemede durur; yenilenler kalkar.</p>` : ''))(dm.ini.liste.filter(x => bkAyakta(x) && bkYeri(x)).length)}`;
 }
 if (E5_DM) {
   const _so7 = savasOzeti;
