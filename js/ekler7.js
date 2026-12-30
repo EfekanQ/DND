@@ -192,9 +192,10 @@ if (E5_DM) {
   };
   const yaz = () => { const el = document.querySelector('#modal .svs'); if (el) el.innerHTML = svsBolum(); };
   document.addEventListener('change', e => { const t = e.target; if (!t.dataset) return; if (t.dataset.svsC !== undefined) { SVS.L[+t.dataset.svsC].say = t.checked; const p = document.getElementById('svs-tp'); if (p) p.innerHTML = svsTpYazi(); } else if (t.dataset.svsTip !== undefined) SVS.tip = t.value; });
+  const kapat = () => { dm.ini = { liste: [], sira: 0, tur: 1, sureler: [] }; dm.karsSekme = ''; document.getElementById('modal').hidden = true; dmKaydet(); ciz(); };
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-svs]'); if (!b) return; const a = b.dataset.svs;
-    if (a === 'ac') { const h = savasOzeti(); if (h) e7Modal(h); else alert('İnisiyatif listesinde yaratık yok.'); return; }
+    if (a === 'ac') { const h = savasOzeti(); if (h) e7Modal(h); else if (confirm('Savaş kapatılsın mı? Oyuncular haritada yerinde kalır.')) kapat(); /* sırada yaratık yok: özetlenecek bir şey de yok */ return; }
     if (a === 'tp') {
       const t = svsToplam(); if (!t) { alert('TP verecek işaretli yaratık yok.'); return; } const n = dm.kayit[0];
       tpVer(t, 'bolustur', 'Savaş: ' + SVS.L.filter(z => z.say).map(z => z.ad).join(', ')); if (dm.kayit[0] === n) return;
@@ -207,7 +208,7 @@ if (E5_DM) {
       else { const I = S.filter(z => !/(^|\s)(canavar|hayvan)$/.test(z.tur.split('(')[0].trim())); if (!I.length) { alert('İşaretli yaratıklar vahşi hayvan; üstlerinden ganimet çıkmaz. İsterseniz "Hazine istifi" seçin.'); return; } I.slice(0, 40).forEach(z => topla(ganimetUret(bant(z.kd), 'bireysel'))); }
       gnAc({ para, esyalar, kaynak: 'savaş ganimeti' }); return;
     }
-    if (a === 'kapat') { if (!SVS.verildi && svsToplam() && dm.karakterler.length && !confirm('TP henüz dağıtılmadı. Savaş yine de kapatılsın mı?')) return; dm.ini = { liste: [], sira: 0, tur: 1, sureler: [] }; dm.karsSekme = ''; document.getElementById('modal').hidden = true; dmKaydet(); ciz(); }
+    if (a === 'kapat') { if (!SVS.verildi && svsToplam() && dm.karakterler.length && !confirm('TP henüz dağıtılmadı. Savaş yine de kapatılsın mı?')) return; kapat(); }
   });
 
   /* ======================= 5) aynı türe tek inisiyatif ======================= */
@@ -238,7 +239,7 @@ if (E5_DM) {
   masaHTML = function () {
     let h = _mh7.apply(this, arguments); if (!dm.ini.liste.length) return h;
     if (dm.tekIni) h = h.replace(/<ol class="masa-ini">[\s\S]*?<\/ol>/, m => giGrupla(m));
-    const son = dm.ini.liste.some(x => !x.kid) ? '<button type="button" class="dugme kucuk" data-svs="ac" title="Özet, TP dağıtma ve ganimet">🏁 Savaşı bitir</button> ' : '';
+    const son = `<button type="button" class="dugme kucuk" data-svs="ac" title="${dm.ini.liste.some(x => !x.kid) ? 'Özet, TP dağıtma ve ganimet' : 'Sırayı boşaltır, savaş kapanır'}">🏁 Savaşı bitir</button> `;
     return h.replace('<div class="masa-alt">', `<div class="masa-alt">${son}<label class="gi-sec" title="Aynı türden yaratıklar tek inisiyatifte, art arda oynar ve listede tek satır olur"><input type="checkbox" data-gi-c${dm.tekIni ? ' checked' : ''}> Aynı türe tek inisiyatif</label> `);
   };
   document.addEventListener('change', e => { if (!e.target.dataset || e.target.dataset.giC === undefined) return; dm.tekIni = e.target.checked; const s = dm.ini.liste[dm.ini.sira]; dm.ini.liste.forEach(x => { delete x.gi; }); iniSirala(); if (s) dm.ini.sira = Math.max(0, dm.ini.liste.indexOf(s)); dmKaydet(); ciz(); });

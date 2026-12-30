@@ -424,7 +424,7 @@ function iniHTML() {
     ${!dm._spGizle ? `<section class="dm-arac sp">${siradakiPanel()}</section>` : ''}
     <div class="ks-tablo"><table class="ini-tablo"><thead><tr><th></th><th>İnis.</th><th>Ad</th><th>ZS</th><th>CP</th><th>Hasar</th><th>Not</th><th></th></tr></thead><tbody>${satirlar}</tbody></table></div>
     ${npc}
-    <div class="ks-son">${L.some(x => !x.kid) ? '<button type="button" class="dugme" data-svs="ac" title="Özet, TP dağıtma ve ganimet">🏁 Savaşı bitir</button> <small>Özet, TP ve ganimet açılır.</small>' : '<button class="dugme" data-eylem="iniTemizle">Listeyi boşalt</button>'}</div>
+    <div class="ks-son">${L.some(x => !x.kid) ? '<button type="button" class="dugme" data-svs="ac" title="Özet, TP dağıtma ve ganimet">🏁 Savaşı bitir</button> <small>Özet, TP ve ganimet açılır.</small>' : '<button type="button" class="dugme" data-svs="ac" title="Sırayı boşaltır, savaş kapanır">🏁 Savaşı bitir</button>'}</div>
     <details class="ks-kat" data-katlanir="savasAyar"${(dm.katlar || {}).savasAyar ? ' open' : ''}><summary>⚙ Diğer</summary>
       <p><label class="es-sec" title="Çevrimiçi oyuncular: sırası gelmeden, eylemi/bonusu/hareketi bitince saldırı, büyü ve yürüme engellenir"><input type="checkbox" data-es-ayar="turKurali"${dm.turKurali !== false ? ' checked' : ''}> Tur kuralları (sırası gelmeyen oyuncu saldıramaz, yürüyemez)</label></p>
       ${n ? '<p><button class="dugme kucuk" data-eylem="grupIni">⚔ Oyuncuların inisiyatifini yeniden at</button></p>' : ''}
