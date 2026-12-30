@@ -517,16 +517,19 @@ function ozBuyuAc(ad) {
   const s = hesapla(c.ch);
   const yuvalar = ozYuvalar(c.ch, s, bb.seviye);
   const bos = yuvalar.filter(y => y.kul < y.max);
-  const secenek = bos.map(y => `<button type="button" class="dugme" data-oz-yuva="${y.yol}" data-oz-sv="${y.seviye}" data-oz-buyu="${esc(ad)}">${esc(y.ad)} <small>(${y.max - y.kul}/${y.max} kaldı)</small></button>`);
-  if (bb.ritual) secenek.push(`<button type="button" class="dugme" data-oz-yuva="ritual" data-oz-sv="${bb.seviye}" data-oz-buyu="${esc(ad)}">Ritüel olarak (+10 dakika, yuva harcamaz)</button>`);
-  secenek.push(`<button type="button" class="dugme" data-oz-yuva="serbest" data-oz-sv="${bb.seviye}" data-oz-buyu="${esc(ad)}" title="Irk büyüsü, eşya veya özellikle yapılan büyüler için">Yuva harcamadan (özellik / eşya)</button>`);
+  /* her yuva bir satır: adı, kalan hakları mor nokta, bu yuvayla atılacak hasar; yeten en küçük boş yuva öne çıkar */
+  const onerilen = bos.reduce((a, y) => (!a || y.seviye < a.seviye ? y : a), null), zar = y => ozBuyuEtki(ad, y.seviye).zar || '', fark = new Set(yuvalar.map(zar)).size > 1;
+  const satir = y => `<b>${esc(y.ad)}</b><span class="sv-yuva" aria-hidden="true">${Array.from({ length: y.max }, (_, i) => `<i class="${i < y.max - y.kul ? 'dolu' : ''}"></i>`).join('')}</span> <small>(${Math.max(0, y.max - y.kul)}/${y.max} kaldı)</small>${fark && zar(y) ? `<em>${esc(zar(y))}</em>` : ''}`;
+  const secenek = yuvalar.map(y => (bos.includes(y) ? `<button type="button" class="dugme oz-yv${y === onerilen ? ' ana' : ''}" data-oz-yuva="${y.yol}" data-oz-sv="${y.seviye}" data-oz-buyu="${esc(ad)}">${satir(y)}</button>` : `<div class="oz-yv bitti" title="Bu yuvaların bitti">${satir(y)}</div>`));
+  if (bb.ritual) secenek.push(`<button type="button" class="dugme oz-yv-ek" data-oz-yuva="ritual" data-oz-sv="${bb.seviye}" data-oz-buyu="${esc(ad)}">Ritüel olarak (+10 dakika, yuva harcamaz)</button>`);
+  secenek.push(`<button type="button" class="dugme oz-yv-ek" data-oz-yuva="serbest" data-oz-sv="${bb.seviye}" data-oz-buyu="${esc(ad)}" title="Irk büyüsü, eşya veya özellikle yapılan büyüler için">Yuva harcamadan (özellik / eşya)</button>`);
   const o = c.ch.oyun || {};
   document.getElementById('modal-icerik').innerHTML = `<h3>⚡ ${esc(ad)}</h3><p class="modal-alt">${bb.seviye}. seviye · ${OKUL_AD[bb.okul]}${bb.kons ? ' · konsantrasyon' : ''}${bb.ritual ? ' · ritüel' : ''}</p>
     ${bb.kons && o.kons ? `<p class="oz-uyari">Şu an <b>${esc(o.kons)}</b> için konsantre oluyorsunuz; bu büyü onu bitirir.</p>` : ''}
     ${bos.length ? '' : '<p class="oz-uyari">Bu büyü için boş yuva kalmadı.</p>'}
     ${ozHedefSec()}
-    <p>Hangi yuvayla yapılsın? Yüksek seviyeli yuva büyüyü güçlendirebilir (açıklamadaki "yüksek seviyede" kısmına bakın).</p>
-    <div class="oz-secenek">${secenek.join('')}</div>`;
+    <p class="oz-yv-soru">Hangi yuvayla? <small>${yuvalar.length > 1 ? 'Büyük yuva kimi büyüyü güçlendirir.' : ''}</small></p>
+    <div class="oz-secenek oz-yuvalar">${secenek.join('')}</div>`;
   document.getElementById('modal').hidden = false;
 }
 function ozBuyuYap(ad, yol, sv) {

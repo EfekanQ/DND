@@ -12,7 +12,7 @@ const TUR_BOLUM = [
   ]],
   ['👥', 'Grubu yönetmek', [
     { b: 'Oyuncu eklemek', m: 'Çevrimiçi oynarken bir şey yapmanız gerekmez. İnternetsiz oynuyorsanız oyuncunun verdiği dosyayı ya da bu tarayıcıda kayıtlı bir karakteri buradan ekleyin.', s: 'grup', h: ['.dm-arac > .acilir:first-child > summary', '.sd-basla'] },
-    { b: 'Oyuncu kartı', m: 'Her oyuncunun bir kartı olur. Miktarı yazıp <b>Hasar</b> ya da <b>İyileş</b> deyin. <b>＋ Durum</b> ile Zehirlenmiş, Yerde gibi durumları verin. Büyü yuvaları, ilham ve yalnızca sizin gördüğünüz not da karttadır; karakter sayfası ve dinlenme sağ üstündeki <b>⋯</b> menüsündedir.', s: 'grup', h: ['.dm-kart', '.sd-basla'], bos: 'Henüz oyuncu yok; ilk oyuncu gelince kartı burada açılır.' },
+    { b: 'Oyuncu kartı', m: 'Her oyuncunun bir kartı olur. Miktarı yazıp <b>Hasar</b> ya da <b>İyileş</b> deyin. <b>＋ Durum</b> ile Zehirlenmiş, Yerde gibi durumları verin. İsmin çevresindeki halka canı gösterir. <b>Ayrıntılar</b>ı açınca büyü yuvaları, zarlar ve yalnızca sizin gördüğünüz not çıkar; karakter sayfası ve dinlenme sağ üstündeki <b>⋯</b> menüsündedir.', s: 'grup', h: ['.dm-kart', '.sd-basla'], bos: 'Henüz oyuncu yok; ilk oyuncu gelince kartı burada açılır.' },
     { b: 'Herkese birden', m: '<b>🎲 Zar iste</b> ile zarı oyunculardan isteyin, <b>🌙 Dinlenme</b> ile herkese kısa ya da uzun dinlenme verin. Bütün grubun zarını siz atacaksanız <b>⋯</b> menüsüne bakın.', s: 'grup', h: ['.dm-arac', '.sd-basla'], bos: 'Bu düğmeler ilk oyuncu gelince görünür.' }
   ]],
   ['🗺', 'Haritayı hazırlamak', [

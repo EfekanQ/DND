@@ -96,9 +96,17 @@ function kartHTML(k) {
   const beceri = TUM_BECERILER.slice().sort((a, c) => BECERILER[a].ad.localeCompare(BECERILER[c].ad, 'tr')).map(bk => `<button class="dm-zar${s.beceri[bk].uzman ? ' uzman' : ''}" data-eylem="zarBeceri" data-id="${k.id}" data-b="${bk}">${BECERILER[bk].ad} <b>${isaret(s.beceri[bk].bonus)}</b></button>`).join('');
   const saldiri = s.saldirilar.map((a, i) => `<button class="dm-zar" data-eylem="zarSaldiri" data-id="${k.id}" data-i="${i}" title="${esc(a.not)}">${esc(a.ad)} <b>${a.atak !== null && a.atak !== undefined ? isaret(a.atak) : esc(a.kz)}</b> · ${esc(a.hasar)}</button>`).join('');
   const kat = a => (dm.katlar || {})[a] ? ' open' : '', dugme = d => `<button class="dm-durum${durumlar.includes(d) ? ' aktif' : ''}" data-eylem="durum" data-id="${k.id}" data-d="${d}" title="${esc(((K24(k.ch) ? DURUM_ACIKLAMA24 : YARATIK_SURUM.metin14)[d]) || DURUM_ACIKLAMA[d])}">${d}</button>`;
+  /* üstte can halkası, ZS ve durumlar; kalanı "Ayrıntılar"da (açık kaldığı kart başına hatırlanır) */
+  const yorgun = kDurum(k).yorgunluk || 0, yorH = `<label class="dm-durum-sec">Yorgunluk <select data-yorgunluk="${k.id}">${[0, 1, 2, 3, 4, 5, 6].map(n => `<option${yorgun === n ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`;
+  const konsH = b ? `<button class="dm-durum kons${k.kons ? ' aktif' : ''}" data-eylem="kons" data-id="${k.id}" title="Konsantrasyon gerektiren bir büyü sürdürüyor">◎ Konsantrasyon</button>` : '';
+  const yk0 = o.yuva || {}, yuvaT = b && !b.sadeceIrk ? (b.yuvalar || []).reduce((x, n) => x + n, 0) + (b.pakt ? b.pakt.adet : 0) : 0, yuvaK = yuvaT ? (b.yuvalar || []).reduce((x, n, i) => x + Math.min(n, yk0[i + 1] || 0), 0) + (b.pakt ? Math.min(b.pakt.adet, o.pakt || 0) : 0) : 0;
+  const ozet = [yuvaT ? `yuva ${yuvaT - yuvaK}/${yuvaT}` : '', kaynakH ? 'kaynaklar' : '', 'zarlar', 'not'].filter(Boolean).join(' · ');
   return `<article class="dm-kart${hp === 0 ? ' dusmus' : ''}">
     <header class="dm-kart-ust">
-      ${typeof portreHTML === 'function' ? portreHTML(ch) : ''}<div class="dm-kart-ad"><h3>${esc(ch.ad || 'İsimsiz')}</h3><div class="dm-alt">${esc(s.alt.ad || s.irk.ad)} ${esc(sinifYazi(s))}${ch.oyuncu ? ' · <i>' + esc(ch.oyuncu) + '</i>' : ''}${kuralUyar(ch) ? '' : ` <span class="dm-rozet uymaz" title="${esc(kuralHataMetni(ch, dmKural()))}">⚠ ${kuralAdi(K24(ch) ? '2024' : '2014')} karakteri</span>`}</div></div>
+      <span class="dk-halka" style="--o:${oran}%;--r:${renk}" aria-hidden="true">${typeof portreHTML === 'function' ? portreHTML(ch) : ''}</span>
+      <div class="dm-kart-ad"><h3>${esc(ch.ad || 'İsimsiz')}</h3><div class="dm-alt">${esc(s.alt.ad || s.irk.ad)} ${esc(sinifYazi(s))}${ch.oyuncu ? ' · <i>' + esc(ch.oyuncu) + '</i>' : ''}${kuralUyar(ch) ? '' : ` <span class="dm-rozet uymaz" title="${esc(kuralHataMetni(ch, dmKural()))}">⚠ ${kuralAdi(K24(ch) ? '2024' : '2014')} karakteri</span>`}${s.seviyeAtlayabilir ? ' <span class="dm-rozet" title="Oyuncu Karakter Oluşturucu\'da \'Seviye atla\' ile yükseltir, çevrimiçiyse yeni hâli kendiliğinden gelir.">⬆ Seviye atlayabilir</span>' : ''}</div>
+        <div class="dk-can"><b title="Can puanı"><small>CP</small> ${hp}<small> / ${s.hp}</small></b>${gec ? `<em>+${gec} geçici</em>` : ''}<span title="Zırh Sınıfı">🛡 ZS <b>${s.zs}</b></span><span title="Pasif Algı">👁 <b>${s.pasifAlgi}</b></span>
+          <button class="dm-ilham${o.ilham ? ' var' : ''}" data-eylem="ilham" data-id="${k.id}" aria-pressed="${!!o.ilham}" title="${o.ilham ? 'İlhamı var: oyuncu bir d20 atışını yeniden atabilir. Tıkla: ilhamı geri al' : 'Tıkla: bu oyuncuya ilham ver (iyi rol yapma, akıllıca hamle...)'}">${o.ilham ? '★' : '☆'} İlham</button></div></div>
       <div class="dm-kart-dugmeler">
         <details class="acilir uc-nokta sagda"><summary class="dugme kucuk" title="Sayfa, dinlenme, dosya…" aria-label="${esc(ch.ad || 'Oyuncu')} için diğer işlemler">⋯</summary><div class="acilir-ic">
           <button type="button" data-eylem="sayfa" data-id="${k.id}">📄 Karakter sayfasını aç</button>
@@ -108,19 +116,8 @@ function kartHTML(k) {
           <button type="button" data-eylem="kaldir" data-id="${k.id}">✕ Panelden kaldır</button></div></details>
       </div>
     </header>
-    <div class="dm-tp">TP <b>${xp}</b>${s.sonrakiTP ? ` / ${s.sonrakiTP}` : ''}${s.seviyeAtlayabilir ? ' <span class="dm-rozet" title="Oyuncu Karakter Oluşturucu\'da \'Seviye atla\' ile yükseltir, çevrimiçiyse yeni hâli kendiliğinden gelir.">⬆ Seviye atlayabilir</span>' : ''}</div>
-    <div class="dm-istat">
-      <div class="dm-kutu zs"><small>ZS</small><b>${s.zs}</b></div>
-      <div class="dm-kutu"><small>İnisiyatif</small><b>${isaret(s.inisiyatif)}</b></div>
-      <div class="dm-kutu"><small>Hız</small><b>${s.hiz}${s.ucma ? ` · 🪽${s.ucma}` : ''}</b></div>
-      <button class="dm-kutu dm-ilham${o.ilham ? ' var' : ''}" data-eylem="ilham" data-id="${k.id}" title="${o.ilham ? 'İlhamı var: oyuncu bir d20 atışını yeniden atabilir. Tıkla: ilhamı geri al' : 'Tıkla: bu oyuncuya ilham ver (iyi rol yapma, akıllıca hamle...)'}"><small>İlham</small><b>${o.ilham ? '★' : '☆'}</b></button>
-      <div class="dm-kutu"><small>Pasif Algı</small><b>${s.pasifAlgi}</b></div>
-      <div class="dm-kutu"><small>P. Sezgi</small><b>${s.pasifSezgi}</b></div>
-      <div class="dm-kutu"><small>P. Araştırma</small><b>${s.pasifAras}</b></div>
-    </div>
     <div class="dm-hp">
-      <div class="dm-hp-bar"><div style="width:${oran}%;background:${renk}"></div><span>CP ${hp} / ${s.hp}${gec ? ` · +${gec} geçici` : ''}</span></div>
-      <div class="dm-hp-kontrol"><input type="number" min="0" data-miktar="${k.id}" placeholder="miktar">
+      <div class="dm-hp-kontrol"><input type="number" min="0" data-miktar="${k.id}" placeholder="miktar" aria-label="Miktar">
         <button class="dugme kucuk kirmizi" data-eylem="hasar" data-id="${k.id}">− Hasar</button>
         <button class="dugme kucuk yesil" data-eylem="iyiles" data-id="${k.id}">+ İyileş</button>
         <button class="dugme kucuk" data-eylem="gecici" data-id="${k.id}">Geçici CP</button></div>
@@ -128,11 +125,18 @@ function kartHTML(k) {
         Başarısızlık: ${[0, 1, 2].map(i => `<span class="dm-daire kirmizi${i < (o.olumF || 0) ? ' dolu' : ''}" data-eylem="olum" data-id="${k.id}" data-t="olumF" data-i="${i}"></span>`).join('')}
         <button class="dugme kucuk" data-eylem="zarOlum" data-id="${k.id}">🎲 Ölüm kurtarması</button></div>` : ''}
     </div>
-    <div class="dm-durumlar">${DURUMLAR.filter(d => durumlar.includes(d)).map(dugme).join('')}
-      <details class="dm-durum-ek" data-katlanir="gd${k.id}"${kat('gd' + k.id)}><summary>＋ Durum</summary><div>${DURUMLAR.filter(d => !durumlar.includes(d)).map(dugme).join('')}</div></details>
-      <label class="dm-durum-sec">Yorgunluk <select data-yorgunluk="${k.id}">${[0, 1, 2, 3, 4, 5, 6].map(n => `<option${(kDurum(k).yorgunluk || 0) === n ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
-      ${b ? `<button class="dm-durum kons${k.kons ? ' aktif' : ''}" data-eylem="kons" data-id="${k.id}" title="Konsantrasyon gerektiren bir büyü sürdürüyor">◎ Konsantrasyon</button>` : ''}</div>
-    ${b ? `<div class="dm-buyu"><div>Büyü KZ <b>${b.dc}</b> · Saldırı <b>${isaret(b.atak)}</b>${k.kons ? ` · <button class="dm-zar" data-eylem="zarKons" data-id="${k.id}">🎲 Konsantrasyon (DAY ${isaret(s.kurtarma.CON)})</button>` : ''}</div>${yuvalar}</div>` : ''}
+    <div class="dm-durumlar">${DURUMLAR.filter(d => durumlar.includes(d)).map(dugme).join('')}${yorgun ? yorH : ''}${k.kons ? konsH + `<button class="dm-durum" data-eylem="zarKons" data-id="${k.id}" title="Hasar alınca konsantrasyon kurtarması">🎲 DAY ${isaret(s.kurtarma.CON)}</button>` : ''}
+      <details class="dm-durum-ek" data-katlanir="gd${k.id}"${kat('gd' + k.id)}><summary>＋ Durum</summary><div>${DURUMLAR.filter(d => !durumlar.includes(d)).map(dugme).join('')}${k.kons ? '' : konsH}${yorgun ? '' : yorH}</div></details></div>
+    ${k.dmNot && !(dm.katlar || {})['ga' + k.id] ? `<div class="dk-not" title="DM notun (Ayrıntılar'da düzenlenir)">📝 ${esc(k.dmNot)}</div>` : ''}
+    <details class="dk-ayr" data-katlanir="ga${k.id}"${kat('ga' + k.id)}><summary>Ayrıntılar <small>${ozet}</small></summary><div class="dk-ic">
+    <div class="dm-istat">
+      <div class="dm-kutu"><small>İnisiyatif</small><b>${isaret(s.inisiyatif)}</b></div>
+      <div class="dm-kutu"><small>Hız</small><b>${s.hiz}${s.ucma ? ` · 🪽${s.ucma}` : ''}</b></div>
+      <div class="dm-kutu"><small>P. Sezgi</small><b>${s.pasifSezgi}</b></div>
+      <div class="dm-kutu"><small>P. Araştırma</small><b>${s.pasifAras}</b></div>
+      <div class="dm-kutu"><small>TP${s.sonrakiTP ? ' / ' + s.sonrakiTP : ''}</small><b>${xp}</b></div>
+    </div>
+    ${b ? `<div class="dm-buyu"><div>Büyü KZ <b>${b.dc}</b> · Saldırı <b>${isaret(b.atak)}</b></div>${yuvalar}</div>` : ''}
     ${kaynakH ? `<div class="dm-buyu dm-kaynaklar"><div><b>Sınıf kaynakları</b> <small>(☕ kısa, 🌙 uzun dinlenmede yenilenir)</small></div>${kaynakH}</div>` : ''}
     <details class="dm-zarlar" data-katlanir="gz${k.id}"${kat('gz' + k.id)}><summary>Zarlar</summary>
       <div class="dm-grup"><span>Kurtarma</span>${kurtarma}</div>
@@ -141,6 +145,7 @@ function kartHTML(k) {
     </details>
     <details class="dm-zarlar" data-katlanir="gb${k.id}"${kat('gb' + k.id)}><summary>Beceriler</summary><div class="dm-grup">${beceri}</div></details>
     <textarea class="dm-not" data-not="${k.id}" rows="2" placeholder="DM notu (yalnızca bu panelde)">${esc(k.dmNot || '')}</textarea>
+    </div></details>
   </article>`;
 }
 

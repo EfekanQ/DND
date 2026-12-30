@@ -165,15 +165,15 @@ function svBolumler(c, s, B) {
   const grup = (ad, ic, ek2 = '') => (ic ? `<section class="sv-grup"${ek2}><div class="sv-baslik">${ad}</div>${ic}</section>` : '');
   const M = [{ id: 'saldiri', ad: '⚔ Saldırı', ic: grup('Saldırılar', svSilahKaro(sald)) }, { id: 'buyu', ad: '✨ Büyü', ic: SV_.map(x => grup(x.t, x.ic, ` data-sv="${x.i}"${x.i === SV.sv ? '' : ' hidden'}`)).join('') },
     { id: 'yetenek', ad: '⭐ Yetenek', ic: grup('Sınıf yetenekleri', svKaro(B.sinif)) + grup('Hünerler', svKaro(B.huner)) }, { id: 'esya', ad: '🎒 Eşya', ic: grup('Eşyalar', B.esya) }, { id: 'eylem', ad: '🏃 Eylem', ic: grup('Eylemler', B.eylem) }].filter(m => m.ic);
-  if (SV.sek !== 'fav' && !M.some(m => m.id === SV.sek)) SV.sek = M[0].id;
-  const sek = m => `<button type="button" class="sv-sek" data-sv-sek="${m.id}" aria-pressed="${m.id === SV.sek}">${m.ad}</button>`;
-  return { sek: M.map(sek).join('') + sek({ id: 'fav', ad: '★ Favori' }) + (SV_.length ? `<span class="sv-svler">${SV_.map(x => `<button type="button" class="sv-sv${x.c}" data-sv-sv="${x.i}" aria-pressed="${x.i === SV.sv}" title="${esc(x.t)}">${x.ad}${x.alt}</button>`).join('')}${pakt.map(y => `<span class="sv-pakt" title="${esc(y.ad)}: ${y.max - y.kul}/${y.max} kaldı">Pakt ${y.seviye}. sv ${nokta(y.max, y.kul)}</span>`).join('')}</span>` : ''),
+  const dar = !svGenis(), o = c.ch.oyun || {}, iz = (o.durumlar || []).length + (o.etkiler || []).length; if (SV.sek !== 'fav' && !(dar && SV.sek === 'zar') && !M.some(m => m.id === SV.sek)) SV.sek = M[0].id;
+  const sek = m => `<button type="button" class="sv-sek" data-sv-sek="${m.id}" aria-pressed="${m.id === SV.sek}"${m.t ? ` title="${m.t}"` : ''}><i>${m.ad.split(' ')[0]}</i> ${m.ad.split(' ')[1]}${m.n ? `<b>${m.n}</b>` : ''}</button>`;
+  return { sek: M.map(sek).join('') + sek({ id: 'fav', ad: '★ Favori' }) + (dar ? sek({ id: 'zar', ad: '🎲 Zar', n: iz, t: 'Durumlar, siper, serbest zar ve eski zarlar' + (iz ? ` · üzerinde ${iz} durum ya da etki var` : '') }) : '') + (SV_.length ? `<span class="sv-svler">${SV_.map(x => `<button type="button" class="sv-sv${x.c}" data-sv-sv="${x.i}" aria-pressed="${x.i === SV.sv}" title="${esc(x.t)}">${x.ad}${x.alt}</button>`).join('')}${pakt.map(y => `<span class="sv-pakt" title="${esc(y.ad)}: ${y.max - y.kul}/${y.max} kaldı">Pakt ${y.seviye}. sv ${nokta(y.max, y.kul)}</span>`).join('')}</span>` : ''),
     ic: M.map(m => `<div class="sv-bolum" data-m="${m.id}"${m.id === SV.sek ? '' : ' hidden'}>${m.ic}</div>`).join('') };
 }
-const svBarBoy = () => { const b = document.getElementById('savas-bar'); if (b) document.documentElement.style.setProperty('--sv-bar-h', b.offsetHeight + 'px'); svGrupYanKonum(); };
+const svBarBoy = () => { const b = document.getElementById('savas-bar'); if (b) document.documentElement.style.setProperty('--sv-bar-h', (svGenis() ? b.offsetHeight : 0) + 'px'); svGrupYanKonum(); };
 /* bölüm ya da büyü seviyesi değişir; çubuk yeniden çizilmez */
 function svSekAc(k, sv) {
-  const bar = document.getElementById('savas-bar'); if (!bar) return; if (sv !== undefined) SV.sv = sv; if (k !== SV.sek && SV.duzen) { SV.duzen = false; SV.sek = k; svCiz(); return; } SV.sek = k; bar.dataset.sek = k;
+  const bar = document.getElementById('savas-bar'); if (!bar) return; if (sv !== undefined) SV.sv = sv; if (k !== SV.sek && SV.duzen) { SV.duzen = false; SV.sek = k; svCiz(); return; } SV.sek = k; bar.dataset.sek = k; svYer();
   bar.querySelectorAll('[data-sv-sek]').forEach(b => b.setAttribute('aria-pressed', b.dataset.svSek === k)); bar.querySelectorAll('.sv-bolum').forEach(m => { m.hidden = m.dataset.m !== k; });
   bar.querySelectorAll('[data-sv-sv]').forEach(b => b.setAttribute('aria-pressed', b.dataset.svSv === SV.sv)); bar.querySelectorAll('.sv-grup[data-sv]').forEach(m => { m.hidden = m.dataset.sv !== SV.sv; });
   const g = bar.querySelector('.sv-gruplar'); if (g) g.scrollTop = 0; svBarBoy();
@@ -262,30 +262,18 @@ function svFavDegis(k) {
   const L = Array.isArray(ch.favoriler) ? ch.favoriler : [];
   if (!L.includes(k) && L.filter(x => !SV.favVar || SV.favVar.has(x)).length >= SV_FAV_EN) { esBildirimGoster(`Favorilere en çok ${SV_FAV_EN} şey eklenir. Önce birini çıkar.`); return; }
   const A = ch.favoriAd = Object.assign({}, ch.favoriAd); // düğmesi kaybolunca da adıyla gösterilir
-  if (L.includes(k)) delete A[k]; else { const b = [...document.querySelectorAll('#savas-bar button[data-fav], .sv-fav-tel button[data-fav]')].find(x => x.dataset.fav === k); A[k] = b ? svFavAd(b) : k.slice(2); }
+  if (L.includes(k)) delete A[k]; else { const b = [...document.querySelectorAll('#savas-bar button[data-fav]')].find(x => x.dataset.fav === k); A[k] = b ? svFavAd(b) : k.slice(2); }
   ch.favoriler = L.includes(k) ? L.filter(x => x !== k) : [...L, k]; kaydet(); svCiz();
 }
 const svFavAd = b => (b.querySelector('.sv-ad') || b).textContent.replace(/\s+/g, ' ').replace(/^★ /, '').trim();
 /* bitmiş iksir, hazırlıktan çıkmış büyü: yalnızca seçme modunda soluk görünür ki çıkarılabilsin; sınıra sayılmaz */
 const svFavYok = (c, F, M, sinif) => F.filter(k => !M.has(k)).map(k => `<button type="button" class="${sinif} sv-fav-eski" data-fav="${esc(k)}" data-fav-kopya title="Şu an listende yok. Favorilerden çıkarmak için bas"><span class="sv-ad">${esc((c.ch.favoriAd || {})[k] || k.slice(2))}</span></button>`).join('');
-/* alt barın olmadığı yerde (telefon, dar ekran) favoriler zar panelinin başında durur */
-window.matchMedia('(min-width: 1200px)').addEventListener('change', () => svFavTel());
-function svFavTel(p) {
-  p = p || document.getElementById('zar-panel'); if (!p || typeof dm !== 'undefined') return; const eski = p.querySelector('.sv-fav-tel');
-  const c = !(svAcik() && svGenis()) && document.body.classList.contains('onizleme') && typeof tpBaglam === 'function' && tpBaglam(), sayfa = document.getElementById('sayfa');
-  if (!c || !sayfa) { if (eski) eski.remove(); return; }
-  const F = Array.isArray(c.ch.favoriler) ? c.ch.favoriler : [], M = new Map(), t = document.createElement('div');
-  const gr = svKaynak(c, hesapla(c.ch), sayfa).filter(g => g[1]).map(([ad, h]) => {
-    t.innerHTML = h; const L = [...t.querySelectorAll('button')].map(b => {
-      const k = svFavAnahtar(b); if (!k || M.has(k)) return ''; const ik = b.querySelector('.sv-ikon'), a = svFavAd(b);
-      const x = document.createElement('button'); [...b.attributes].forEach(z => { if (z.name.startsWith('data-') || z.name === 'title') x.setAttribute(z.name, z.value); });
-      x.type = 'button'; x.className = 'zp-chip' + (F.includes(k) ? ' sv-favli' : ''); x.dataset.fav = k; if (b.disabled) x.disabled = true; x.innerHTML = `${ik ? `<span>${ik.innerHTML}</span> ` : ''}<span class="sv-ad">${esc(a)}</span>`; M.set(k, x.outerHTML); return x.outerHTML;
-    }).join(''); return L ? `<span class="zp-yk-grup">${ad}</span>${L}` : '';
-  }).join('');
-  SV.favVar = new Set(M.keys()); const var_ = F.filter(k => M.has(k));
-  const s = document.createElement('div'); s.className = 'sv-fav-tel' + (SV.duzen ? ' sv-duzen' : '');
-  s.innerHTML = `<span class="zp-yk-grup">★ Favoriler</span>${SV.duzen ? '' : var_.map(k => M.get(k)).join('')}<button type="button" class="zp-chip sv-fav-duzen" data-sv-fav-duzen aria-pressed="${!!SV.duzen}">${SV.duzen ? '✓ Bitti' : var_.length ? '☆ Düzenle' : '☆ Favori ekle'}</button>${SV.duzen ? '<small class="sv-fav-not">Eklemek ya da çıkarmak için bas.</small>' + svFavYok(c, F, M, 'zp-chip') + gr : ''}`;
-  if (eski) eski.replaceWith(s); else { const h = p.querySelector(':scope > .oz-hedefler') || p.querySelector(':scope > .zp-bas'); if (h) h.after(s); else p.prepend(s); }
+/* geniş ekranda çubuk sayfanın altında durur; telefonda ve dar pencerede aynı çubuk zar panelinin içindedir ("🎲 Zar" bölümü panelin geri kalanını açar) */
+window.matchMedia('(min-width: 1200px)').addEventListener('change', () => svCiz());
+function svYer(p) {
+  const bar = SV.bar; if (!bar || typeof dm !== 'undefined') return; const genis = svGenis(); p = p || document.getElementById('zar-panel');
+  if (genis || !p) { if (bar.parentNode !== document.body) document.body.appendChild(bar); if (p) delete p.dataset.sek; return; }
+  const m = p.querySelector(':scope > .zp-mod'); if (bar.parentNode !== p) { if (m) m.before(bar); else p.appendChild(bar); } p.dataset.sek = SV.sek;
 }
 /* düğmenin durduğu bölümün adı: "Cantrip", "2. seviye", "Sınıf yetenekleri"… */
 function svGrupAdi(b) {
@@ -309,12 +297,12 @@ function svFavIsle(c) {
   g.appendChild(m);
 }
 window.addEventListener('click', e => {
-  const t = e.target; if (!t.closest || !t.closest('#savas-bar, .sv-fav-tel')) return;
+  const t = e.target; if (!t.closest || !t.closest('#savas-bar')) return;
   if (t.closest('[data-sv-fav-duzen]')) { e.preventDefault(); e.stopImmediatePropagation(); SV.duzen = !SV.duzen; svCiz(); return; }
-  if (!SV.duzen) return; const b = t.closest('.sv-favmenu button, .sv-fav-tel button'); if (!b) return;
+  if (!SV.duzen) return; const b = t.closest('.sv-favmenu button'); if (!b) return;
   e.preventDefault(); e.stopImmediatePropagation(); if (b.dataset.fav) svFavDegis(b.dataset.fav); else esBildirimGoster('Bu düğme favorilere eklenemez.');
 }, true);
-window.addEventListener('contextmenu', e => { const b = e.target.closest && e.target.closest('#savas-bar button[data-fav], .sv-fav-tel button[data-fav]'); if (!b || !b.dataset.fav) return; e.preventDefault(); const var_ = (ch.favoriler || []).includes(b.dataset.fav); svFavDegis(b.dataset.fav); if (var_ !== (ch.favoriler || []).includes(b.dataset.fav)) esBildirimGoster(var_ ? '☆ Favorilerden çıkarıldı' : '★ Favorilere eklendi'); }, true);
+window.addEventListener('contextmenu', e => { const b = e.target.closest && e.target.closest('#savas-bar button[data-fav]'); if (!b || !b.dataset.fav) return; e.preventDefault(); const var_ = (ch.favoriler || []).includes(b.dataset.fav); svFavDegis(b.dataset.fav); if (var_ !== (ch.favoriler || []).includes(b.dataset.fav)) esBildirimGoster(var_ ? '☆ Favorilerden çıkarıldı' : '★ Favorilere eklendi'); }, true);
 /* üstteki Eylem / Bonus / Tepki kutusunun listesi: çubuktaki düğmelerin o türden olanları */
 function svTurMenu() {
   const bar = document.getElementById('savas-bar'); if (!bar) return; bar.querySelectorAll('.sv-menu[data-m^="tur-"]').forEach(x => x.remove());
@@ -361,17 +349,13 @@ window.addEventListener('keydown', e => {
 }, true);
 window.addEventListener('resize', svMenuKonum);
 const svEylemler = () => SV_EYLEM.map(([id, ikon, ad, t]) => `<button type="button" class="sv-d" data-sv-eylem="${id}" title="${esc(t)}"><span class="sv-ikon">${ikon}</span><span class="sv-ad">${esc(ad)}</span></button>`).concat('<button type="button" class="sv-d" data-eko="atil" title="Atıl (Dash): eylem harcar, hızın kadar ek hareket verir"><span class="sv-ikon">🏃</span><span class="sv-ad">Atıl</span></button>').join('');
-function svKaynak(c, s, sayfa) {
-  const bg = svBuyuler(sayfa);
-  return [['⚔ Saldırılar', svSaldirilar(sayfa).join('')], ['🎯 Eylemler', svEylemler()], ...Object.keys(bg).sort((a, b) => a - b).map(sv => [+sv ? `✨ ${sv}. seviye` : '🪄 Cantripler', bg[sv].join('')]), ['⚡ Sınıf', svSinif()], ['🎖 Hünerler', svSinif(true)], ['🎒 Eşyalar', svEsyalar(sayfa).join('')]];
-}
 function svCiz() {
   SV.bekle = 0;
-  let bar = document.getElementById('savas-bar');
-  if (!svAcik() || !document.body.classList.contains('onizleme')) { if (bar) bar.innerHTML = ''; svFavTel(); svSiraCiz(); svHarita(); const g = document.getElementById('sv-grup-yan'); if (g) g.remove(); document.body.classList.remove('sv-grup-solda'); return; }
+  let bar = document.getElementById('savas-bar') || SV.bar;
+  if (!svAcik() || !document.body.classList.contains('onizleme')) { if (bar) bar.innerHTML = ''; svSiraCiz(); svHarita(); const g = document.getElementById('sv-grup-yan'); if (g) g.remove(); document.body.classList.remove('sv-grup-solda'); return; }
   const c = typeof tpBaglam === 'function' && tpBaglam(); const sayfa = document.getElementById('sayfa');
   if (!c || !sayfa) return;
-  if (!bar) { bar = document.createElement('div'); bar.id = 'savas-bar'; document.body.appendChild(bar); }
+  if (!bar) { bar = SV.bar || document.createElement('div'); bar.id = 'savas-bar'; SV.bar = bar; } svYer();
   const s = hesapla(c.ch);
   const o = c.ch.oyun || {};
   const hpMax = s.hp || 0; const hp = o.hp === '' || o.hp == null ? hpMax : +o.hp;
@@ -385,16 +369,16 @@ function svCiz() {
   const ust = tur.querySelector('.eko-ust'); if (ust && !siram) { const b = ust.querySelector('b'); if (b) b.remove(); ust.querySelectorAll('small').forEach(x => { if (/^· Ek/.test(x.textContent)) x.remove(); }); if (!ust.textContent.trim()) ust.remove(); }
   const I = typeof ES !== 'undefined' && ES.ini && Array.isArray(ES.ini.liste) ? ES.ini : null, sira = I && I.liste[I.sira], bekle = !bitir && !siram && sira && typeof ekoZorunlu === 'function' && ekoZorunlu();
   const son = bitir ? `<button type="button" class="sv-son bitir" data-eko="bitir" title="${esc(bitir.title)}"><i>✔</i>Sıramı bitir</button>` : bekle ? `<div class="sv-son bekle"><i>⏳</i><small>Sırada</small>${esc(sira.ad || '?')}</div>` : '<button type="button" class="sv-son" data-eko="yeni" title="Yeni tur: eylem, bonus, tepki ve hareket yenilenir"><i>↺</i>Yeni tur</button>';
-  bar.dataset.sek = SV.sek;
+  bar.dataset.sek = SV.sek; svYer();
   bar.innerHTML = `<div class="sv-bilgi" hidden></div>
     <div class="sv-kim${hp <= hpMax / 4 ? ' kritik' : hp <= hpMax / 2 ? ' yarim' : ''}" title="${esc(c.ch.ad || 'Karakter')} · CP ${hp}/${hpMax} · ZS ${s.zs ?? s.ac ?? '?'} · Hız ${s.hiz || 0} ft"><span class="sv-halka" style="--o:${o1}%">${portreHTML(c.ch)}</span><b>${hp}<small> / ${hpMax}</small></b>${+o.gecici ? `<em>+${+o.gecici} geçici</em>` : ''}<small>🛡 ZS ${s.zs ?? s.ac ?? '?'}</small></div>
     <div class="sv-orta"><div class="sv-sekler" role="group" aria-label="Çubuğun bölümleri">${B.sek}</div><div class="sv-gruplar">${B.ic}</div>${tur.innerHTML}</div>
     ${son}`;
-  svFavIsle(c); svFavTel(); svTurIsle(c, s); svTurMenu(); SV.ust = null; svBilgi();
+  svFavIsle(c); svTurIsle(c, s); svTurMenu(); SV.ust = null; svBilgi();
   const yeni = bar.querySelector('.sv-gruplar'); if (yeni) yeni.scrollTop = ky;
   svMenuKonum(); if (my) { const y = bar.querySelector('.sv-menu:not([hidden])'); if (y) y.scrollTop = my; }
-  document.documentElement.style.setProperty('--sv-bar-h', bar.offsetHeight + 'px');
-  svSiraCiz(); svGrupYanKonum(); svHarita();
+  svBarBoy();
+  svSiraCiz(); svHarita();
 }
 /* grup kartları: sayfanın solunda yer varsa sıra şeridinin altına, yoksa alt panelde */
 function svGrupYan(html) {
@@ -482,20 +466,13 @@ function svMasa(p) {
 }
 if (typeof esArayuz === 'function') { const _ea = esArayuz; esArayuz = function () { const r = _ea.apply(this, arguments); svMasa(); return r; }; }
 if (typeof esIniYan === 'function') { const _ey = esIniYan; esIniYan = function () { const r = _ey.apply(this, arguments); svSiraCiz(); const n = ((ES.ini || {}).liste || []).length + ':' + (ES.ini || {}).sira; if (n !== SV.siraN) { SV.siraN = n; svPlanla(); } svHarita(); return r; }; }
-/* alt çubuk yalnızca geniş ekranda var; dar ekranda ve telefonda aynı eylemler zar panelinde durur */
-function svPanelEylem(p) {
-  if (!p || typeof dm !== 'undefined' || !(typeof tpBaglam === 'function' && tpBaglam())) return;
-  const e = document.createElement('div'); e.className = 'zp-eylem';
-  e.innerHTML = '<span class="zp-yk-grup">🎯 Eylemler</span>' + SV_EYLEM.map(([id, ikon, ad, t]) => `<button type="button" class="zp-chip" data-sv-eylem="${id}" title="${esc(t)}">${ikon} ${esc(ad)}</button>`).join('');
-  const m = p.querySelector('.zp-mod'); if (m) m.before(e);
-}
-{ const _op = ozPanel; ozPanel = function () { const p = _op.apply(this, arguments); svPanelEylem(p || document.getElementById('zar-panel')); svFavTel(p); svMasa(p); svPlanla(); return p; }; }
+{ const _op = ozPanel; ozPanel = function () { const p = _op.apply(this, arguments); svYer(p); svMasa(p); svPlanla(); return p; }; }
 
 document.addEventListener('click', e => {
   const t = e.target.closest && e.target.closest('[data-sv-eylem]'); if (!t) return;
   e.stopPropagation(); svEylemTik(t.dataset.svEylem);
 }, true);
-window.addEventListener('resize', () => { svHarita(); if (svAcik()) { const b = document.getElementById('savas-bar'); if (b) document.documentElement.style.setProperty('--sv-bar-h', b.offsetHeight + 'px'); } });
+window.addEventListener('resize', () => { svHarita(); if (svAcik()) svBarBoy(); });
 
 /* ---------- zar paneli ve alt çubuk gizlenebilir. Panel gizliyken atılan zar köşede kısa süre görünür (hasar düğmesi varsa daha uzun) */
 const SVG = { zar: false, bar: false, yan: true, imza: '', saat: 0 };
@@ -507,8 +484,7 @@ function svGizliUygula() {
     let d = document.getElementById(id); if (!d) { d = document.createElement('button'); d.type = 'button'; d.id = id; d.dataset.svGizle = { 'zp-kapat': 'zar', 'sv-kapat': 'bar', 'yan-kapat': 'yan' }[id]; B.appendChild(d); }
     d.innerHTML = k ? `${ok[0]} <span>${ad}</span>` : ok[1]; d.title = `${ne} ${k ? 'aç' : 'gizle'}`; d.setAttribute('aria-label', d.title); d.setAttribute('aria-expanded', !k);
   });
-  const bar = document.getElementById('savas-bar'); if (bar) document.documentElement.style.setProperty('--sv-bar-h', bar.offsetHeight + 'px');
-  svGrupYanKonum(); if (typeof hrOyYenile === 'function' && HR.oyKok) { HR.oyKok._g = null; hrOyYenile(); }
+  svBarBoy(); if (typeof hrOyYenile === 'function' && HR.oyKok) { HR.oyKok._g = null; hrOyYenile(); }
 }
 function svSonZar() {
   const g = OZ.gecmis[0], im = g ? [g.gid, g.ad, g.toplam, g.detay].join('|') : ''; const ilk = !SVG.hazir; SVG.hazir = true; if (im === SVG.imza) return; SVG.imza = im;
