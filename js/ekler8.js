@@ -262,7 +262,7 @@ if (E8_DM) {
       let m = shListe().length + 1; while (shListe().some(s => s.ad === `${m}. kat`)) m++;
       S = { id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ad: `${m}. kat`, guncel: Date.now(), g: '', h: { resimId: '', gen: 0, yuk: 0, hucre: H.hucre || 50, ox: 0, oy: 0, izgara: true, paylas: true, konum: {}, gizli: {}, isaretler: [], boyEk: {}, igneler: [] } }; if (agT(H)) S.h.altigen = H.altigen;
       ['sis', 'sisKisi', 'gorusModu', 'isikFt', 'sisOto', 'zaman', 'hava', 'isikEtki'].forEach(a => { if (H[a] !== undefined) S.h[a] = JSON.parse(JSON.stringify(H[a])); });
-      const L = shListe(); L.splice(L.indexOf(A) + 1, 0, S);
+      if (A.klasor) S.klasor = A.klasor; const L = shListe(); L.splice(L.indexOf(A) + 1, 0, S);
     }
     if (!S || S.id === A.id) return null;
     const pid = 'i' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); if (!n.ad) n.ad = 'Merdiven'; const eski = ekle ? [n.git, ...(n.ek || [])].filter(Boolean) : []; if (eski.some(g => g.s === S.id)) return null; Object.assign(n, { ikon: '🪜', gizli: false }); if (eski.length) n.ek = [...eski.slice(1), { s: S.id, i: pid }]; else n.git = { s: S.id, i: pid };
@@ -297,16 +297,16 @@ if (E8_DM) {
   const katBildir = (kimler, ad) => ES.baglantilar.forEach(b => { if (b.esId && kimler.includes(b.esId)) esGonder(b.conn, { t: 'bildirim', metin: `🪜 ${ad}: geçtin.` }); });
   const _ip8 = ignPanel;
   ignPanel = function (n) {
-    const L = shListe().filter(s => s.id !== dm.sahneAktif); const g = n.git && shListe().find(s => s.id === n.git.s);
+    const bk = shKl(shAktif()), L = shListe().filter(s => s.id !== dm.sahneAktif).sort((a, b) => (shKl(b) === bk) - (shKl(a) === bk)); const g = n.git && shListe().find(s => s.id === n.git.s);
     const J = hrDmJetonlar().filter(j => j.oyuncu); const S = jkSecili(HR.dmKok).filter(j => !j.oyuncu && !j.yoldas); const cs = HR.dmKok._cs && HR.dmKok._cs.size ? S : [];
     const merdiven = n.ikon === '🪜' || !!n.git, ayni = !!g && g.id === dm.sahneAktif, ek = (n.ek || []).map((q, i) => [shListe().find(s => s.id === q.s), i + 1]).filter(q => q[0]), ekL = g && !ayni ? L.filter(s => s !== g && !ek.some(q => q[0] === s)) : [];
     const sor = merdiven && !g ? `<p><b>Bu merdiven nereye çıksın?</b></p><div class="hx-p-sat"><button type="button" class="dugme kucuk ana" data-kat-bag="+">＋ Yeni kat (boş harita)</button>${L.slice(0, 8).map(s => `<button type="button" class="dugme kucuk" data-kat-bag="${s.id}">🗺 ${esc(s.ad)}</button>`).join('')}</div>` : '';
-    const k = `<div class="kat-kutu">${sor}<label class="ign-et"${sor && L.length <= 8 ? ' hidden' : ''}>${merdiven ? 'Gittiği yer' : '🪜 Bu iğne bir merdiven olsun, şuraya götürsün'} <select data-kat-git><option value="">— geçit değil —</option>${L.map(s => `<option value="${s.id}"${g === s ? ' selected' : ''}>${esc(s.ad)}</option>`).join('')}<option value="+">＋ Yeni kat (boş harita)</option><option value="="${ayni ? ' selected' : ''}>↔ Bu haritada başka bir nokta</option></select></label>
+    const k = `<div class="kat-kutu">${sor}<label class="ign-et"${sor && L.length <= 8 ? ' hidden' : ''}>${merdiven ? 'Gittiği yer' : '🪜 Bu iğne bir merdiven olsun, şuraya götürsün'} <select data-kat-git><option value="">— geçit değil —</option>${L.map(s => `<option value="${s.id}"${g === s ? ' selected' : ''}>${esc(shAdli(s))}</option>`).join('')}<option value="+">＋ Yeni kat (boş harita)</option><option value="="${ayni ? ' selected' : ''}>↔ Bu haritada başka bir nokta</option></select></label>
       ${n.git && !g ? '<p class="hx-p-not">⚠ Bağlı olduğu sahne silinmiş.</p>' : ''}
       ${g ? `<div class="kat-kim">${J.map(j => `<label><input type="checkbox" data-kat-kim="${esc(hsKimlik(j))}" checked> ${esc(j.ad)}</label>`).join('') || '<small>Bu katta oyuncu jetonu yok.</small>'}</div>
       ${cs.length ? `<p class="hx-p-not">Seçili ${cs.length} yaratık da geçer: ${esc(cs.map(j => j.ad).join(', '))}</p>` : ''}
       <div class="hx-p-sat"><button type="button" class="dugme kucuk ana" data-kat="gec">🪜 Geçir: ${ayni ? 'öteki uca' : esc(g.ad)}</button>${ek.map(([s, i]) => `<button type="button" class="dugme kucuk ana" data-kat="gec" data-n="${i}">🪜 Geçir: ${esc(s.ad)}</button>`).join('')}${ayni ? '' : '<button type="button" class="dugme kucuk" data-kat="bak">👁 Yalnızca ben gideyim</button>'}</div>
-      ${ayni ? '' : `<label class="ign-et">🛗 Asansör gibi başka kata da çıksın <select data-kat-ek><option value="">— kat seçin —</option>${ekL.map(s => `<option value="${s.id}">${esc(s.ad)}</option>`).join('')}<option value="+">＋ Yeni kat (boş harita)</option></select></label>`}
+      ${ayni ? '' : `<label class="ign-et">🛗 Asansör gibi başka kata da çıksın <select data-kat-ek><option value="">— kat seçin —</option>${ekL.map(s => `<option value="${s.id}">${esc(shAdli(s))}</option>`).join('')}<option value="+">＋ Yeni kat (boş harita)</option></select></label>`}
       <label class="kat-serbest"><input type="checkbox" data-kat-serbest${n.serbest === false ? '' : ' checked'}> Oyuncular merdivenin yanındayken kendileri geçebilsin</label>` : ''}</div>`;
     const h = _ip8.apply(this, arguments); if (!merdiven) return h.replace('<label class="ign-et">📖 Defter kaydı', k + '<label class="ign-et">📖 Defter kaydı');
     /* merdivende önce geçiş, not ayarları altta */

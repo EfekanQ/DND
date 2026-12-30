@@ -399,6 +399,7 @@ function znBeklet(Z, H, dolu, R) {
 }
 function znUygula() {
   const Z = ZN.son; if (!Z) return;
+  if (Z.hazir && !Z.hazirOldu) { Z.hazir.then(() => { if (ZN.son === Z) znUygula(); }); return; } // eşya resimleri daha yüklenmedi
   const H = hxDm();
   const B0 = (H.bekleyen || []).length, esk = ((H.zindan || {}).altlar || []).filter(id => shListe().some(s => s.id === id && s.h && s.h.zindan) && id !== dm.sahneAktif);
   if ((H.resimId || H.esyalar.length || H.cizimler.length || H.isaretler.length || (H.igneler || []).length || (H.duvarlar || []).length || B0) && !confirm(`Mevcut haritanın resmi, duvarları, eşyaları, çizimleri, işaretleri ve iğneleri${B0 ? ` ile beklemedeki ${B0} yaratık` : ''}${esk.length ? ` ve bağlı ${esk.length} katı` : ''} silinip yerine ${Z.bina ? `“${Z.ad}”` : 'bu zindan'} konsun mu? (Saklamak için önce sahne olarak kaydedin.)`)) return;
@@ -409,7 +410,7 @@ function znUygula() {
   mkKisiSil(H); const { bekSay, dolu } = znKur(Z, H, id, yalin); let top = bekSay;
   if (HR.dmKok) HR.dmKok._g = null;
   { const A = shAktif(); if (!Z.bina && A && A.mk) { if (A.mk === A.ad) A.ad = 'Zindan'; delete A.mk; } } // önceki binanın adı zindanda kalmasın
-  if (Z.bina) { top += mkKatlar(Z, H); mkNotYaz(Z, H); } else if (Z.katlar.length > 1) top += znKatlar(Z, H);
+  if (Z.bina) { top += mkKatlar(Z, H); mkNotYaz(Z, H); } else if (Z.katlar.length > 1) top += znKatlar(Z, H); else shKatKlasor(shAktif(), '', []);
   try { hrResimSakla(id, yalin.veri); } catch (e) { alert('Harita resmi tarayıcı belleğine sığmadı: bu oturumda kullanılabilir ama sayfa yenilenince yeniden üretmeniz gerekir.'); }
   znYerles(Z, H, dolu);
   dm.masaPop = ''; // yeni harita pencerenin altında kalmasın
@@ -426,7 +427,7 @@ function znKatlar(Z, H) {
     L.splice(L.indexOf(ust.s), 0, S); altlar.push(S.id); ust.h.altKat = { s: S.id, dx: 0, dy: 0, ft: 10 };
     const a = iid(), b = iid(), [x, y] = znM(K, K.cikis[0], K.cikis[1]), n = (id, git, not) => ({ id, x, y, ad: 'Merdiven', not, acik: '', ikon: '🪜', renk: '#d32f2f', gizli: false, df: '', git }); ust.h.igneler.push(n(a, { s: S.id, i: b }, '')); h.igneler.push(n(b, { s: ust.s.id, i: a }, '')); ust = { s: S, h };
   });
-  H.zindan.altlar = altlar; return top;
+  shKatKlasor(A, taban, altlar.map(id => L.find(s => s.id === id))); H.zindan.altlar = altlar; return top;
 }
 /* üretilen katı bir haritaya kurar; konan yaratık sayısını ve dolu hücreleri verir */
 function znKur(Z, H, id, yalin) {
@@ -498,7 +499,7 @@ document.addEventListener('click', e => {
   if (s) {
     const S = znSecenek(); const k = s.dataset.zn, v = s.dataset.v;
     if (ZN_SECENEK[k] && ZN_SECENEK[k].coklu) { const L = S[k].includes(v) ? S[k].filter(x => x !== v) : [...S[k], v]; S[k] = L.length ? L : [v]; } else S[k] = v;
-    dm.zindanSecenek = S; dmKaydet(); if (k === 'cati' && ZN.son && ZN.son.bina) { if (v !== 'rast') ZN.son.catiTur = v; znYenile(); return; } if (k === 'mekan') { if (ZN.son && (ZN.son.bina || 'zindan') === v) znYenile(); else znUretVeCiz(); return; } if (!['isik', 'doseme'].includes(k) && !(ZN.son && ZN.son.katlar.some(q => q.elle))) znUretVeCiz(); else znYenile(); return; // notları elle yazılmış zindan korunur
+    dm.zindanSecenek = S; dmKaydet(); if (k === 'cati' && ZN.son && ZN.son.bina) { if (v !== 'rast') { ZN.son.catiTur = v; ZN.son.katlar.forEach(q => { if (q.kat > 0) q.cizim = null; }); } znYenile(); return; } if (k === 'mekan') { if (ZN.son && (ZN.son.bina || 'zindan') === v) znYenile(); else znUretVeCiz(); return; } if (!['isik', 'doseme'].includes(k) && !(ZN.son && ZN.son.katlar.some(q => q.elle))) znUretVeCiz(); else znYenile(); return; // notları elle yazılmış zindan korunur
   }
   const kt = e.target.closest('[data-zn-kat]'); if (kt) { ZN.bak = +kt.dataset.znKat; znYenile(); return; }
   const a = e.target.closest('[data-zn-eylem]');

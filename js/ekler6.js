@@ -428,7 +428,7 @@ async function fvKatKur(M, L, sis, bul) {
   /* bölgelerin katlar arası bağları */
   for (const [m] of L) { shSahneIle(shListe().find(s => s.id === S.get(m.id)), () => { (hrDm().isaretler || []).forEach(z => { if (z.t === 'bolge') z.b.is.forEach(o => { if (o.t === 'isin') { o.s = o.kat === m.id ? '' : S.get(o.kat) || ''; delete o.kat; } }); }); }); }
   for (const [m] of L) for (const q of m.bolgeler.filter(z => z.t === 'merdiven')) { const s = shListe().find(z => z.id === S.get(m.id)); if (s.id !== dm.sahneAktif) shGec(s); const n = { id: hxYeniId() + 'm', x: agM(q.p[0], q.p[1], agT(hrDm()))[0], y: agM(q.p[0], q.p[1], agT(hrDm()))[1], ad: String(q.ad || 'Merdiven').slice(0, 40), not: '', acik: '', ikon: '🪜', renk: '#d32f2f', gizli: false, df: '' }; hrDm().igneler = ignListe(hrDm()).concat(n); q.katlar.slice(1).forEach((k, i) => { if (S.get(k)) katBagla(n, S.get(k), i > 0); }); }
-  const ilk = shListe().find(s => s.id === (S.get(M.ilk) || [...S.values()][0])); if (ilk && ilk.id !== dm.sahneAktif) shGec(ilk); dmKaydet(); ciz(); return T;
+  const ilk = shListe().find(s => s.id === (S.get(M.ilk) || [...S.values()][0])); const hep = [...S.values()].map(id => shListe().find(s => s.id === id)).filter(Boolean); if (ilk && hep.length > 1) { hep.forEach(s => { delete s.klasor; }); shKatKlasor(ilk, M.ad, hep.filter(s => s !== ilk)); } if (ilk && ilk.id !== dm.sahneAktif) shGec(ilk); dmKaydet(); ciz(); return T;
 }
 function fvAc() {
   modalAc(`<h3>📥 Foundry haritası aktar</h3>

@@ -318,7 +318,7 @@ function ignListe(H) { return Array.isArray(H.igneler) ? H.igneler : []; }
 function ignDf(n) { return n.df && typeof dfBul === 'function' ? dfBul(n.df) || null : null; }
 function ignGorunum(H, dmMi) {
   return ignListe(H).filter(n => dmMi || (!n.gizli && (!H.sis || hsAcikMi(H, ...agH(n.x, n.y, agT(H)), 1)))).slice(0, 200).map(n => {
-    const d = ignDf(n); const o = { id: n.id, x: n.x, y: n.y, ad: n.ad || (d && d.ad) || 'İğne', ikon: n.ikon, renk: n.renk }; if (n.git && (dmMi || n.serbest !== false)) { o.git = shSahneAd(n.git.s); if (n.ek && n.ek.length) o.ek = n.ek.map(g => shSahneAd(g.s)); }
+    const d = ignDf(n); const o = { id: n.id, x: n.x, y: n.y, ad: n.ad || (d && d.ad) || 'İğne', ikon: n.ikon, renk: n.renk }; if (n.tb) o.tb = 1; if (n.git && (dmMi || n.serbest !== false)) { o.git = shSahneAd(n.git.s); if (n.ek && n.ek.length) o.ek = n.ek.map(g => shSahneAd(g.s)); }
     if (dmMi) { o.gizli = !!n.gizli; return o; }
     o.m = [n.acik, d && d.paylas ? d.acik : ''].filter(Boolean).join('\n\n').slice(0, 3000);
     if (n.g && grAl(n.g)) o.g = hxPaylas(grAl(n.g));
@@ -328,7 +328,7 @@ function ignGorunum(H, dmMi) {
 }
 function ignKatman(k) {
   const el = k.querySelector('.hr-igneler'); const d = k._d; if (!el || !d) return; const h = Math.max(10, +d.hucre || 50), ox = +d.ox || 0, oy = +d.oy || 0; const s = Math.max(20, h * 0.62);
-  const html = (Array.isArray(d.igneler) ? d.igneler : []).slice(0, 200).map(n => `<button type="button" class="hr-igne${n.gizli ? ' gizli' : ''}" data-igne="${esc(n.id)}" style="left:${ox + (+n.x || 0) * h}px;top:${oy + (+n.y || 0) * h}px;--ig:${s}px;--ir:${e5Renk(n.renk, '#d32f2f')}" title="${esc(n.ad)}${n.gizli ? ' (yalnızca siz görüyorsunuz)' : ''}"><i>${esc(IGN_IKON.includes(n.ikon) ? n.ikon : '📌')}</i><small>${esc(n.ad)}</small></button>`).join('');
+  const html = (Array.isArray(d.igneler) ? d.igneler : []).slice(0, 200).map(n => `<button type="button" class="hr-igne${n.gizli ? ' gizli' : ''}${n.tb ? ' tabela' : ''}" data-igne="${esc(n.id)}" style="left:${ox + (+n.x || 0) * h}px;top:${oy + (+n.y || 0) * h}px;--ig:${s}px;--ir:${e5Renk(n.renk, '#d32f2f')}" title="${esc(n.ad)}${n.gizli ? ' (yalnızca siz görüyorsunuz)' : ''}"><i>${esc(IGN_IKON.includes(n.ikon) ? n.ikon : '📌')}</i><small>${esc(n.ad)}</small></button>`).join('');
   if (el._h !== html) { el._h = html; el.innerHTML = html; }
   k.classList.toggle('ign-koy', k._mod === 'igne');
 }

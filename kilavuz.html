@@ -539,6 +539,7 @@ b.d { border-color: transparent; }
   <h2>Haritadaki iğneler ve kapalı yollar</h2>
   <ul>
     <li><b>📌 İğneler:</b> DM'in haritaya bıraktığı notlardır. Üzerine tıklayınca yerin adı ve DM'in yazdığı bilgi açılır.</li>
+    <li><b>🚪 Kapılar:</b> altın kenarlı kahverengi parçalar kapıdır. Jetonunuzu yanına getirin, çıkan <b>🚪</b> düğmesine dokunun: açılır, yeniden dokununca kapanır. Kapı kilitliyse DM'e nasıl açacağınızı söyleyin. Savaşta kapıyı kendi sıranızda açarsınız.</li>
     <li><b>🧱 Yol kapalı:</b> jetonunuzu duvarın ya da kapalı kapının öte yanına bırakırsanız eski yerine döner, harcanan hareket geri verilir. Çevresinden dolaşan kısa bir yol varsa geçebilirsiniz.</li>
   </ul>
 
@@ -719,7 +720,7 @@ b.d { border-color: transparent; }
   <ul>
     <li><b class="d">📋 Karşılaşma</b>: yaratıkları hazırlama (1) ve süren savaşın listesi (2).</li>
     <li><b class="d">👥 Jetonlar</b>: her satırda gizleme ve savaşa sokma; boyut, görsel, ışık, kilit ve çoğaltma satırın sonundaki <b class="d">⋯</b> menüsünde.</li>
-    <li><b class="d">🗺 Harita</b>: harita resmi, ızgara, işaretler, sahneler ve rastgele zindan, ev, han üretici.</li>
+    <li><b class="d">🗺 Harita</b>: harita resmi, ızgara, işaretler, sahneler ve rastgele zindan, ev, han, kale, şato, köy ve şehir üretici.</li>
     <li><b class="d">❓ Yardım</b>: kısa kullanım, panelin turu ve öğretici.</li>
   </ul>
   <p><b>Araçlar masada:</b> sol kenardaki <b class="d">› Araçlar</b> kulakçığı düğmeleri açar: <b>NPC, Ganimet, Göster, Yolculuk, Günlük, İçerik</b>. Hangisine basarsanız o araç hemen yanında açılır, aynı düğme kapatır. Küçük <b class="d">‹</b> hepsini gizler. Dar ekranda aynı bölüm haritanın altındadır.</p>
@@ -848,7 +849,7 @@ b.d { border-color: transparent; }
 
   <h2>Zindanda kapılar ve gizli kapılar</h2>
   <ul>
-    <li><b>Normal kapılar</b> (resimde kahverengi çubuk): oyuncular da görür. Zindan uygulanınca hepsi <b>kapalı</b> başlar ve görüşü keser. <b>✋ Taşı</b> seçiliyken kapının üstüne tıklayın: açılır (DM ekranında yeşil olur), tekrar tıklayınca kapanır. Oyuncular kapalı kapının arkasını göremez.</li>
+    <li><b>Normal kapılar</b> (resimde kahverengi çubuk): oyuncular da görür. Zindan uygulanınca hepsi <b>kapalı</b> başlar ve görüşü keser. <b>✋ Taşı</b> seçiliyken kapının üstüne tıklayın: açılır (DM ekranında yeşil olur), tekrar tıklayınca kapanır. Oyuncular kapalı kapının arkasını göremez; yanına gelen oyuncu kapıyı kendisi de açabilir. Kilitlemek için <kbd>Shift</kbd> ile tıklayın.</li>
     <li><b>Gizli kapılar</b> (kesikli çerçeveli kare): yalnızca DM görür; oyuncular için orası duvardır ve görüşü keser. Oyuncular ararken Bilgelik (Algı) ya da Zekâ (Araştırma) ile bulursa kareye ✋ ile tıklayın ve <b class="d">🔍 Bulundu: kapıyı aç</b>'a basın; geçit açılır, oyuncular da görür. <b>🗑 Kaldır</b> işareti siler.</li>
     <li><b>Tuzaklar</b> (⚠) da aynı şekilde: tıklayıp açıklamasını okuyun; fark edilince <b>Oyunculara göster</b>, etkisiz kalınca <b>Kaldır</b>.</li>
     <li><b>Üstüne basınca:</b> bir oyuncu tuzağa, bir jeton aleve, zehirli buluta, ağa, yağa ya da buza girince haritanın üstünde uyarı çıkar. <b class="d">🎲 Uygula…</b> kurtarmayı attırır, hasarı ve durumu verir. Zarı, kurtarmayı ve KZ'yi işaretin penceresindeki <b>Üstüne basınca ne olsun</b> bölümünden ayarlayın; uyarıyı oradan kapatabilirsiniz.</li>
@@ -931,6 +932,7 @@ b.d { border-color: transparent; }
     <li>Hazır olunca şeritteki <b>📺 Bu haritayı oyunculara göster</b>'e ya da listede istediğiniz sahnenin <b>📺 Oyunculara göster</b> düğmesine basın: oyuncuların ekranı ve jetonları o haritaya geçer, kısa bir bildirim alırlar. Savaştaki yaratıklar eski haritada kalır; onları da istiyorsanız şeritteki <b>Buraya getir</b> düğmesine basın. Oyuncuların gördüğü sahnede <b>📺 Oyuncularda</b> etiketi olur.</li>
     <li>Her zaman birlikte geçmek isterseniz pencerede <b>Bir sahneyi açınca oyunculara da hemen göster</b> kutusunu işaretleyin.</li>
     <li><b>Hızlı geçiş:</b> haritanın üstündeki sahne sekmelerinden birine tıklayın ya da <kbd>Alt</kbd> + <kbd>←</kbd> / <kbd>→</kbd> kullanın. <b>＋ Yeni sahne</b> tek tıkla boş sahne açar (açık harita kaydedilir). Sıra, ⚙ ile açılan Sahneler penceresindeki ↑ ↓ düğmeleriyle ayarlanır; oyuncuların gördüğü sahnede 📺 işareti olur.</li>
+    <li><b>📁 Klasörler:</b> sahne çoğalınca Sahneler penceresinde <b class="d">📁 Yeni klasör</b> ile bölgelere ayırın (Köy, Liman, Eski kale…). Sahneyi klasörün üstüne sürükleyin ya da satırındaki 📁 listesinden klasörünü seçin. Sahne şeridinin üstünde klasör adları çıkar: birine basınca yalnızca o bölgenin sahneleri görünür, <kbd>Alt</kbd> + <kbd>←</kbd> / <kbd>→</kbd> de onların arasında gezer. Nokta açık sahnenin, 📺 oyuncuların bulunduğu klasörü gösterir. Klasör açıkken eklenen yeni sahne o klasöre girer. Klasörü kaldırmak sahneleri silmez.</li>
     <li>✎ adını değiştirir, 🗑 siler. Düğmenin üzerinde şu an açık sahnenin adı yazar.</li>
   </ol>
   <h3>🪜 Katlar: merdivenle bağlı haritalar</h3>
@@ -1011,15 +1013,24 @@ b.d { border-color: transparent; }
   </ol>
   <h3>✏ Serbest çizim</h3>
   <p>Aynı araç çubuğunda kalem, silgi, renk ve kalınlık vardır. DM'in silgisi ve 🗑 düğmesi oyuncuların çizimlerini de siler.</p>
-  <h3>🏠 Rastgele ev ve han</h3>
+  <h3>⛲ Rastgele köy ve şehir</h3>
+  <ul>
+    <li><b>🗺 Harita → 🏰 Rastgele mekân</b> penceresinde <b>Köy</b> ya da <b>Şehir</b> seçin. Köyde evler, tarlalar, değirmen ve ağıl; şehirde meydan, pazar, dükkânlar, tapınak, han, karakol ve sokak sokak ev bulunur. <b>Şehir suru</b>, <b>dere</b>, <b>bodrum</b> ve <b>durum</b> da oradadır.</li>
+    <li>Her yapının içine girilir. Çatısı, içeri giren oyuncuya açılır. Oyuncular yalnızca gördükleri sokağın yapılarını görür, şehrin geri kalanı karanlıktır. Üst katlar ortak bir <b>1. kat</b>, mahzenler ortak bir <b>Bodrum</b> sahnesindedir; merdiven iğnesiyle geçilir.</li>
+    <li>Dükkân, han ve tapınak gibi yerlerin önünde adını yazan <b>tabelalar</b> durur. Tabelaya tıklayıp adını değiştirebilir, not ya da fotoğraf ekleyebilirsiniz. Oyuncular tabelayı o sokağı gördüklerinde görür.</li>
+    <li>Numaralı listede her yapının sahibi ve bir ipucu yazar; bunları yalnızca siz görürsünüz.</li>
+  </ul>
+  <h3>🏠 Rastgele ev, han, kale ve şato</h3>
   <ol>
-    <li><b class="d">🗺 Harita</b> penceresinde <b class="d">🏰 Rastgele mekân</b>'a basın, üstten <b class="d">🏠 Ev</b> ya da <b class="d">🍺 Han</b> seçin. Bina eşyaları, kişileri ve oda notlarıyla hemen çizilir.</li>
-    <li><b>Boyut</b>, <b>kat sayısı</b> (ev 1–2, han 2–3), <b>bodrum</b>, <b>çatı</b> ve <b>durum</b> seçin. <b>Sakin</b> binada ev halkı ya da hancı, aşçı ve müşteriler olur. <b>Terk edilmiş</b> binada ocaklar sönüktür, dolaşan birkaç yaratık çıkabilir. <b>Düşman elinde</b> seçilirse haydut, goblin, ork ya da tarikatçılar odalara dağılır; başları en iyi odadadır.</li>
+    <li><b class="d">🗺 Harita</b> penceresinde <b class="d">🏰 Rastgele mekân</b>'a basın, üstten <b class="d">🏠 Ev</b>, <b class="d">🍺 Han</b>, <b class="d">🛡 Kale</b> ya da <b class="d">👑 Şato</b> seçin. Bina eşyaları, kişileri ve oda notlarıyla hemen çizilir.</li>
+    <li><b>Boyut</b>, <b>kat sayısı</b> (ev 1–2, han 2–3, kale ve şato 2–3), <b>bodrum</b>, <b>çatı</b> ve <b>durum</b> seçin. <b>Sakin</b> binada yaşayanlar bulunur: ev halkı, hancı ve müşteriler, kalede lord ve askerler, şatoda soylular ve hizmetliler. <b>Terk edilmiş</b> binada ocaklar sönüktür, dolaşan birkaç yaratık çıkabilir. <b>Düşman elinde</b> seçilirse haydut, goblin, ork ya da tarikatçılar odalara dağılır; başları en iyi odadadır.</li>
     <li>Önizlemede katlar arasında gezin, oda notlarını isterseniz değiştirin, <b class="d">✔ Haritaya koy</b>'a basın.</li>
   </ol>
   <ul>
-    <li><b>Oyuncular</b> kapının önünde başlar. Dışarıdan yalnızca çatıyı görürler; kapıyı açıp içeri girince çatı açılır. Pencereden içeri bakılabilir ama geçilemez.</li>
-    <li><b>Katlar</b> bağlı sahnelerdir: 🪜 merdiven iğnesi iki katta da aynı yerdedir.</li>
+    <li><b>Oyuncular</b> kapının önünde başlar. Dışarıdan yalnızca çatıyı görürler; kapıyı kendileri açıp içeri girince çatı açılır. Pencereden içeri bakılabilir ama geçilemez.</li>
+    <li><b>Kale:</b> surlar, köşe kuleleri, kapı binası, avlu ve ortada iç kale vardır; isterseniz çevresine <b>hendek</b> ve köprü konur. Kulelerdeki merdivenler surların üstüne çıkar. Her çatı ayrı açılır.</li>
+    <li><b>Şato:</b> taht salonlu bir saray, iki kanat, köşe kuleleri ve çiçekli ön avlu. Bodrumda mahzen olur; kalenin bodrumunda ise zindan hücreleri.</li>
+    <li><b>Katlar</b> bağlı sahnelerdir: 🪜 merdiven iğnesi iki katta da aynı yerdedir. Birden çok katlı mekânın sahneleri kendi adıyla bir <b>📁 klasöre</b> toplanır.</li>
     <li><b>Kişiler</b> savaşa girmeyen jetonlardır. Jetonun ⋯ menüsünde karakter sayfaları ve <b class="d">⚔ Savaşa hazırla</b> düğmesi bulunur; huyları ve sırları defterdeki kayda yazılır.</li>
   </ul>
   <h3>🏰 Rastgele zindan</h3>
@@ -1047,7 +1058,7 @@ b.d { border-color: transparent; }
     <li>Şekli seçip haritadaki duvarın üstünden geçin:
       <b>📏 Düz</b> tek çizgi, <b>✏ Serbest</b> elle çizer gibi kıvrımlı duvar (mağara, kaya, ağaçlık kenarı), <b>⬜ Kutu</b> dört duvar birden, <b>⚪ Daire</b> ortasından dışa sürükleyerek kule ya da sütun. Şekiller pencere, sahte duvar, ağaçlık gibi bütün türlerde çalışır.</li>
     <li><b>Uçlar kare köşesine yapışsın</b> işaretini kaldırırsanız çizgi istediğiniz yerde başlar ve biter; çizerken <kbd>Alt</kbd> basılı tutmak bunu geçici olarak tersine çevirir. Yakındaki duvar ucuna yine yapışır, arada boşluk kalmaz.</li>
-    <li><b>🚪 Kapı çiz</b> ile kapı parçası çizin. ✋ modunda kapıya tıklayınca açılır (yeşil kesikli) ya da kapanır (kahverengi).</li>
+    <li><b>🚪 Kapı çiz</b> ile kapı parçası çizin. ✋ modunda kapıya tıklayınca açılır (yeşil kenarlı) ya da kapanır (altın kenarlı). Yan yana kanatlar birlikte açılır.</li>
     <li><b>✂ Sil</b> ile tıkladığınız duvarı siler (serbest çizim, kutu ve daire bütün olarak; <kbd>Shift</kbd> ile yalnızca o parça), <b>Tümünü sil</b> hepsini kaldırır.</li>
     <li>Duvarların işe yaraması için 🌫 panelinde savaş sisini açıp Görüş: <b>Görüş hattı</b> seçin. Duvarlar ve kapalı kapılar görüşü keser. Duvarları yalnızca siz görürsünüz.</li>
   </ol>
@@ -1060,7 +1071,7 @@ b.d { border-color: transparent; }
     <tr><td>👻 Sahte duvar (illüzyon)</td><td>Keser</td><td>Yürünebilir</td></tr>
     <tr><td>🌲 Ağaçlık</td><td>İlk çizginin arkası görünür, ikincisinin görünmez</td><td>Yürünebilir</td></tr>
   </table>
-  <p><b>Kilitli kapı:</b> <kbd>Shift</kbd> ile kapıya tıklayınca kilitlenir (kırmızı görünür); kilitli kapıyı açmadan önce size sorulur.</p>
+  <p><b>Kilitli kapı:</b> <kbd>Shift</kbd> ile kapıya tıklayınca kilitlenir (kırmızı görünür); kilitli kapıyı açmadan önce size sorulur. Oyuncular kilitli kapıyı açamaz; denerlerse zar kaydına yazılır. Kapıları hiç açamasınlar isterseniz 🧱 panelindeki <b>"Oyuncular yanlarındaki kapıyı açabilsin"</b> işaretini kaldırın.</p>
   <p><b>↕ Yükseklik sınırı:</b> 🧱 panelindeki bu bölümde duvarın altını ve üstünü ft olarak yazın; boş bırakılan taraf sınırsızdır. Üstü 5 ft olan duvarın ardı görünür ama yürünerek geçilmez, üstünden uçulur. Altı 10 ft olan duvarın (köprü, kemer) altından görülür ve geçilir. Çizili bir duvara vermek için <b>↕ Duvara uygula</b> ile üstüne tıklayın; sınırlı duvarlar kesikli çizilir.</p>
   <p>Oyuncular jetonlarını duvarın ya da kapalı kapının içinden geçiremez; siz her jetonu istediğiniz yere taşıyabilirsiniz. Bu kuralı 🧱 panelindeki <b>"Oyuncular duvardan ve kapalı kapıdan geçemesin"</b> işaretinden kapatabilirsiniz.</p>
   <h3>📥 Foundry ya da Dungeondraft haritası aktarmak</h3>

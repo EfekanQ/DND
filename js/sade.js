@@ -146,7 +146,7 @@ function sadeDmBasla() {
   const acik = ES.durum === 'acik';
   return `<section class="dm-bos sd-basla"><h3>👋 Üç adımda başlayın</h3><ol>
     <li class="${acik ? 'tamam' : 'sira'}"><b>Oyuncuları çağırın</b>${acik ? `<p>Oda açık. Bağlantıyı oyunculara gönderin; kartları buraya kendiliğinden gelir.</p><button type="button" class="dugme ana" data-es="davet">🔗 Davet bağlantısını kopyala</button> <span class="sd-kod">Oda kodu: <b>${esc(dm.esOda)}</b></span>` : `<p>Çevrimiçi oturumu başlatın, çıkan bağlantıyı oyunculara gönderin.</p><button type="button" class="dugme ana" data-es="panel">🌐 Çevrimiçi oturum aç</button>`}</li>
-    <li><b>Masayı hazırlayın</b><p>Haritayı yükleyin ya da rastgele zindan, ev, han üretin, yaratıkları yerleştirin.</p><button type="button" class="dugme" data-sd="masa">⚔ Savaş Masası'na git</button></li>
+    <li><b>Masayı hazırlayın</b><p>Haritayı yükleyin ya da rastgele zindan, bina, köy ya da şehir üretin, yaratıkları yerleştirin.</p><button type="button" class="dugme" data-sd="masa">⚔ Savaş Masası'na git</button></li>
     <li><b>Oynayın</b><p>Oyuncular katılınca canlarını, zarlarını ve durumlarını bu ekrandan izlersiniz.</p></li></ol>
     <p class="sd-diger">Tek başınıza denemek için: <button type="button" class="dugme kucuk" data-sd="ornekDm">🧪 Örnek karakter ekle</button></p>
     <p class="sd-diger">İnternetsiz oynuyorsanız: <button type="button" class="dugme kucuk" data-eylem="ice">📂 Dosyadan karakter ekle</button> <button type="button" class="dugme kucuk" data-eylem="ktListe">📚 Bu tarayıcıdaki karakterler</button></p></section>`;

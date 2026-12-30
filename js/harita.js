@@ -343,7 +343,7 @@ function haritaDmHTML() {
   const bagli = typeof ES !== 'undefined' && ES.durum === 'acik';
   return `<div class="hr-arac">
       <label class="dugme ana">🖼 Harita resmi yükle<input type="file" accept="image/*" data-hr="resim" hidden></label>
-      ${typeof znAc === 'function' ? '<button type="button" class="dugme" data-zn-ac title="Zindan, ev ya da han haritası üretir: odaları, kapıları, eşyaları ve katlarıyla">🏰 Rastgele mekân</button>' : ''}
+      ${typeof znAc === 'function' ? '<button type="button" class="dugme" data-zn-ac title="Zindan, ev, han, kale, şato, köy ya da şehir haritası üretir: odaları, kapıları, eşyaları ve katlarıyla">🏰 Rastgele mekân</button>' : ''}
       ${sayi('hucre', agT(H) ? 'Altıgen (px)' : 'Kare (px)', 10, 400)} ${sayi('ox', 'Kaydır X', -400, 400)} ${sayi('oy', 'Y', -400, 400)}
       <label><input type="checkbox" data-hr-ayar="izgara"${H.izgara !== false ? ' checked' : ''}> Izgara</label>
       ${agSecim(H)}

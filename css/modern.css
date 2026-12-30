@@ -1052,3 +1052,20 @@ html .ic-seg.ic-turler button[aria-pressed="true"] { border-color: var(--y-vurgu
   .mk-kisi i { width: 84%; height: 84%; background: #35628a; border: 1.5px solid #dbe9f5; font-size: calc(var(--mk-kare) * .46); } .mk-no i { width: 74%; height: 74%; background: rgba(139,30,30,.92); font-size: calc(var(--mk-kare) * .44); } .mk-no.g i { background: rgba(47,107,47,.95); }
 }
 @media screen { .hr-esya > span:has(> .he-svg) { filter: none; } } /* çizimlerin gölgesi kendi içinde */
+/* ===== sahne klasörleri (js/harita4.js) ===== */
+@media screen {
+  .sh-cipler { gap: 4px; margin: 0 0 6px; scrollbar-width: none; }
+  .sh-cip { flex: none; display: inline-flex; align-items: center; gap: 5px; max-width: 200px; padding: 4px 10px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: var(--y-soluk); font: inherit; font-size: 12.5px; line-height: 1.4; cursor: pointer; }
+  .sh-cip b { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sh-cip small { opacity: .75; } .sh-cip span { font-size: 11px; }
+  .sh-cip i { width: 6px; height: 6px; border-radius: 50%; background: var(--y-vurgu); flex: none; }
+  .sh-cip:hover { background: var(--y-yuzey2); color: var(--y-yazi); } .sh-cip.secili { background: var(--y-vurgu-hafif); color: var(--y-vurgu-metin); }
+  .sh-cip:focus-visible { outline: 2px solid var(--y-vurgu); outline-offset: -2px; }
+  :root:root:root .modal-kutu.sh-modal { width: min(760px, 96vw); max-width: 96vw; }
+  .sh-liste li { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 6px 12px; align-items: center; } .sh-liste li[hidden] { display: none; } .sh-liste li > :is(img, .sh-bos) { grid-row: 1 / 3; width: 96px; height: 64px; } .sh-liste .sh-bilgi { flex-direction: row; align-items: baseline; gap: 10px; } .sh-liste .sh-bilgi small { flex: none; } .sh-liste .sh-dugme { justify-content: flex-start; align-items: center; } .sh-liste .sh-kl { order: 1; margin-left: auto; }
+  .sh-ust { display: flex; gap: 8px; margin: 0 0 10px; } .sh-ust input { flex: 1; min-width: 0; }
+  .sh-grup { margin: 0 0 10px; border: 1px solid var(--y-cizgi2); border-radius: 12px; padding: 0 8px; } .sh-grup[open] { padding-bottom: 8px; } .sh-grup.ustu { border-color: var(--y-vurgu); background: var(--y-vurgu-hafif); }
+  .sh-grup > summary { display: flex; align-items: center; gap: 8px; padding: 8px 4px; cursor: pointer; list-style: none; } .sh-grup > summary::-webkit-details-marker { display: none; } .sh-grup > summary::before { content: '›'; width: 10px; transition: transform .15s; } .sh-grup[open] > summary::before { transform: rotate(90deg); }
+  .sh-grup > summary b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .sh-grup > summary small { color: var(--y-soluk); flex: none; } .sh-grup > summary > span { margin-left: auto; display: flex; gap: 4px; flex: none; }
+  .sh-kl { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; } .sh-kl select { width: auto; max-width: 130px; padding: 4px 24px 4px 8px; font-size: 13px; min-height: 0; }
+}
+@media screen and (max-width: 620px) { .sh-liste li { grid-template-columns: 64px minmax(0, 1fr); } .sh-liste li > :is(img, .sh-bos) { grid-row: 1; width: 64px; height: 44px; } .sh-liste .sh-dugme { grid-column: 1 / 3; } .sh-liste .sh-bilgi { flex-wrap: wrap; gap: 0 10px; } .sh-liste .sh-bilgi b { flex: 1 1 100%; } .sh-grup > summary { flex-wrap: wrap; } .sh-cip { padding: 7px 12px; } }

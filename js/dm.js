@@ -1266,13 +1266,13 @@ document.addEventListener('click', e => {
 const MASA_POP = {
   hazir: ['📋', 'Karşılaşma', 'Yaratık seç, zorluğu gör, haritaya koy; savaşı bitir'],
   jeton: ['👥', 'Jetonlar', 'Jeton boyutu, gizleme, görsel ve kalıcı alanlar'],
-  harita: ['🗺', 'Harita', 'Harita resmi, ızgara, işaretler, rastgele zindan, ev ve han'],
+  harita: ['🗺', 'Harita', 'Harita resmi, ızgara, işaretler, rastgele zindan, bina, köy ve şehir'],
   yardim: ['❓', 'Yardım', 'Adım adım tur, konular ve öğretici']
 };
 function masaYardimHTML() {
   return `<ol class="masa-adim">
     <li><b>Karşılaşmayı hazırlayın.</b> <button type="button" class="dugme kucuk" data-masa-pop="hazir">📋 Karşılaşma</button> penceresinde yaratık arayıp seçin ya da <b>🎲 Benim için seç</b> deyin, sonra <b>🗺 Haritaya koy</b>.</li>
-    <li><b>Haritayı kurun.</b> <button type="button" class="dugme kucuk" data-masa-pop="harita">🗺 Harita</button> ile resim yükleyin, ızgarayı ayarlayın ya da rastgele zindan, ev, han üretin. Jetonları haritada sürükleyin.</li>
+    <li><b>Haritayı kurun.</b> <button type="button" class="dugme kucuk" data-masa-pop="harita">🗺 Harita</button> ile resim yükleyin, ızgarayı ayarlayın ya da rastgele zindan, bina, köy ya da şehir üretin. Jetonları haritada sürükleyin.</li>
     <li><b>Oynayın.</b> Oyuncular yaratıkları görünce soldaki <b>⚔ Savaşı başlat</b> düğmesine basın. Sonra <b>Sıradaki ▶</b> ile tur ilerletin; jetona ya da listedeki ada tıklayınca hedef seçilir. Haritanın solundaki dikey çubukta çizim, ölçü, sis ve duvar araçları vardır (üzerine gelince adı yazar).</li>
     <li><b>Oyuncuları bağlayın.</b> Üstteki <b>🌐 Çevrimiçi oturum</b> ile oda açın; oyuncular haritayı kendi ekranlarında görür.</li>
   </ol><p class="es-not">Ayrıntılı anlatım için sağ üstteki <b>❓ Kılavuz</b>.</p>`;

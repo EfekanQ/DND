@@ -190,6 +190,7 @@ function ktAltinda(u, j, M) {
   for (let i = 0; i < (u.r || 0); i++) [x, y] = [y, 1 - x]; return !!M[Math.min(23, Math.floor(y * 24)) * 24 + Math.min(23, Math.floor(x * 24))];
 }
 function ktUstVeri(H, d, dmMi) {
+  if (H.zindan && H.zindan.bina && !H.uzY) { H.uzY = 1; (H.ustler || []).forEach(u => { if (u && u.tur !== 'agac') u.uz = 0; }); } /* üretilen yerlerde çatı ancak önündeki sokak görülünce belirir */
   const L = (H.ustler || []).filter(u => u && u.g && (dmMi || !u.gizli)); if (!L.length) return; const kisi = dmMi ? '' : hsKisi(H);
   const J = hrDmJetonlar(), P = J.filter(j => (j.oyuncu || j.yoldas) && (!kisi || hsKimlik(j) === kisi)); const o = [];
   L.forEach(u => {
@@ -271,7 +272,7 @@ function ktAltCiz(k) {
 function ktHayalet() { const H = hrDm(), k = ktKatlar(shBu()).find(z => H.altKat && z.id === H.altKat.s); if (!k) return null; const T = k.H; return { s: k.id, id: T.resimId || '', gen: T.gen, yuk: T.yuk, hucre: T.hucre, ox: +T.ox || 0, oy: +T.oy || 0, x: k.x, y: k.y, izgara: false, hayalet: true, b: '' }; }
 function ktUstCiz(k) {
   const el = k.querySelector('.kt-ustler'), d = k._d; if (!el || !d) return; const h = Math.max(10, +d.hucre || 50), ox = +d.ox || 0, oy = +d.oy || 0, dmMi = hxDmMi(k), duz = dmMi && k._mod === 'ktUst';
-  const L = (Array.isArray(d.ustler) ? d.ustler : []).slice(0, 60), v = u => { if (GR.depo[u.g]) return GR.depo[u.g]; if (!dmMi) grIste(u.g); return ''; };
+  const L = (Array.isArray(d.ustler) ? d.ustler : []).slice(0, 160), v = u => { if (GR.depo[u.g]) return GR.depo[u.g]; if (!dmMi) grIste(u.g); return ''; };
   const anahtar = JSON.stringify([agT(d), h, ox, oy, L, L.map(u => !!GR.depo[u.g]), duz, KT.sec, d.sis && L.some(u => u.tur === 'agac') ? d.sis.b : '']); el.classList.toggle('duzenle', duz); if (el._h === anahtar) { L.forEach(v); return; } el._h = anahtar;
   const eski = new Map([...el.children].map(e => [e.dataset.u, e])); const yeni = new Set();
   L.forEach(u => {
@@ -477,7 +478,7 @@ function ktSahne() { const A = shAktif() || shYeni('1. kat'); return A; }
 function ktYeniKat(ust) {
   const A = ktSahne(), H = hrDm(), L = shListe(); if (!ust && ktAltVar(H)) return null; let m = L.length + 1; while (L.some(s => s.ad === `${m}. kat`)) m++;
   const S = { id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ad: ust ? `${m}. kat` : L.some(s => s.ad === 'Bodrum') ? `${m}. kat` : 'Bodrum', guncel: Date.now(), g: '', h: { resimId: '', gen: 0, yuk: 0, hucre: H.hucre || 50, ox: 0, oy: 0, izgara: true, paylas: true, konum: {}, gizli: {}, isaretler: [], boyEk: {}, igneler: [] } }; if (agT(H)) S.h.altigen = H.altigen;
-  ['sis', 'sisKisi', 'gorusModu', 'isikFt', 'sisOto', 'zaman', 'hava', 'isikEtki'].forEach(a => { if (H[a] !== undefined) S.h[a] = JSON.parse(JSON.stringify(H[a])); }); L.splice(L.indexOf(A) + (ust ? 1 : 0), 0, S);
+  ['sis', 'sisKisi', 'gorusModu', 'isikFt', 'sisOto', 'zaman', 'hava', 'isikEtki'].forEach(a => { if (H[a] !== undefined) S.h[a] = JSON.parse(JSON.stringify(H[a])); }); if (A.klasor) S.klasor = A.klasor; L.splice(L.indexOf(A) + (ust ? 1 : 0), 0, S);
   if (ust) S.h.altKat = { s: A.id, dx: 0, dy: 0, ft: 10 }; else H.altKat = { s: S.id, dx: 0, dy: 0, ft: 10 }; dmKaydet(); return S;
 }
 function ktAltSec(id) {

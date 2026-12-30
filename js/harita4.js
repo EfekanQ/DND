@@ -9,7 +9,7 @@
 if (typeof HR_ISARET !== 'undefined') HR_ISARET.gkapi = { ad: 'Gizli kapı', ikon: '🚪', renk: 'rgba(150,95,30,.55)', not: 'Gizli kapı: aktif aramada Bilgelik (Algı) ya da Zekâ (Araştırma) ile bulunur.' };
 
 /* ======================= sahneler ======================= */
-const SH = {};
+const SH = { kapali: new Set() };
 function shListe() { dm.sahneler = Array.isArray(dm.sahneler) ? dm.sahneler : []; return dm.sahneler; }
 function shKopya(o) { return JSON.parse(JSON.stringify(o || {})); }
 function shAktif() { return shListe().find(s => s.id === dm.sahneAktif) || null; }
@@ -21,7 +21,26 @@ function shKaydet(s) {
   if (s.g && !GR.depo[s.g]) s.g = '';
   if (!s.g && HR.resim && HR.resimId === H.resimId) shUyar(`⚠ "${s.ad}" sahnesinin harita resmi bu tarayıcıya sığmadı: sahne resimsiz kaydedildi. Resim dosyasını saklayın.`);
 }
-function shYeni(ad) { const s = { id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ad: String(ad || 'Sahne').slice(0, 60) }; shKaydet(s); shListe().push(s); dm.sahneAktif = s.id; return s; }
+function shYeni(ad) { const s = { id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ad: String(ad || 'Sahne').slice(0, 60) }; const f = shSuzgec(); if (f && f !== '-') s.klasor = f; shKaydet(s); shListe().push(s); dm.sahneAktif = s.id; return s; }
+/* klasörler: s.klasor = klasör adı, dm.shKlasorler = klasör sırası, dm.shSuzgec = şeritte seçili klasör ('' tümü, '-' klasörsüz) */
+function shKlasorler() {
+  const K = dm.shKlasorler = Array.isArray(dm.shKlasorler) ? dm.shKlasorler : []; shListe().forEach(s => { if (s.klasor && !K.includes(s.klasor)) K.push(s.klasor); }); return K;
+}
+const shKl = s => (s && s.klasor) || '-';
+function shSirali() { const K = shKlasorler(), L = shListe(); return K.length ? [...K, '-'].flatMap(k => L.filter(s => shKl(s) === k)) : L; }
+/* sahne değişince şerit açılan sahnenin klasörünü izler */
+function shSuzgec() {
+  const A = shAktif(); if (SH.sonAk !== dm.sahneAktif) { SH.sonAk = dm.sahneAktif; if (dm.shSuzgec && A) dm.shSuzgec = shKl(A); }
+  const f = dm.shSuzgec || ''; return f && shListe().some(s => shKl(s) === f) && shListe().some(s => s.klasor) ? f : '';
+}
+const shAdli = s => (s.klasor ? s.klasor + ' › ' : '') + s.ad;
+/* birlikte kurulan katlar tek klasöre: sahnenin kendi klasörü varsa oraya, yoksa mekânın adıyla yeni klasöre */
+function shKatKlasor(A, ad, L) {
+  if (dm.deneme || !A) return; const K = shKlasorler(), oto = A.klasorOto && A.klasorOto === A.klasor;
+  if (oto) { const e = A.klasor; delete A.klasor; delete A.klasorOto; if (!shListe().some(s => s.klasor === e)) K.splice(K.indexOf(e), 1); }
+  if (!A.klasor && L.length) { const t = String(ad || 'Mekân').slice(0, 40); let k = t, n = 2; while (K.includes(k)) k = `${t} ${n++}`; A.klasor = A.klasorOto = k; K.push(k); }
+  L.forEach(s => { if (A.klasor) s.klasor = A.klasor; else delete s.klasor; });
+}
 function shYukle(s) {
   const h = shKopya(s.h);
   dm.harita = Object.keys(h).length ? h : null; const H = hrDm();
@@ -108,12 +127,17 @@ function shSekmeHTML() {
     const r = shResim(s); const ak = s.id === dm.sahneAktif; const yy = s.id === yid;
     return `<button type="button" class="sh-sekme${ak ? ' aktif' : ''}" data-shs="${s.id}" title="${esc(s.ad)}${ak ? ' (açık)' : ' · tıkla: aç'}${yy ? ' · oyuncular bunu görüyor' : ''} · çift tıkla: yeniden adlandır" aria-pressed="${ak}">
       <span class="sh-kucuk">${r ? shKucukImg(r) : '🗺'}${yy ? '<i class="sh-tv" title="Oyuncular bunu görüyor">📺</i>' : ''}</span>
-      <span class="sh-sad">${esc(s.ad)}</span></button>`;
+      <span class="sh-sad">${esc(s.klasor && s.ad.endsWith(' · ' + s.klasor) ? s.ad.slice(0, -s.klasor.length - 3) : s.ad)}</span></button>`;
   };
   const kayitsiz = !A ? `<button type="button" class="sh-sekme aktif kayitsiz" title="Bu harita henüz sahne değil. + ile yeni sahne açınca otomatik kaydedilir." aria-pressed="true"><span class="sh-kucuk">${HR.resim ? shKucukImg(HR.resim) : '🗺'}${!shYayinda() ? '<i class="sh-tv">📺</i>' : ''}</span><span class="sh-sad">Kaydedilmemiş</span></button>` : '';
-  return `<div class="sh-sekmeler" role="tablist" aria-label="Sahneler">${L.map(sekme).join('')}${kayitsiz}
+  const f = shSuzgec(), K = L.some(s => s.klasor) ? [...shKlasorler(), '-'].map(k => [k, L.filter(s => shKl(s) === k)]).filter(q => q[1].length) : [];
+  const cip = (k, ad, n, ic) => `<button type="button" class="sh-cip${f === k ? ' secili' : ''}" data-shf="${esc(k)}" aria-pressed="${f === k}" title="${k ? esc(ad) + ' içindeki sahneleri göster' : 'Bütün sahneleri göster'}">${k && k !== '-' ? '📁 ' : ''}<b>${esc(ad)}</b> <small>${n}</small>${ic && ic.some(s => s.id === dm.sahneAktif) ? '<i title="Açık sahne burada"></i>' : ''}${ic && yid && ic.some(s => s.id === yid) ? '<span title="Oyuncular bu klasörde">📺</span>' : ''}</button>`;
+  /* şerit yeniden çizilince kaydırma yerinde kalsın, açılan sahne görünsün */
+  const es = document.querySelector('.sh-sira'), sol = es ? es.scrollLeft : 0, gorun = SH.sonGor !== dm.sahneAktif + f; SH.sonGor = dm.sahneAktif + f;
+  queueMicrotask(() => { const e = document.querySelector('.sh-sira'), a = e && e.querySelector('.sh-sekme.aktif'); if (!e) return; e.scrollLeft = sol; if (!gorun || !a) return; const r = e.getBoundingClientRect(), q = a.getBoundingClientRect(); if (q.left < r.left) e.scrollLeft -= r.left - q.left + 8; else if (q.right > r.right) e.scrollLeft += q.right - r.right + 8; });
+  return `<div class="sh-sekmeler">${K.length ? `<div class="sh-cipler" role="group" aria-label="Sahne klasörleri">${cip('', 'Tümü', L.length)}${K.map(([k, ic]) => cip(k, k === '-' ? 'Klasörsüz' : k, ic.length, ic)).join('')}</div>` : ''}<div class="sh-sira" role="tablist" aria-label="Sahneler">${shSirali().filter(s => !f || shKl(s) === f).map(sekme).join('')}${kayitsiz}
     <button type="button" class="sh-sekme sh-arti" data-shs-yeni title="Yeni boş sahne (şu anki harita otomatik kaydedilir)"><span class="sh-kucuk">＋</span><span class="sh-sad">Yeni sahne</span></button>
-    <button type="button" class="sh-yonet" data-sh-ac title="Sahneleri yönet: sırala, yeniden adlandır, sil, oyunculara göster">⚙</button></div>`;
+    <button type="button" class="sh-yonet" data-sh-ac title="Sahneleri yönet: sırala, yeniden adlandır, sil, klasörle, oyunculara göster">⚙</button></div></div>`;
 }
 function shYeniBos() {
   const L = shListe(); let n = L.length + 1; while (L.some(s => s.ad === `Sahne ${n}`)) n++;
@@ -130,7 +154,7 @@ function shYeniBos() {
   ciz();
 }
 function shKaydir(n) {
-  const L = shListe(); if (!L.length) return;
+  const f = shSuzgec(), L = shSirali().filter(s => !f || shKl(s) === f); if (!L.length) return;
   const i = L.findIndex(s => s.id === dm.sahneAktif);
   const j = i < 0 ? (n > 0 ? 0 : L.length - 1) : i + n;
   if (j >= 0 && j < L.length) shGec(L[j]);
@@ -138,6 +162,7 @@ function shKaydir(n) {
 document.addEventListener('click', e => {
   if (typeof dm === 'undefined' || !e.target.closest) return;
   if (e.target.closest('[data-shs-yeni]')) { shYeniBos(); return; }
+  const f = e.target.closest('[data-shf]'); if (f) { dm.shSuzgec = f.dataset.shf; dmKaydet(); ciz(); return; }
   const b = e.target.closest('[data-shs]'); if (!b) return;
   const s = shListe().find(x => x.id === b.dataset.shs); if (s) shGec(s);
 });
@@ -159,21 +184,50 @@ function shBos() {
 function shPanelHTML() {
   const L = shListe(); const A = shAktif();
   const boyut = s => { const v = s.g && GR.depo[s.g]; return v ? Math.round(v.length * 0.75 / 1024) + ' KB' : 'resimsiz'; };
+  const K = shKlasorler(), satir = (s, i, n) => `<li class="${s.id === dm.sahneAktif ? 'aktif' : ''}" draggable="true" data-shli="${s.id}">
+      ${s.g && GR.depo[s.g] ? shKucukImg(GR.depo[s.g]) : '<span class="sh-bos">🗺</span>'}
+      <div class="sh-bilgi"><b>${i + 1}. ${esc(s.ad)}</b>${s.id === dm.sahneAktif ? ' <small class="sh-etiket">sizde açık</small>' : ''}<small>${boyut(s)} · ${new Date(s.guncel || 0).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></div>
+      <div class="sh-dugme"><label class="sh-kl" title="Bu sahnenin klasörü">📁 <select data-sh-kl="${s.id}" aria-label="${esc(s.ad)} klasörü"><option value="">Klasörsüz</option>${K.map(k => `<option${s.klasor === k ? ' selected' : ''}>${esc(k)}</option>`).join('')}<option value="+">＋ Yeni klasör…</option></select></label>${s.id === dm.sahneAktif ? `<button type="button" class="dugme kucuk" data-sh="guncelle" data-id="${s.id}" title="Şu anki haritayı bu sahneye kaydet">💾 Kaydet</button>` : `<button type="button" class="dugme kucuk ana" data-sh="gec" data-id="${s.id}" title="Bu sahneyi açıp düzenleyin${dm.sahneTakip ? ' (oyuncular da geçer)' : ' (oyuncular şu anki haritada kalır)'}">▶ Aç</button>`}${shGosterilenId() === s.id ? '<span class="sh-yayinda" title="Oyuncular bu haritayı görüyor">📺 Oyuncularda</span>' : `<button type="button" class="dugme kucuk" data-sh="goster" data-id="${s.id}" title="Oyuncuları bu haritaya geçir (siz hangi sahnedeyseniz orada kalırsınız)">📺 Oyunculara göster</button>`}
+        <button type="button" class="dugme kucuk" data-sh="yukari" data-id="${s.id}" title="Yukarı taşı"${i ? '' : ' disabled'}>↑</button><button type="button" class="dugme kucuk" data-sh="asagi" data-id="${s.id}" title="Aşağı taşı"${i < n - 1 ? '' : ' disabled'}>↓</button><button type="button" class="dugme kucuk" data-sh="ad" data-id="${s.id}" title="Yeniden adlandır">✎</button><button type="button" class="dugme kucuk" data-sh="sil" data-id="${s.id}" title="Sahneyi sil">🗑</button></div></li>`;
+  const grup = k => { const G = L.filter(s => shKl(s) === k), i = K.indexOf(k), o = k === '-', d = (a, t, y, kp) => `<button type="button" class="dugme kucuk" data-shk="${a}" title="${t}" aria-label="${t}"${kp ? ' disabled' : ''}>${y}</button>`; return o && !G.length ? '' : `<details class="sh-grup" data-shg="${esc(k)}"${SH.kapali.has(k) ? '' : ' open'}><summary><b>${o ? 'Klasörsüz' : '📁 ' + esc(k)}</b> <small>${G.length} sahne${G.some(s => s.id === shGosterilenId()) ? ' · 📺 oyuncular burada' : ''}</small>${o ? '' : `<span>${d('yukari', 'Klasörü yukarı taşı', '↑', !i)}${d('asagi', 'Klasörü aşağı taşı', '↓', i === K.length - 1)}${d('ad', 'Klasörün adını değiştir', '✎')}${d('sil', 'Klasörü kaldır (sahneler silinmez)', '🗑')}</span>`}</summary>${G.length ? `<ul class="sh-liste">${G.map((s, j) => satir(s, j, G.length)).join('')}</ul>` : '<p class="es-not">Boş klasör. Sahneleri buraya sürükleyin ya da sahnenin 📁 listesinden bu klasörü seçin.</p>'}</details>`; };
+  const gruplar = K.length ? [...K, '-'].map(grup).join('') : `<ul class="sh-liste">${L.map((s, i) => satir(s, i, L.length)).join('')}</ul>`;
   return `<h3>🗺 Sahneler (kayıtlı haritalar)</h3>
     <p class="bilgi">Her sahne kendi harita resmini, jeton konumlarını, savaş sisini, eşyalarını, çizimlerini, saatini ve havasını saklar. Başka sahne açınca şu anki harita ${A ? `<b>${esc(A.ad)}</b> sahnesine otomatik kaydedilir` : 'kaydedilmemişse kaybolur (önce kaydedin)'}.</p>
     <div class="sh-yayin-bilgi"><span>📺 Oyuncular şu an <b>${esc(shGosterilenAd())}</b> haritasını görüyor.</span>
       <label><input type="checkbox" data-sh-takip${dm.sahneTakip ? ' checked' : ''}> Bir sahneyi açınca oyunculara da hemen göster</label>
       <small>İşaret kaldırılırsa sahneyi arka planda açıp hazırlarsınız; oyuncular, siz <b>📺 Oyunculara göster</b> diyene kadar eski haritada kalır.</small></div>
     <div class="sh-yeni"><input type="text" id="sh-ad" maxlength="60" placeholder="Sahne adı (ör. Köy meydanı)" value="${A ? '' : esc(hrDm().zindan ? 'Zindan' : '')}"><button type="button" class="dugme ana" data-sh="kaydetYeni">💾 Şu anki haritayı yeni sahne olarak kaydet</button><button type="button" class="dugme" data-sh="bos">➕ Boş harita</button></div>
-    ${L.length ? `<ul class="sh-liste">${L.map((s, i) => `<li class="${s.id === dm.sahneAktif ? 'aktif' : ''}">
-      ${s.g && GR.depo[s.g] ? shKucukImg(GR.depo[s.g]) : '<span class="sh-bos">🗺</span>'}
-      <div class="sh-bilgi"><b>${i + 1}. ${esc(s.ad)}</b>${s.id === dm.sahneAktif ? ' <small class="sh-etiket">sizde açık</small>' : ''}<small>${boyut(s)} · ${new Date(s.guncel || 0).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</small></div>
-      <div class="sh-dugme">${s.id === dm.sahneAktif ? `<button type="button" class="dugme kucuk" data-sh="guncelle" data-id="${s.id}" title="Şu anki haritayı bu sahneye kaydet">💾 Kaydet</button>` : `<button type="button" class="dugme kucuk ana" data-sh="gec" data-id="${s.id}" title="Bu sahneyi açıp düzenleyin${dm.sahneTakip ? ' (oyuncular da geçer)' : ' (oyuncular şu anki haritada kalır)'}">▶ Aç</button>`}${shGosterilenId() === s.id ? '<span class="sh-yayinda" title="Oyuncular bu haritayı görüyor">📺 Oyuncularda</span>' : `<button type="button" class="dugme kucuk" data-sh="goster" data-id="${s.id}" title="Oyuncuları bu haritaya geçir (siz hangi sahnedeyseniz orada kalırsınız)">📺 Oyunculara göster</button>`}
-        <button type="button" class="dugme kucuk" data-sh="yukari" data-id="${s.id}" title="Yukarı taşı"${i ? '' : ' disabled'}>↑</button><button type="button" class="dugme kucuk" data-sh="asagi" data-id="${s.id}" title="Aşağı taşı"${i < L.length - 1 ? '' : ' disabled'}>↓</button><button type="button" class="dugme kucuk" data-sh="ad" data-id="${s.id}" title="Yeniden adlandır">✎</button><button type="button" class="dugme kucuk" data-sh="sil" data-id="${s.id}" title="Sahneyi sil">🗑</button></div></li>`).join('')}</ul>` : '<p><small>Henüz kayıtlı sahne yok.</small></p>'}
+    ${L.length ? `<div class="sh-ust"><button type="button" class="dugme kucuk" data-sh="klYeni">📁 Yeni klasör</button>${L.length > 7 ? `<input type="search" id="sh-ara" placeholder="Sahne ara…" aria-label="Sahne ara" value="${esc(SH.ara || '')}">` : ''}</div>${gruplar}` : '<p><small>Henüz kayıtlı sahne yok.</small></p>'}
     <p class="es-not">Sahneler tarayıcı belleğinde durur; çok sayıda büyük resim belleği doldurabilir. Tam yedek alırken sahneler de yedeğe girer.</p>`;
 }
-function shAc() { modalAc(shPanelHTML()); const k = document.querySelector('#modal .modal-kutu'); if (k) k.classList.add('sh-modal'); }
-function shYenile() { const ic = document.getElementById('modal-icerik'); if (ic && ic.querySelector('.sh-liste, .sh-yeni')) ic.innerHTML = shPanelHTML(); }
+function shAc() { SH.ara = ''; modalAc(shPanelHTML()); const k = document.querySelector('#modal .modal-kutu'); if (k) k.classList.add('sh-modal'); }
+function shYenile() { const ic = document.getElementById('modal-icerik'); if (ic && ic.querySelector('.sh-liste, .sh-yeni')) { const k = ic.closest('.modal-kutu') || ic, st = k.scrollTop, st2 = ic.scrollTop; ic.innerHTML = shPanelHTML(); k.scrollTop = st; ic.scrollTop = st2; shAra(); } }
+/* klasör işlemleri */
+function shAra() { const a = (SH.ara || '').trim().toLocaleLowerCase('tr'); document.querySelectorAll('#modal .sh-liste li').forEach(e => { const s = shListe().find(x => x.id === e.dataset.shli); e.hidden = !!a && !(s && shAdli(s).toLocaleLowerCase('tr').includes(a)); }); document.querySelectorAll('#modal .sh-grup').forEach(g => { g.hidden = !!a && !g.querySelector('li:not([hidden])'); if (a && !g.hidden) g.open = true; }); }
+function shKlasorSor(eski) {
+  const K = shKlasorler(), v = prompt(eski ? 'Klasörün yeni adı:' : 'Klasör adı (ör. Köy, Liman, Eski kale):', eski || ''), ad = (v || '').trim().slice(0, 40); if (!ad || ad === eski) return '';
+  if (ad === '-' || ad === '+' || K.includes(ad)) { alert(K.includes(ad) ? `"${ad}" adında bir klasör zaten var.` : 'Başka bir ad yazın.'); return ''; } return ad;
+}
+function shTasi(s, k) { if (!s) return; if (k) s.klasor = k; else delete s.klasor; delete s.klasorOto; SH.sonAk = null; dmKaydet(); shYenile(); ciz(); }
+document.addEventListener('input', e => { if (typeof dm !== 'undefined' && e.target.id === 'sh-ara') { SH.ara = e.target.value; shAra(); } });
+document.addEventListener('change', e => {
+  const t = e.target; if (typeof dm === 'undefined' || !t.dataset || !t.dataset.shKl) return;
+  let k = t.value; if (k === '+') { k = shKlasorSor(); if (!k) { shYenile(); return; } shKlasorler().push(k); } shTasi(shListe().find(s => s.id === t.dataset.shKl), k);
+});
+document.addEventListener('toggle', e => { const g = e.target; if (typeof dm === 'undefined' || !g.matches || !g.matches('.sh-grup') || SH.ara) return; SH.kapali[g.open ? 'delete' : 'add'](g.dataset.shg); }, true);
+document.addEventListener('click', e => {
+  const b = typeof dm !== 'undefined' && e.target.closest && e.target.closest('[data-shk]'); if (!b) return; e.preventDefault();
+  const K = shKlasorler(), k = b.closest('.sh-grup').dataset.shg, i = K.indexOf(k), a = b.dataset.shk, L = shListe().filter(s => s.klasor === k); if (i < 0) return;
+  if (a === 'yukari' || a === 'asagi') { const j = i + (a === 'yukari' ? -1 : 1); if (j < 0 || j >= K.length) return; [K[i], K[j]] = [K[j], K[i]]; }
+  else if (a === 'ad') { const y = shKlasorSor(k); if (!y) return; K[i] = y; L.forEach(s => { s.klasor = y; delete s.klasorOto; }); if (dm.shSuzgec === k) dm.shSuzgec = y; }
+  else if (a === 'sil') { if (L.length && !confirm(`"${k}" klasörü kaldırılsın mı? İçindeki ${L.length} sahne silinmez, klasörsüz kalır.`)) return; K.splice(i, 1); L.forEach(s => { delete s.klasor; delete s.klasorOto; }); }
+  dmKaydet(); shYenile(); ciz();
+});
+/* fareyle: sahneyi klasörün üstüne sürükle */
+document.addEventListener('dragstart', e => { const l = e.target.closest && e.target.closest('[data-shli]'); if (!l) return; SH.surukle = l.dataset.shli; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ''); });
+document.addEventListener('dragover', e => { if (!SH.surukle) return; const g = e.target.closest && e.target.closest('.sh-grup'); document.querySelectorAll('.sh-grup.ustu').forEach(x => { if (x !== g) x.classList.remove('ustu'); }); if (g) { e.preventDefault(); g.classList.add('ustu'); } });
+document.addEventListener('drop', e => { const g = SH.surukle && e.target.closest && e.target.closest('.sh-grup'); if (!g) return; e.preventDefault(); const s = shListe().find(x => x.id === SH.surukle), k = g.dataset.shg; SH.surukle = ''; if (s && shKl(s) !== k) shTasi(s, k === '-' ? '' : k); });
+document.addEventListener('dragend', () => { SH.surukle = ''; document.querySelectorAll('.sh-grup.ustu').forEach(x => x.classList.remove('ustu')); });
 function shGecmedenKaydet() {
   const A = shAktif(); if (A) { shKaydet(A); return true; }
   if (shBos()) return true;
@@ -197,7 +251,8 @@ document.addEventListener('click', e => {
   else if (a === 'gec' && s) { shGec(s); document.getElementById('modal').hidden = true; }
   else if (a === 'goster' && s) { shGoster(s.id); shYenile(); ciz(); }
   else if (a === 'bos') { if (!shGecmedenKaydet()) return; shSabitle(); dm.harita = null; dm.sahneAktif = ''; HR.resim = ''; HR.resimId = ''; try { hrResimSilDepo(); } catch (er) { /* yok */ } if (HR.dmKok) HR.dmKok._g = null; if (typeof HS !== 'undefined') { HS.sonKonum = ''; HS.gorA = ''; } hrDm(); dmKaydet(); document.getElementById('modal').hidden = true; ciz(); }
-  else if ((a === 'yukari' || a === 'asagi') && s) { const i = L.indexOf(s), j = i + (a === 'yukari' ? -1 : 1); if (j >= 0 && j < L.length) { [L[i], L[j]] = [L[j], L[i]]; dmKaydet(); shYenile(); ciz(); } }
+  else if (a === 'klYeni') { const k = shKlasorSor(); if (k) { shKlasorler().push(k); dmKaydet(); shYenile(); } }
+  else if ((a === 'yukari' || a === 'asagi') && s) { const G = L.filter(x => shKl(x) === shKl(s)), k = G[G.indexOf(s) + (a === 'yukari' ? -1 : 1)], i = L.indexOf(s), j = L.indexOf(k); if (k) { [L[i], L[j]] = [L[j], L[i]]; dmKaydet(); shYenile(); ciz(); } }
   else if (a === 'ad' && s) { const ad = prompt('Sahnenin yeni adı:', s.ad); if (ad && ad.trim()) { s.ad = ad.trim().slice(0, 60); dmKaydet(); shYenile(); ciz(); } }
   else if (a === 'sil' && s) { if (confirm(`"${s.ad}" sahnesi silinsin mi? (Şu an açık haritaya dokunulmaz.)`)) { dm.sahneler = L.filter(x => x !== s); if (dm.sahneAktif === s.id) dm.sahneAktif = ''; if (dm.sahneYayin === s.id) dm.sahneYayin = ''; dmKaydet(); if (typeof grTemizle === 'function') grTemizle(); shYenile(); ciz(); } }
 });
@@ -248,7 +303,7 @@ if (typeof hxAracHTML === 'function') {
 function zoPanel() {
   const H = hrDm(); const Z = H.zindan; const L = (Z && Z.icerik) || [];
   const S = typeof hsSet === 'function' ? hsSet(H) : new Set();
-  return `<div class="hx-p-bas"><b>${Z && Z.bina ? '🏠 Binanın odaları' : '🏰 Zindan odaları'}</b><button type="button" data-hx="kapat" title="Kapat">×</button></div>
+  return `<div class="hx-p-bas"><b>${Z && /^(koy|sehir)$/.test(Z.bina) ? '⛲ Yapılar' : Z && Z.bina ? '🏠 Binanın odaları' : '🏰 Zindan odaları'}</b><button type="button" data-hx="kapat" title="Kapat">×</button></div>
     <ol class="zo-liste">${L.map((x, i) => {
       const acik = (Z.oda[i] || []).some(n => S.has(n));
       return `<li class="${x.eklendi ? 'eklendi' : ''}"><b>${i ? i : 'G'}</b><span><textarea data-zo-not="${i}" rows="1" maxlength="600" placeholder="Not yazın…" aria-label="${i ? 'Oda ' + i : 'Giriş'} notu">${esc(x.metin || '')}</textarea></span><span class="zo-d">
@@ -657,7 +712,7 @@ function dvCiz(k) {
   const H = dvDm(); const h = Math.max(10, +d.hucre || 50), ox = +d.ox || 0, oy = +d.oy || 0;
   const [W, Hh] = hrSahneBoyut(d);
   const arac = !!(k._mod && k._mod.startsWith('dv'));
-  const html = H.duvarlar.map(s => {
+  const html = H.duvarlar.filter(s => !s.k || arac).map(s => {
     const x1 = ox + s.x1 * h, y1 = oy + s.y1 * h, x2 = ox + s.x2 * h, y2 = oy + s.y2 * h;
     const T = !s.k && DV_TUR[s.t]; const sinif = s.k ? (s.a ? 'kapi acik' : 'kapi') : T ? 'duvar dv-' + s.t : 'duvar';
     const uz = Math.hypot(x2 - x1, y2 - y1) || 1, ok = !s.k && s.t === 'tekyon' ? `<path class="dv-ok" d="M${(x1 + x2) / 2} ${(y1 + y2) / 2}l${-(y2 - y1) / uz * h * 0.35} ${(x2 - x1) / uz * h * 0.35}"/>` : '';
@@ -693,7 +748,8 @@ function dvPanel(k) {
     <details class="hs-gel"${DVC.yt || m === 'dvBoy' || DVC.ytAc ? ' open' : ''}><summary data-dv-ytac>↕ Yükseklik sınırı${DVC.yt ? `: ${ktYtYaz(DVC.yt)}` : ' (alçak duvar, köprü)'}</summary><div class="hx-p-sat"><label>Alt <input type="number" min="0" max="500" step="5" data-dv-yt="0" value="${DVC.yt && DVC.yt[0] != null ? DVC.yt[0] : ''}" placeholder="yer" style="width:60px"></label><label>Üst <input type="number" min="0" max="500" step="5" data-dv-yt="1" value="${DVC.yt && DVC.yt[1] != null ? DVC.yt[1] : ''}" placeholder="tavan" style="width:60px"> ft</label>${mod('dvBoy', '↕ Duvara uygula', 'Tıkladığınız duvara bu sınırı verir; kutular boşsa sınırı kaldırır')}</div><p class="hx-p-not">Yeni çizdikleriniz de bu sınırla çizilir. 5 ft'lik duvarın üstünden görülür ama yürünemez; üstünden uçulabilir. Altı 10 ft olan duvarın altından geçilir.</p></details>
     <div class="hx-p-sat"><small>${new Set(H.duvarlar.filter(d => !d.k).map(d => d.g || d.id)).size} duvar · ${kapi} kapı</small>${H.duvarlar.length ? '<button type="button" class="dugme kucuk" data-dv="temizle">Tümünü sil</button>' : ''}</div>
     <label class="hx-p-sat" title="Siz jetonları her zaman istediğiniz yere taşıyabilirsiniz"><input type="checkbox" data-dv-engel${H.duvarEngel === false ? '' : ' checked'}> Oyuncular duvardan ve kapalı kapıdan geçemesin</label>
-    <p class="hx-p-not">Duvarı haritadaki duvar çizgisinin üstünden geçerek çizin; mağara gibi düzensiz yerlerde ✏ Serbest'i seçin. Görüş hattı (🌫 panelinde) çizdiğiniz duvarların arkasını göstermez. Kapalı kapı görüşü keser; ✋ modunda kapıya tıklayınca açılır ya da kapanır. Duvarları yalnızca siz görürsünüz.</p>
+    <label class="hx-p-sat" title="Kilitli kapıyı yalnızca siz açarsınız: ✋ modunda Shift + tık kilitler"><input type="checkbox" data-kp-oy${H.oyKapi === false ? '' : ' checked'}> Oyuncular yanlarındaki kapıyı açabilsin</label>
+    <p class="hx-p-not">Duvarı haritadaki duvar çizgisinin üstünden geçerek çizin; mağara gibi düzensiz yerlerde ✏ Serbest'i seçin. Görüş hattı (🌫 panelinde) çizdiğiniz duvarların arkasını göstermez. Kapalı kapı görüşü keser; ✋ modunda kapıya tıklayınca açılır ya da kapanır, Shift + tık kilitler. Duvarları yalnızca siz görürsünüz; kapıları oyuncular da görür.</p>
     ${H.gorusModu === 'hat' && H.sis ? '' : '<p class="hx-p-not"><b>Not:</b> Duvarların işe yaraması için 🌫 panelinde savaş sisini açıp Görüş: "Görüş hattı" seçin.</p>'}`;
 }
 document.addEventListener('click', e => {
@@ -721,8 +777,8 @@ if (typeof hxBas === 'function') {
       if (HR.arac) return _b5.apply(this, arguments);
       const [gx, gy] = nokta(e); const kp = dvYakin(H, gx, gy, 0.3, true);
       if (kp) { e.preventDefault(); hrBirakinca(e, ev => { if (Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) > 14) return;
-        if (e.shiftKey) { if (kp.kl) delete kp.kl; else { kp.kl = true; kp.a = false; } kayitEkle({ kim: 'DM', ne: kp.kl ? '🔒 Kapı kilitlendi' : '🔓 Kapının kilidi açıldı', detay: '', toplam: '🚪' }); dvDegisti(H); return; }
-        if (kp.kl) { if (!confirm('Bu kapı kilitli. Kilidi açılıp kapı açılsın mı?')) return; delete kp.kl; } kp.a = !kp.a; kayitEkle({ kim: 'DM', ne: kp.a ? '🚪 Kapı açıldı' : '🚪 Kapı kapandı', detay: '', toplam: '🚪' }); dvDegisti(H); }); return true; }
+        if (e.shiftKey) { const kl = !kp.kl; kapGrup(H, kp).forEach(z => { if (kl) { z.kl = true; z.a = false; } else delete z.kl; }); kayitEkle({ kim: 'DM', ne: kp.kl ? '🔒 Kapı kilitlendi' : '🔓 Kapının kilidi açıldı', detay: '', toplam: '🚪' }); dvDegisti(H); return; }
+        if (kp.kl) { if (!confirm('Bu kapı kilitli. Kilidi açılıp kapı açılsın mı?')) return; } const ac = !kp.a; kapGrup(H, kp).forEach(z => { delete z.kl; z.a = ac; }); kayitEkle({ kim: 'DM', ne: kp.a ? '🚪 Kapı açıldı' : '🚪 Kapı kapandı', detay: '', toplam: '🚪' }); dvDegisti(H); }); return true; }
       return _b5.apply(this, arguments);
     }
     if (!m.startsWith('dv')) return _b5.apply(this, arguments);
