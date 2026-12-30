@@ -60,7 +60,7 @@ function hrMasaPay(k, r) {
   const m = k.closest('.masa'), l = m && m.querySelector('.masa-sol'); if (!l || getComputedStyle(l).position !== 'absolute') return [0, 0, 0];
   const a = l.getBoundingClientRect(), c = m.querySelector('.masa-cubuk'), s = m.querySelector('.sh-sekmeler');
   const sol = a.width ? (a.right - r.left) / r.o + 8 : 0, ust = c ? (c.getBoundingClientRect().bottom - r.top) / r.o + 6 : 0, alt = s ? r.height - (s.getBoundingClientRect().top - r.top) / r.o + 6 : 0;
-  return sol < r.width * (m.matches('.ak-sec.ak-genis') ? .7 : .5) && ust + alt < r.height * .5 ? [sol, ust, alt] : [0, 0, 0];
+  return sol < r.width * (m.matches('.ak-sec.ak-genis') ? .7 : .5) && ust + alt < r.height * .62 ? [sol, ust, alt] : [0, 0, 0];
 }
 function hrUygula(k) {
   const d = k._d; if (!d) return;
