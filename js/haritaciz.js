@@ -1,6 +1,10 @@
 /* Boş haritayı elle doldurma (DM): zemin fırçası, oda, koridor, duvar, kapı, pencere.
    H.yap = { W, H, t: genel zemin, dv: duvar görünümü, z: satır satır zemin ('.' = genel), o: satır satır oda (0 dışarı, 1 oda, 2 koridor),
-             e: { 'x,y,h' | 'x,y,v': 1 duvar, 2 kapı, 3 pencere } (h: karenin üst kenarı, v: sol kenarı), d: [{ x, y, r, z, k: [[açı, 2|3]] }] yuvarlak odalar }
+             e: { 'x,y,h' | 'x,y,v': 1 duvar, 2 kapı, 3 pencere, + 10 × duvar görünümü } (h: karenin üst kenarı, v: sol kenarı),
+             d: [{ x, y, r, z, k: [[açı, 2|3]], dv, b }] yuvarlak odalar,
+             s: serbest çizimler, sırayla: { t: 'z' zemin izi (z, w, p) | 'h' boyanan kareler (z, c) | 'o' oda (z, p, dv) | 'k' koridor (z, w, p, dv) | 'd' duvar (p, dv) };
+                ic: odanın içine boyandı, b: [[x, y, r]] silgiyle açılan yer,
+             g: [{ x1, y1, x2, y2, t: 2|3 }] duvarın herhangi bir yerine konan kapı ve pencere }
    Resim ve görüşü kesen duvarlar (d.yp) hep bundan üretilir. H.yapR: çizilen son resmin kimliği, H.yapK: resim eskidi. */
 'use strict';
 
@@ -10,17 +14,29 @@ const YP_Z = {
 };
 const YP_DOGA = 'nytuckbsl', YP_KIYI = { s: 'rgba(196,174,124,.75)', l: 'rgba(38,16,8,.8)', b: 'rgba(58,52,30,.6)' };
 const YP_DV = { tas: ['🪨 Taş', '#17140f', '#5f594f', '#8f877a'], acik: ['🏛 Açık taş', '#1c1814', '#8d8371', '#c4b9a2'], ahsap: ['🪵 Ahşap', '#1b100a', '#5b3b22', '#83593a'], kaya: ['⛰ Kaya', '#15110e', '#3b342c', '#5a5045'] };
-const YP_ARAC = { zemin: ['🖌', 'Zemin', 'Bir zemin seçin, haritada sürükleyerek boyayın.'], oda: ['⬜', 'Oda', 'Köşeden köşeye sürükleyin. Var olan odanın üstüne taşarsa ikisi birleşir.'], koridor: ['🛤', 'Koridor', 'Bir odadan ötekine sürükleyin; odalara değdiği yere kapı konur.'], duvar: ['🧱', 'Duvar', 'Kare çizgisi boyunca sürükleyin.'], kapi: ['🚪', 'Kapı', 'Duvara tıklayın; bir daha tıklarsanız yine duvar olur.'], pencere: ['🪟', 'Pencere', 'Duvara tıklayın; bir daha tıklarsanız yine duvar olur.'], sil: ['🧽', 'Sil', 'Duvara, kapıya ya da kareye tıklayın; sürükleyince o alan silinir.'] };
-const YP_SEKIL = { kutu: ['⬜', 'Kutu'], daire: ['⚪', 'Yuvarlak'], L: ['📐', 'L'], arti: ['✚', 'Artı'], serbest: ['✏', 'Serbest'] };
-const YP = { arac: 'zemin', z: 't', oz: 'd', sekil: 'kutu', boy: 1, bekle: 0, sahne: '', cv: null, tam: false, rev: 0, bas: false, doku: new Map(), kucuk: {} };
+const YP_ARAC = { zemin: ['🖌', 'Zemin', 'Bir zemin seçin, haritada sürükleyerek boyayın.'], oda: ['⬜', 'Oda', 'Köşeden köşeye sürükleyin. Var olan odanın üstüne taşarsa ikisi birleşir.'], koridor: ['🛤', 'Koridor', 'Bir odadan ötekine sürükleyin; odalara değdiği yere kapı konur.'], duvar: ['🧱', 'Duvar', 'Sürükleyerek duvar çizin. Var olan duvara ya da odanın içine tıklarsanız görünümü seçtiğinize döner.'], kapi: ['🚪', 'Kapı', 'Duvara tıklayın; bir daha tıklarsanız yine duvar olur.'], pencere: ['🪟', 'Pencere', 'Duvara tıklayın; bir daha tıklarsanız yine duvar olur.'], sil: ['🧽', 'Sil', 'Duvara, kapıya ya da kareye tıklayın; sürükleyince o alan silinir.'] };
+const YP_SEKIL = { kutu: ['⬜', 'Kutu'], daire: ['⚪', 'Yuvarlak'], L: ['📐', 'L'], arti: ['✚', 'Artı'], elle: ['✏', 'Elle'], serbest: ['▦', 'Kare kare'] };
+const YP_DVK = Object.keys(YP_DV);
+const YP = { arac: 'zemin', z: 't', oz: 'd', sekil: 'kutu', boy: 1, ser: false, dv: 'tas', duz: false, bekle: 0, sahne: '', cv: null, tam: false, rev: 0, bas: false, doku: new Map(), kucuk: {} };
 
 /* ---------- veri */
-const ypBos = (W, H, t) => ({ W, H, t: t || 'c', dv: 'tas', z: Array.from({ length: H }, () => Array(W).fill('.')), o: Array.from({ length: H }, () => Array(W).fill('0')), e: {}, d: [] });
-function ypAl() { const Y = hrDm().yap; if (!Y) return null; const S = JSON.parse(JSON.stringify(Y)); S.z = S.z.map(s => [...s]); S.o = S.o.map(s => [...s]); return S; }
+const ypBos = (W, H, t) => ({ W, H, t: t || 'c', dv: 'tas', z: Array.from({ length: H }, () => Array(W).fill('.')), o: Array.from({ length: H }, () => Array(W).fill('0')), e: {}, d: [], s: [], g: [] });
+function ypAl() { const Y = hrDm().yap; if (!Y) return null; const S = JSON.parse(JSON.stringify(Y)); S.z = S.z.map(s => [...s]); S.o = S.o.map(s => [...s]); S.s = S.s || []; S.g = S.g || []; return S; }
 const ypPaket = Y => Object.assign({}, Y, { z: Y.z.map(s => s.join('')), o: Y.o.map(s => s.join('')) });
 const ypDaire = (Y, x, y, pay) => Y.d.find(c => Math.hypot(x - c.x, y - c.y) < c.r - (pay || 0));
 const ypIc = (Y, x, y) => x >= 0 && y >= 0 && x < Y.W && y < Y.H;
-const ypOdaMi = (Y, x, y) => (!ypIc(Y, x, y) ? '0' : ypDaire(Y, x + 0.5, y + 0.5) ? '1' : Y.o[y][x]);
+const ypOdaMi = (Y, x, y) => (!ypIc(Y, x, y) ? '0' : ypDaire(Y, x + 0.5, y + 0.5) || ypBolge(Y, x + 0.5, y + 0.5, 'o') ? '1' : Y.o[y][x]);
+/* serbest çizimler: sınır kutusu, içinde mi, duvarın yakını */
+const YP_BB = new WeakMap(), ypYuv = n => Math.round(n * 100) / 100;
+function ypKutu(s) { const p = s.c || s.p, e = YP_BB.get(s); if (e && e[4] === p.length) return e; const u = s.t === 'h' ? 1 : (s.w || 0) / 2, X = p.map(c => c[0]), Z = p.map(c => c[1]), b = [Math.min(...X) - (s.t === 'h' ? 0.2 : u), Math.min(...Z) - (s.t === 'h' ? 0.2 : u), Math.max(...X) + u + 0.2, Math.max(...Z) + u + 0.2, p.length]; YP_BB.set(s, b); return b; }
+const ypIz = (p, x, y) => { let e = p.length === 1 ? Math.hypot(x - p[0][0], y - p[0][1]) : 1e9; for (let i = 1; i < p.length; i++) { const f = dvUzaklik(x, y, { x1: p[i - 1][0], y1: p[i - 1][1], x2: p[i][0], y2: p[i][1] }); if (f < e) e = f; } return e; };
+function ypIcte(s, x, y, pay) {
+  const b = ypKutu(s); if (x < b[0] || y < b[1] || x > b[2] || y > b[3]) return false; if (s.t === 'h') return s.c.some(c => c[0] === Math.floor(x) && c[1] === Math.floor(y)); if (s.t !== 'o') return s.t !== 'd' && ypIz(s.p, x, y) < s.w / 2 - (pay || 0);
+  let ic = false; const p = s.p; for (let i = 0, j = p.length - 1; i < p.length; j = i++) if ((p[i][1] > y) !== (p[j][1] > y) && x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0]) ic = !ic; return ic;
+}
+function ypBolge(Y, x, y, tip, haric) { for (let i = Y.s.length - 1; i >= 0; i--) { const s = Y.s[i]; if (s !== haric && tip.includes(s.t) && ypIcte(s, x, y)) return s; } return null; }
+const ypOdada = (Y, u, v) => { const x = Math.floor(u), y = Math.floor(v); return !!(ypDaire(Y, u, v) || ypBolge(Y, u, v, 'ok') || (ypIc(Y, x, y) && Y.o[y][x] !== '0')); };
+const ypStil = () => 10 * (YP_DVK.indexOf(YP.dv) + 1), ypStilAd = (Y, v) => YP_DVK[Math.floor(v / 10) - 1] || Y.dv;
 /* karenin dört kenarı: [anahtar, komşu x, komşu y] */
 const ypKenar = (x, y) => [[`${x},${y},h`, x, y - 1], [`${x},${y + 1},h`, x, y + 1], [`${x},${y},v`, x - 1, y], [`${x + 1},${y},v`, x + 1, y]];
 const ypUc = a => { const [x, y, t] = a.split(','); return t === 'h' ? [+x, +y, +x + 1, +y] : [+x, +y, +x, +y + 1]; };
@@ -28,37 +44,93 @@ const ypSayi = (a, b) => { let n = Math.imul(a * 73856093 ^ b * 19349663, 0x5bd1
 
 function ypOdaYap(Y, L, z, tur) {
   L = L.filter(([x, y]) => ypIc(Y, x, y)); const S = new Set(L.map(c => c.join())), eski = new Set(L.filter(([x, y]) => Y.o[y][x] !== '0').map(c => c.join()));
-  L.forEach(([x, y]) => { ypKenar(x, y).forEach(([a, p, q]) => { if (S.has(p + ',' + q)) delete Y.e[a]; else if (!Y.e[a] && !(eski.has(x + ',' + y) && ypIc(Y, p, q) && Y.o[q][p] !== '0')) Y.e[a] = 1; }); });
+  L.forEach(([x, y]) => { ypKenar(x, y).forEach(([a, p, q]) => { if (S.has(p + ',' + q)) delete Y.e[a]; else if (!Y.e[a] && !(eski.has(x + ',' + y) && ypIc(Y, p, q) && Y.o[q][p] !== '0')) Y.e[a] = 1 + ypStil(); }); });
   L.forEach(([x, y]) => { Y.o[y][x] = tur || '1'; Y.z[y][x] = z; });
 }
 function ypKoridor(Y, P, z) {
   const once = P.map(([x, y]) => ypOdaMi(Y, x, y)), yeni = P.filter((c, i) => once[i] === '0'); ypOdaYap(Y, yeni, z, '2');
   for (let i = 1; i < P.length; i++) { if (once[i] === '0' && once[i - 1] === '0') continue; const [x, y] = P[i - 1], [p, q] = P[i], K = ypKenar(x, y).find(k => k[1] === p && k[2] === q); if (!K) continue;
     const a = K[0], mx = (x + p + 1) / 2, my = (y + q + 1) / 2, c1 = ypDaire(Y, x + 0.5, y + 0.5), c2 = ypDaire(Y, p + 0.5, q + 0.5);
-    if (c1 !== c2) { const c = c1 || c2; delete Y.e[a]; const ac = Math.atan2(my - c.y, mx - c.x); if (!ypDaireKapi(c, ac)) (c.k = c.k || []).push([ac, 2]); continue; }
-    if (Y.e[a] === 1) { if (once[i] === '1' || once[i - 1] === '1') Y.e[a] = 2; else delete Y.e[a]; } }
+    if (c1 !== c2) { const c = c1 || c2; delete Y.e[a]; if (ypBolge(Y, mx, my, 'o')) continue; const ac = Math.atan2(my - c.y, mx - c.x); if (!ypDaireKapi(c, ac)) (c.k = c.k || []).push([ac, 2]); continue; }
+    if (Y.e[a] % 10 === 1) { if (ypBolge(Y, x + 0.5, y + 0.5, 'o') || ypBolge(Y, p + 0.5, q + 0.5, 'o')) delete Y.e[a]; else if (once[i] === '1' || once[i - 1] === '1') Y.e[a] += 1; else delete Y.e[a]; } }
+  if (Y.s.some(s => s.t === 'o')) ypGecis(Y, P.map(([x, y]) => [x + 0.5, y + 0.5]), 'o');
 }
+/* yolun kestiği oda duvarlarına kapı koyar */
+function ypGecis(Y, P, tur) {
+  const D = ypParca(Y).duvar.filter(d => tur.includes(d[6])); for (let i = 1; i < P.length; i++) D.forEach(([x1, y1, x2, y2, , , t, c]) => {
+    const [a, b] = P[i - 1], [p, q] = P[i], n = (p - a) * (y2 - y1) - (q - b) * (x2 - x1); if (Math.abs(n) < 1e-9) return; const k = ((x1 - a) * (y2 - y1) - (y1 - b) * (x2 - x1)) / n, m = ((x1 - a) * (q - b) - (y1 - b) * (p - a)) / n; if (k < 0 || k > 1 || m < 0 || m > 1) return;
+    const X = a + (p - a) * k, Z = b + (q - b) * k; if (t === 'c') { const ac = Math.atan2(Z - c.y, X - c.x); if (!ypDaireKapi(c, ac)) (c.k = c.k || []).push([ac, 2]); return; }
+    if (!Y.g.some(g => Math.hypot((g.x1 + g.x2) / 2 - X, (g.y1 + g.y2) / 2 - Z) < 0.8)) Y.g.push(ypKapiYap(X, Z, x2 - x1, y2 - y1, 2)); });
+}
+function ypKapiYap(x, y, dx, dy, t) { const u = Math.hypot(dx, dy) || 1, a = dx / u / 2, b = dy / u / 2; return { x1: ypYuv(x - a), y1: ypYuv(y - b), x2: ypYuv(x + a), y2: ypYuv(y + b), t }; }
 const ypAciFark = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
 const ypYari = c => Math.asin(Math.min(1, 0.5 / c.r));
 const ypDaireKapi = (c, a) => (c.k || []).find(k => ypAciFark(k[0], a) < ypYari(c) * 1.9);
+/* birbirine açık kareler (tek oda) ve kenarları */
+function ypOdaKenar(Y, x, y) { const S = new Set([mkNo(x, y)]), Q = [[x, y]], K = []; while (Q.length) { const [a, b] = Q.pop(); ypKenar(a, b).forEach(([k, p, q]) => { if (Y.e[k]) { K.push(k); return; } if (ypIc(Y, p, q) && Y.o[q][p] !== '0' && !S.has(mkNo(p, q))) { S.add(mkNo(p, q)); Q.push([p, q]); } }); } return { S, K }; }
+function ypKareSil(Y, L) {
+  L = L.filter(([x, y]) => ypIc(Y, x, y)); const S = new Set(L.map(c => mkNo(...c))), st = new Map(), stil = (x, y) => { const n = mkNo(x, y); if (!st.has(n)) { const o = ypOdaKenar(Y, x, y), v = o.K.length ? Math.floor(Y.e[o.K[0]] / 10) * 10 : ypStil(); o.S.forEach(m => st.set(m, v)); } return st.get(n); };
+  const kom = []; L.forEach(([a, b]) => { if (Y.o[b][a] !== '0') ypKenar(a, b).forEach(([k, p, q]) => { if (!S.has(mkNo(p, q)) && ypIc(Y, p, q) && Y.o[q][p] !== '0' && !Y.e[k]) kom.push([k, stil(p, q)]); }); });
+  L.forEach(([a, b]) => { Y.o[b][a] = '0'; Y.z[b][a] = '.'; });
+  L.forEach(([a, b]) => ypKenar(a, b).forEach(([k, p, q]) => { if (S.has(mkNo(p, q)) || !ypIc(Y, p, q) || Y.o[q][p] === '0') delete Y.e[k]; })); kom.forEach(([k, v]) => { Y.e[k] = 1 + v; });
+}
+/* çizgiden silinen noktaları çıkarır, kalan parçaları verir */
+function ypBudama(p, sil) { const D = [p[0]]; for (let i = 1; i < p.length; i++) { const [a, b] = p[i - 1], [c, d] = p[i], n = Math.max(1, Math.ceil(Math.hypot(c - a, d - b) / 0.15)); for (let j = 1; j <= n; j++) D.push([a + (c - a) * j / n, b + (d - b) * j / n]); } const R = []; let u = []; D.forEach(q => { if (sil(q[0], q[1])) { if (u.length) R.push(u); u = []; } else u.push(q); }); if (u.length) R.push(u); if (R.length === 1 && R[0].length === D.length) return null; return R.filter(q => q.length > 2).map(q => dvSadelestir(q, 0.03).map(c => c.map(ypYuv))); }
+const ypOrta = s => { const b = ypKutu(s); return [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; };
+function ypIzSil(Y, sil) { Y.s = Y.s.flatMap(s => { if (s.t === 'h') { const c = s.c.filter(q => !sil(q[0] + 0.5, q[1] + 0.5, 0)); return c.length ? [Object.assign({}, s, { c })] : []; } if (s.t !== 'z' && s.t !== 'd') return [s]; const R = ypBudama(s.p, (x, y) => sil(x, y, (s.w || 0) * 0.35)); return R ? R.map(p => Object.assign({}, s, { p })) : [s]; }); Y.g = Y.g.filter(g => !sil((g.x1 + g.x2) / 2, (g.y1 + g.y2) / 2, 0)); }
+/* alan silme */
 function ypSil(Y, x, y, w, h) {
-  Y.d = Y.d.filter(c => !(w === 1 && h === 1 ? Math.hypot(x + 0.5 - c.x, y + 0.5 - c.y) < c.r : c.x > x && c.x < x + w && c.y > y && c.y < y + h));
-  for (let b = y; b < y + h; b++) for (let a = x; a < x + w; a++) if (ypIc(Y, a, b)) { Y.o[b][a] = '0'; Y.z[b][a] = '.'; }
-  for (let b = y; b < y + h; b++) for (let a = x; a < x + w; a++) if (ypIc(Y, a, b)) ypKenar(a, b).forEach(([k, p, q]) => { const ic = p >= x && q >= y && p < x + w && q < y + h; if (ic || !ypIc(Y, p, q) || Y.o[q][p] === '0') delete Y.e[k]; else if (!Y.e[k]) Y.e[k] = 1; });
+  const ic = (a, b) => a > x && b > y && a < x + w && b < y + h; Y.d = Y.d.filter(c => !ic(c.x, c.y)); Y.s = Y.s.filter(s => !/[ok]/.test(s.t) || !ic(...ypOrta(s))); ypIzSil(Y, ic);
+  const L = []; for (let b = Math.round(y); b < Math.round(y + h); b++) for (let a = Math.round(x); a < Math.round(x + w); a++) L.push([a, b]); ypKareSil(Y, L);
+}
+/* silgi: geçtiği yer */
+function ypSilgi(Y, P, r) {
+  const sil = (x, y, w) => ypIz(P, x, y) < r + (w || 0); ypIzSil(Y, sil); const L = []; for (let y = 0; y < Y.H; y++) for (let x = 0; x < Y.W; x++) if (sil(x + 0.5, y + 0.5) && (Y.o[y][x] !== '0' || Y.z[y][x] !== '.')) L.push([x, y]); ypKareSil(Y, L);
+  Object.keys(Y.e).forEach(a => { const u = ypUc(a), x = Math.min(u[0], Y.W - 1), y = Math.min(u[1], Y.H - 1), yan = u[1] === u[3] ? [u[0], u[1] - 1] : [u[0] - 1, u[1]]; if (sil((u[0] + u[2]) / 2, (u[1] + u[3]) / 2) && Y.o[y][x] === '0' && !(ypIc(Y, ...yan) && Y.o[yan[1]][yan[0]] !== '0')) delete Y.e[a]; });
+  const N = ypBudama([...P, P[P.length - 1]], () => false) || P, sik = [N[0]]; P.forEach(q => { const s = sik[sik.length - 1], u = Math.hypot(q[0] - s[0], q[1] - s[1]), n = Math.ceil(u / (r * 0.7)); for (let i = 1; i <= n; i++) sik.push([ypYuv(s[0] + (q[0] - s[0]) * i / n), ypYuv(s[1] + (q[1] - s[1]) * i / n)]); });
+  const D = ypParca(Y).duvar.filter(d => d[7]); D.forEach(d => { const o = d[7]; sik.forEach(q => { if (dvUzaklik(q[0], q[1], { x1: d[0], y1: d[1], x2: d[2], y2: d[3] }) < r && !(o.b || []).some(z => z[0] === q[0] && z[1] === q[1])) (o.b = o.b || []).push([q[0], q[1], r]); }); });
+}
+/* tıklanan tek şeyi siler */
+function ypTikSil(Y, u, v) {
+  const D = ypYakinDuvar(Y, u, v, 0.22, true); if (D) { if (D.g) { Y.g = Y.g.filter(g => g !== D.g); return; } if (D.e) { delete Y.e[D.e]; return; } if (D.f && D.f[6] === 'd') { Y.s = Y.s.filter(s => s !== D.f[7]); return; } if (D.c && ypDaireKapi(D.c, D.a)) { const q = ypDaireKapi(D.c, D.a); D.c.k = D.c.k.filter(z => z !== q); return; } }
+  const x = Math.floor(u), y = Math.floor(v), at = s => { Y.s = Y.s.filter(z => z !== s); }; let s = null; for (let i = Y.s.length - 1; i >= 0 && !s; i--) if (Y.s[i].ic && ypIcte(Y.s[i], u, v)) s = Y.s[i]; if (s) { at(s); return; }
+  const c = ypDaire(Y, u, v); if (c) { Y.d = Y.d.filter(q => q !== c); return; } s = ypBolge(Y, u, v, 'o'); if (s) { at(s); return; } if (Y.o[y][x] !== '0') { ypKareSil(Y, [[x, y]]); return; } s = ypBolge(Y, u, v, 'k') || ypBolge(Y, u, v, 'zh'); if (s) at(s); else ypKareSil(Y, [[x, y]]);
+}
+/* tıklanan duvarın ya da odanın duvar görünümü */
+function ypStilVer(Y, u, v) {
+  const st = ypStil(), D = ypYakinDuvar(Y, u, v, 0.25), e = a => { Y.e[a] = Y.e[a] % 10 + st; }; if (D && D.e) { e(D.e); return true; } if (D && D.f && D.f[7]) { D.f[7].dv = YP.dv; return true; } if (D && D.c) { D.c.dv = YP.dv; return true; }
+  const x = Math.floor(u), y = Math.floor(v), o = ypDaire(Y, u, v) || ypBolge(Y, u, v, 'o') || (Y.o[y][x] === '0' && ypBolge(Y, u, v, 'k')); if (o) { o.dv = YP.dv; return true; } if (Y.o[y][x] === '0') return false; ypOdaKenar(Y, x, y).K.forEach(e); return true;
 }
 
-/* ---------- duvar parçaları: { duvar, kapi, cam } = [x1, y1, x2, y2, kimlik] */
-function ypParca(Y) {
-  const R = { duvar: [], kapi: [], cam: [] }, H = new Map(), V = new Map();
-  Object.keys(Y.e).forEach(a => { const u = ypUc(a), t = Y.e[a]; if (u[2] > Y.W || u[3] > Y.H || ypDaire(Y, (u[0] + u[2]) / 2, (u[1] + u[3]) / 2, 0.12)) return; if (t === 2) R.kapi.push([...u, a]); else if (t === 3) R.cam.push([...u, a]); else { const yat = u[1] === u[3], M = yat ? H : V, k = yat ? u[1] : u[0]; if (!M.has(k)) M.set(k, []); M.get(k).push(yat ? u[0] : u[1]); } });
-  [[H, 1], [V, 0]].forEach(([M, yat]) => M.forEach((L, k) => { L.sort((a, b) => a - b); for (let i = 0; i < L.length;) { let j = i; while (j + 1 < L.length && L[j + 1] === L[j] + 1) j++; const a = L[i], b = L[j] + 1; R.duvar.push(yat ? [a, k, b, k, 'h' + a + '-' + k] : [k, a, k, b, 'v' + k + '-' + a]); i = j + 1; } }));
-  Y.d.forEach((c, n) => {
-    const y = ypYari(c), K = (c.k || []).slice().sort((a, b) => a[0] - b[0]), N = a => [Math.round((c.x + c.r * Math.cos(a)) * 1000) / 1000, Math.round((c.y + c.r * Math.sin(a)) * 1000) / 1000], ad = `d${c.x}-${c.y}-`, yay = (a, b) => { const s = Math.max(1, Math.ceil((b - a) / Math.min(0.42, 0.9 / c.r))); for (let i = 0; i < s; i++) R.duvar.push([...N(a + (b - a) * i / s), ...N(a + (b - a) * (i + 1) / s), ad + Math.round(a * 100) + '-' + i]); };
-    if (!K.length) { yay(0, Math.PI * 2); return; }
-    K.forEach((k, i) => { const s = K[(i + 1) % K.length], b = i + 1 < K.length ? s[0] : s[0] + Math.PI * 2; R[k[1] === 3 ? 'cam' : 'kapi'].push([...N(k[0] - y), ...N(k[0] + y), ad + 'k' + Math.round(k[0] * 100)]); if (b - y > k[0] + y + 0.01) yay(k[0] + y, b - y); });
-  });
-  return R;
+/* ---------- duvar parçaları: { duvar, kapi, cam } = [x1, y1, x2, y2, kimlik, görünüm, tür (e kare · c yuvarlak · o oda · k koridor · d duvar), sahibi] */
+function ypKirp(L, at) {
+  return L.flatMap(d => { const [a, b, p, q] = d, uz = Math.hypot(p - a, q - b); if (uz < 1e-6) return []; const n = Math.max(1, Math.ceil(uz / 0.1)), nx = -(q - b) / uz * 0.04, ny = (p - a) / uz * 0.04, R = []; let bas = -1; const N = i => [a + (p - a) * i / n, b + (q - b) * i / n]; for (let i = 0; i <= n; i++) { const [x, y] = N(i + 0.5), at_ = i === n || at(x, y, nx, ny, d); if (!at_ && bas < 0) bas = i; if (at_ && bas >= 0) { R.push([bas, i]); bas = -1; } } if (R.length === 1 && R[0][0] === 0 && R[0][1] === n) return [d]; return R.map(([i, j], m) => [...N(i).map(z => Math.round(z * 1000) / 1000), ...N(j).map(z => Math.round(z * 1000) / 1000), d[4] + '_' + m, ...d.slice(5)]); });
 }
+function ypKoridorDuvar(s) {
+  const p = s.p, r = s.w / 2, R = [], ekle = (a, b) => R.push([a[0], a[1], b[0], b[1]]), yay = (c, a0, a1) => { const n = Math.max(1, Math.ceil(Math.abs(a1 - a0) / 0.4)); for (let i = 0; i < n; i++) { const f = a0 + (a1 - a0) * i / n, g = a0 + (a1 - a0) * (i + 1) / n; ekle([c[0] + r * Math.cos(f), c[1] + r * Math.sin(f)], [c[0] + r * Math.cos(g), c[1] + r * Math.sin(g)]); } }, A = []; for (let i = 1; i < p.length; i++) A.push(Math.atan2(p[i][1] - p[i - 1][1], p[i][0] - p[i - 1][0]));
+  A.forEach((a, i) => { const n = [-Math.sin(a) * r, Math.cos(a) * r], u = p[i], v = p[i + 1]; [1, -1].forEach(k => ekle([u[0] + n[0] * k, u[1] + n[1] * k], [v[0] + n[0] * k, v[1] + n[1] * k])); if (i) { const f = Math.atan2(Math.sin(a - A[i - 1]), Math.cos(a - A[i - 1])), t = f > 0 ? -Math.PI / 2 : Math.PI / 2; if (Math.abs(f) > 0.02) yay(u, A[i - 1] + t, A[i - 1] + t + f); } });
+  if (A.length) { yay(p[0], A[0] + Math.PI / 2, A[0] + Math.PI * 1.5); yay(p[p.length - 1], A[A.length - 1] - Math.PI / 2, A[A.length - 1] + Math.PI / 2); } return R;
+}
+function ypParca(Y) {
+  const R = { duvar: [], kapi: [], cam: [] }, H = new Map(), V = new Map(), ser = Y.s.some(s => /[ok]/.test(s.t)), kes = (x, y) => Y.g.some(g => dvUzaklik(x, y, g) < 0.13), cift = (f, x, y, nx, ny) => f(x + nx, y + ny) && f(x - nx, y - ny), hucre = (x, y) => (Y.o[Math.floor(y)] || [])[Math.floor(x)] || '0';
+  Object.keys(Y.e).forEach(a => { const u = ypUc(a), t = Y.e[a] % 10, dv = ypStilAd(Y, Y.e[a]), mx = (u[0] + u[2]) / 2, my = (u[1] + u[3]) / 2; if (u[2] > Y.W || u[3] > Y.H || ypDaire(Y, mx, my, 0.12)) return; if (t !== 1) { if (!(ser && ypBolge(Y, mx, my, 'o'))) R[t === 2 ? 'kapi' : 'cam'].push([...u, a, dv, 'e']); return; } const yat = u[1] === u[3], M = yat ? H : V, k = (yat ? u[1] : u[0]) + '|' + dv; if (!M.has(k)) M.set(k, []); M.get(k).push(yat ? u[0] : u[1]); });
+  let E = []; [[H, 1], [V, 0]].forEach(([M, yat]) => M.forEach((L, kk) => { const [ks, dv] = kk.split('|'), k = +ks; L.sort((a, b) => a - b); for (let i = 0; i < L.length;) { let j = i; while (j + 1 < L.length && L[j + 1] === L[j] + 1) j++; const a = L[i], b = L[j] + 1; E.push(yat ? [a, k, b, k, 'h' + a + '-' + k, dv, 'e'] : [k, a, k, b, 'v' + k + '-' + a, dv, 'e']); i = j + 1; } }));
+  if (ser || Y.g.length) E = ypKirp(E, (x, y, nx, ny) => kes(x, y) || (ser && (cift((a, b) => !!ypBolge(Y, a, b, 'o'), x, y, nx, ny) || (hucre(x + nx, y + ny) !== '1' && hucre(x - nx, y - ny) !== '1' && (hucre(x + nx, y + ny) === '2' || hucre(x - nx, y - ny) === '2') && !!ypBolge(Y, x, y, 'k')))));
+  R.duvar = E; const delik = (o, x, y) => (o.b || []).some(q => Math.hypot(x - q[0], y - q[1]) < q[2]);
+  Y.d.forEach(c => {
+    const y = ypYari(c), dv = c.dv || Y.dv, K = (c.k || []).slice().sort((a, b) => a[0] - b[0]), N = a => [Math.round((c.x + c.r * Math.cos(a)) * 1000) / 1000, Math.round((c.y + c.r * Math.sin(a)) * 1000) / 1000], ad = `d${c.x}-${c.y}-`, L = [], yay = (a, b) => { const s = Math.max(1, Math.ceil((b - a) / Math.min(0.42, 0.9 / c.r))); for (let i = 0; i < s; i++) L.push([...N(a + (b - a) * i / s), ...N(a + (b - a) * (i + 1) / s), ad + Math.round(a * 100) + '-' + i, dv, 'c', c]); };
+    if (!K.length) yay(0, Math.PI * 2); else K.forEach((k, i) => { const s = K[(i + 1) % K.length], b = i + 1 < K.length ? s[0] : s[0] + Math.PI * 2; R[k[1] === 3 ? 'cam' : 'kapi'].push([...N(k[0] - y), ...N(k[0] + y), ad + 'k' + Math.round(k[0] * 100), dv, 'c', c]); if (b - y > k[0] + y + 0.01) yay(k[0] + y, b - y); });
+    R.duvar.push(...(c.b ? ypKirp(L, (x, q) => delik(c, x, q)) : L));
+  });
+  Y.s.forEach((s, n) => {
+    const dv = s.dv || Y.dv, ad = (i) => 's' + n + '-' + i; if (s.t === 'd') R.duvar.push(...ypKirp(s.p.slice(1).map((q, i) => [...s.p[i], ...q, ad(i), dv, 'd', s]), (x, y) => kes(x, y)));
+    else if (s.t === 'o') R.duvar.push(...ypKirp(s.p.map((q, i) => [...q, ...s.p[(i + 1) % s.p.length], ad(i), dv, 'o', s]), (x, y, nx, ny) => kes(x, y) || delik(s, x, y) || cift((a, b) => !!ypBolge(Y, a, b, 'o', s) || hucre(a, b) === '1' || !!ypDaire(Y, a, b), x, y, nx, ny)));
+    else if (s.t === 'k') R.duvar.push(...ypKirp(ypKoridorDuvar(s).map((q, i) => [...q, ad(i), dv, 'k', s]), (x, y) => ypIz(s.p, x, y) < s.w / 2 - 0.05 || kes(x, y) || delik(s, x, y) || !!ypBolge(Y, x, y, 'ok', s) || hucre(x, y) !== '0' || !!ypDaire(Y, x, y)));
+  });
+  Y.g.forEach(g => R[g.t === 3 ? 'cam' : 'kapi'].push([g.x1, g.y1, g.x2, g.y2, `g${g.x1}-${g.y1}-${g.x2}`, Y.dv, 'g', g])); return R;
+}
+/* duvarı kalmayan kapılar gider */
+function ypTemiz(Y) { if (!Y.g.length) return; const D = ypParca(Object.assign({}, Y, { g: [] })).duvar; Y.g = Y.g.filter(g => { const x = (g.x1 + g.x2) / 2, y = (g.y1 + g.y2) / 2; return D.some(d => dvUzaklik(x, y, { x1: d[0], y1: d[1], x2: d[2], y2: d[3] }) < 0.2); }); }
 function ypDuvarYaz(H, Y) {
   const E = new Map((H.duvarlar || []).filter(d => d.yp).map(d => [d.id, d])), P = ypParca(Y), D = (L, ek) => L.map(([x1, y1, x2, y2, a]) => { const id = 'yp' + a, e = E.get(id), d = Object.assign({ id, x1, y1, x2, y2, k: false, a: false, yp: 1 }, ek); if (d.k && e && e.k) { d.a = !!e.a; ['kl', 'gz'].forEach(q => { if (e[q]) d[q] = e[q]; }); } return d; });
   H.duvarlar = (H.duvarlar || []).filter(d => !d.yp).concat(D(P.duvar), D(P.cam, { t: 'pencere' }), D(P.kapi, { k: true }));
@@ -97,30 +169,42 @@ function ypBoya(g, Y, P, B) {
   g.fillStyle = desen(Y.t); g.fillRect(x1 * P, y1 * P, (x2 - x1) * P, (y2 - y1) * P);
   /* doğal zeminler: kenarları kıvrımlı */
   const dis = (x, y, c) => x >= 0 && y >= 0 && x < Y.W && y < Y.H && Y.z[y][x] === c && Y.o[y][x] === '0';
-  for (const c of YP_DOGA) {
-    const p = new Path2D(); let var_ = false; hep((x, y) => { if (!dis(x, y, c)) return; var_ = true; const u = P * (0.5 + ypSayi(x, y) * 0.07); p.moveTo((x + 0.5) * P + u, (y + 0.5) * P); p.arc((x + 0.5) * P, (y + 0.5) * P, u, 0, Math.PI * 2); if (dis(x + 1, y, c)) p.rect((x + 0.5) * P, y * P, P, P); if (dis(x, y + 1, c)) p.rect(x * P, (y + 0.5) * P, P, P); });
-    if (!var_) continue; g.strokeStyle = YP_KIYI[c] || YP_Z[c][1]; g.globalAlpha = YP_KIYI[c] ? 1 : 0.45; g.lineWidth = P * (YP_KIYI[c] ? 0.24 : 0.14); g.lineJoin = 'round'; g.stroke(p); g.globalAlpha = 1; g.fillStyle = desen(c); g.fill(p);
-  }
+  const lekeYol = (L, var_) => { const p = new Path2D(); L.forEach(([x, y]) => { const u = P * (0.5 + ypSayi(x, y) * 0.07); p.moveTo((x + 0.5) * P + u, (y + 0.5) * P); p.arc((x + 0.5) * P, (y + 0.5) * P, u, 0, Math.PI * 2); if (var_(x + 1, y)) p.rect((x + 0.5) * P, y * P, P, P); if (var_(x, y + 1)) p.rect(x * P, (y + 0.5) * P, P, P); }); return p; };
+  const dogal = (p, c) => { g.strokeStyle = YP_KIYI[c] || YP_Z[c][1]; g.globalAlpha = YP_KIYI[c] ? 1 : 0.45; g.lineWidth = P * (YP_KIYI[c] ? 0.24 : 0.14); g.lineJoin = 'round'; g.stroke(p); g.globalAlpha = 1; g.fillStyle = desen(c); g.fill(p); };
+  for (const c of YP_DOGA) { const L = []; hep((x, y) => { if (dis(x, y, c)) L.push([x, y]); }); if (L.length) dogal(lekeYol(L, (x, y) => dis(x, y, c)), c); }
+  const yakin = s => { const b = ypKutu(s); return b[2] >= X1 && b[3] >= Y1 && b[0] <= X2 && b[1] <= Y2; };
+  const kalin = p => { const Q = p.length === 1 ? [p[0], p[0]] : p, y = new Path2D(); Q.forEach((q, i) => (i ? y.lineTo(q[0] * P + (p.length === 1 ? 0.01 : 0), q[1] * P) : y.moveTo(q[0] * P, q[1] * P))); return y; };
+  const zeminCiz = s => { if (s.t === 'h') { if (YP_DOGA.includes(s.z)) { const S = new Set(s.c.map(c => mkNo(...c))); dogal(lekeYol(s.c, (x, y) => S.has(mkNo(x, y))), s.z); } else { g.fillStyle = desen(s.z); s.c.forEach(([x, y]) => g.fillRect(x * P, y * P, P + 0.5, P + 0.5)); } return; }
+    const y = kalin(s.p), dg = YP_DOGA.includes(s.z); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = YP_KIYI[s.z] || YP_Z[s.z][1]; g.globalAlpha = YP_KIYI[s.z] ? 1 : 0.45; g.lineWidth = (s.w + (YP_KIYI[s.z] ? 0.24 : dg ? 0.14 : 0.06)) * P; g.stroke(y); g.globalAlpha = 1; g.strokeStyle = desen(s.z); g.lineWidth = s.w * P; g.stroke(y); };
+  Y.s.forEach(s => { if ((s.t === 'z' || s.t === 'h') && !s.ic && yakin(s)) zeminCiz(s); });
   /* büyük lekeler: tekrar eden doku göze batmasın */
   for (let y = Math.floor(Y1 / 3) - 1; y <= Y2 / 3 + 1; y++) for (let x = Math.floor(X1 / 3) - 1; x <= X2 / 3 + 1; x++) { const a = ypSayi(x + 50, y + 90), b = ypSayi(x + 7, y + 300); g.fillStyle = a < 0.5 ? 'rgba(0,0,0,.055)' : 'rgba(255,250,225,.045)'; g.beginPath(); g.ellipse((x * 3 + b * 3) * P, (y * 3 + a * 3) * P, P * (1.2 + a * 1.4), P * (1 + b * 1.4), a * 3, 0, 7); g.fill(); }
   /* döşemeler ve odalar: tam kare */
   const kare = new Map(), oda = new Path2D(); let odaVar = false;
   hep((x, y) => { const c = Y.z[y][x] === '.' ? Y.t : Y.z[y][x], o = Y.o[y][x] !== '0'; if (!o && (Y.z[y][x] === '.' || YP_DOGA.includes(c))) return; if (!kare.has(c)) kare.set(c, new Path2D()); kare.get(c).rect(x * P, y * P, P + 0.5, P + 0.5); if (o) { odaVar = true; oda.rect(x * P, y * P, P, P); } });
   Y.d.forEach(c => { odaVar = true; oda.moveTo((c.x + c.r) * P, c.y * P); oda.arc(c.x * P, c.y * P, c.r * P, 0, Math.PI * 2); });
+  /* serbest odalar ve koridorlar: yolları hep aynı yönde döner ki üst üste gelince birbirini silmesin */
+  const yolEk = (p, L) => { let a = 0; L.forEach((q, i) => { const n = L[(i + 1) % L.length]; a += q[0] * n[1] - n[0] * q[1]; }); (a < 0 ? L.slice().reverse() : L).forEach((q, i) => (i ? p.lineTo(q[0] * P, q[1] * P) : p.moveTo(q[0] * P, q[1] * P))); p.closePath(); };
+  const SB = Y.s.filter(s => /[ok]/.test(s.t) && yakin(s)).map(s => { const p = new Path2D(), r = s.w / 2; [p, oda].forEach(z => { if (s.t === 'o') { yolEk(z, s.p); return; } s.p.forEach(([x, y], i) => { z.moveTo((x + r) * P, y * P); z.arc(x * P, y * P, r * P, 0, Math.PI * 2); if (!i) return; const [a, b] = s.p[i - 1], u = Math.hypot(x - a, y - b) || 1, nx = -(y - b) / u * r, ny = (x - a) / u * r; yolEk(z, [[a + nx, b + ny], [x + nx, y + ny], [x - nx, y - ny], [a - nx, b - ny]]); }); }); odaVar = true; return [s, p]; });
   if (odaVar) { g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = P * 0.6; g.shadowOffsetX = P * 0.12; g.shadowOffsetY = P * 0.18; g.fillStyle = '#2a2018'; g.fill(oda); g.restore(); }
+  SB.filter(q => q[0].t === 'k').forEach(([s, p]) => { g.fillStyle = desen(s.z); g.fill(p); });
   kare.forEach((p, c) => { g.fillStyle = desen(c); g.fill(p); });
+  SB.filter(q => q[0].t === 'o').forEach(([s, p]) => { g.fillStyle = desen(s.z); g.fill(p); });
   Y.d.forEach(c => { g.fillStyle = desen(c.z); g.beginPath(); g.arc(c.x * P, c.y * P, c.r * P, 0, 7); g.fill(); });
+  { const I = Y.s.filter(s => s.ic && yakin(s)); if (I.length && odaVar) { g.save(); g.clip(oda); I.forEach(zeminCiz); g.restore(); } }
   /* duvarlar */
-  const D = ypParca(Y), T = YP_DV[Y.dv] || YP_DV.tas, hepsi = D.duvar.concat(D.cam), cz = (L, w, r, k = 0, uc = 'square') => { g.strokeStyle = r; g.lineWidth = P * w; g.lineCap = uc; g.beginPath(); L.forEach(([a, b, d, e]) => { g.moveTo(a * P, b * P + k); g.lineTo(d * P, e * P + k); }); g.stroke(); };
+  const D = ypParca(Y), hepsi = D.duvar.concat(D.cam), cz = (L, w, r, k = 0, uc = 'square') => { g.strokeStyle = r; g.lineWidth = P * w; g.lineCap = uc; g.beginPath(); L.forEach(([a, b, d, e]) => { g.moveTo(a * P, b * P + k); g.lineTo(d * P, e * P + k); }); g.stroke(); };
   if (odaVar) { g.save(); g.clip(oda); cz(hepsi, 1.0, 'rgba(10,6,3,.1)', P * 0.08); cz(hepsi, 0.72, 'rgba(10,6,3,.14)', P * 0.06); cz(hepsi, 0.5, 'rgba(10,6,3,.18)', P * 0.04); g.restore(); }
   cz(D.kapi, 0.2, '#2c1a0c', 0, 'butt');
-  if (Y.dv === 'kaya') {
-    const top = (w, r, kay) => { g.fillStyle = r; g.beginPath(); hepsi.forEach(([a, b, d, e]) => { const n = Math.max(1, Math.round(Math.hypot(d - a, e - b) / 0.25)); for (let i = 0; i <= n; i++) { const x = a + (d - a) * i / n, y = b + (e - b) * i / n, s = ypSayi(Math.round(x * 40), Math.round(y * 40)), q = ypSayi(Math.round(y * 40) + 9, Math.round(x * 40)), u = P * (w + s * 0.12), X = (x + (q - 0.5) * 0.14) * P, Z = (y + (s - 0.5) * 0.14 + kay) * P; g.moveTo(X + u, Z); g.arc(X, Z, u, 0, 7); } }); g.fill(); };
-    g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = P * 0.2; g.shadowOffsetY = P * 0.08; top(0.24, T[1], 0); g.restore(); top(0.17, T[2], -0.02); top(0.06, T[3], -0.08);
-  } else {
-    g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = P * 0.18; g.shadowOffsetY = P * 0.07; cz(hepsi, 0.34, T[1]); g.restore(); cz(hepsi, 0.24, T[2]); cz(hepsi, 0.055, T[3], -P * 0.05);
-    g.strokeStyle = Y.dv === 'ahsap' ? 'rgba(24,12,5,.4)' : 'rgba(20,16,12,.55)'; g.lineWidth = Math.max(1, P * 0.03); g.beginPath(); hepsi.forEach(([a, b, d, e]) => { const uz = Math.hypot(d - a, e - b), ux = (d - a) / uz, uy = (e - b) / uz, ar = Y.dv === 'ahsap' ? 1 : 0.5; for (let q = 0.25; q < uz; q += ar) { const s = q + (ypSayi(Math.round((a + q) * 9), Math.round((b + q) * 9)) - 0.5) * 0.14, x = a + ux * s, y = b + uy * s; g.moveTo((x - uy * 0.12) * P, (y + ux * 0.12) * P); g.lineTo((x + uy * 0.12) * P, (y - ux * 0.12) * P); } }); g.stroke();
-  }
+  YP_DVK.forEach(dv => { const T = YP_DV[dv], L = hepsi.filter(d => d[5] === dv); if (!L.length) return;
+    if (dv === 'kaya') {
+      const top = (w, r, kay) => { g.fillStyle = r; g.beginPath(); L.forEach(([a, b, d, e]) => { const n = Math.max(1, Math.round(Math.hypot(d - a, e - b) / 0.25)); for (let i = 0; i <= n; i++) { const x = a + (d - a) * i / n, y = b + (e - b) * i / n, s = ypSayi(Math.round(x * 40), Math.round(y * 40)), q = ypSayi(Math.round(y * 40) + 9, Math.round(x * 40)), u = P * (w + s * 0.12), X = (x + (q - 0.5) * 0.14) * P, Z = (y + (s - 0.5) * 0.14 + kay) * P; g.moveTo(X + u, Z); g.arc(X, Z, u, 0, 7); } }); g.fill(); };
+      g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = P * 0.2; g.shadowOffsetY = P * 0.08; top(0.24, T[1], 0); g.restore(); top(0.17, T[2], -0.02); top(0.06, T[3], -0.08); return;
+    }
+    const egri = L.filter(d => d[6] !== 'e'), duz = L.filter(d => d[6] === 'e'), cift = (w, r, k) => { cz(duz, w, r, k); cz(egri, w, r, k, 'round'); };
+    g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = P * 0.18; g.shadowOffsetY = P * 0.07; cift(0.34, T[1]); g.restore(); cift(0.24, T[2]); cift(0.055, T[3], -P * 0.05);
+    g.strokeStyle = dv === 'ahsap' ? 'rgba(24,12,5,.4)' : 'rgba(20,16,12,.55)'; g.lineWidth = Math.max(1, P * 0.03); g.beginPath(); L.forEach(([a, b, d, e]) => { const uz = Math.hypot(d - a, e - b); if (uz < 0.2) return; const ux = (d - a) / uz, uy = (e - b) / uz, ar = dv === 'ahsap' ? 1 : 0.5; for (let q = Math.min(0.25, uz / 2); q < uz; q += ar) { const s = q + (ypSayi(Math.round((a + q) * 9), Math.round((b + q) * 9)) - 0.5) * 0.14, x = a + ux * s, y = b + uy * s; g.moveTo((x - uy * 0.12) * P, (y + ux * 0.12) * P); g.lineTo((x + uy * 0.12) * P, (y - ux * 0.12) * P); } }); g.stroke();
+  });
   D.cam.forEach(([a, b, d, e]) => { const uz = Math.hypot(d - a, e - b) * P; g.save(); g.translate(a * P, b * P); g.rotate(Math.atan2(e - b, d - a)); g.fillStyle = '#2a190c'; g.fillRect(uz * 0.1, -P * 0.15, uz * 0.8, P * 0.3); g.fillStyle = '#9fc6d0'; g.fillRect(uz * 0.15, -P * 0.1, uz * 0.7, P * 0.2); g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(uz * 0.15, -P * 0.1, uz * 0.7, P * 0.07); g.fillStyle = '#2a190c'; g.fillRect(uz * 0.5 - P * 0.025, -P * 0.1, P * 0.05, P * 0.2); g.restore(); });
   g.restore();
 }
@@ -134,7 +218,7 @@ function ypCanli(Y, B) {
 }
 function ypSakla() { if (YP.cv) YP.cv.hidden = true; YP.tam = false; }
 function ypYaz(Y, B, hemen) {
-  const H = hrDm(); H.yap = ypPaket(Y); H.yapK = true; ypDuvarYaz(H, Y); ypCanli(Y, B); dvDegisti(H); ypSirala(hemen);
+  ypTemiz(Y); const H = hrDm(); H.yap = ypPaket(Y); H.yapK = true; ypDuvarYaz(H, Y); ypCanli(Y, B); dvDegisti(H); ypSirala(hemen);
 }
 function ypSirala(hemen) { clearTimeout(YP.bekle); YP.sahne = dm.sahneAktif || ''; if (hemen) { ypResimle(); return; } YP.bekle = setTimeout(() => { if (YP.bas) ypSirala(); else ypResimle(); }, 1400); }
 function ypResimle() {
@@ -168,9 +252,9 @@ function ypPanel() {
   if (!Y) return bas + '<p class="hx-p-not">Bu haritada zaten bir resim var, üstüne çizilmez. Yeni boş bir haritada çizin; bu harita sahnelerinizde kalır.</p><button type="button" class="dugme ana" data-yp="yeni">📄 Yeni boş haritada çiz</button>';
   const d = (ad, v, sec, ic, t) => `<button type="button" class="dugme kucuk${sec ? ' ana' : ''}" data-yp="${ad}" data-v="${v}"${t ? ` title="${esc(t)}"` : ''} aria-pressed="${!!sec}">${ic}</button>`, oda = A === 'oda' || A === 'koridor', secili = oda ? YP.oz : YP.z;
   const renk = `<div class="yp-zemin" role="group" aria-label="${oda ? 'Odanın zemini' : 'Zemin'}">${Object.entries(YP_Z).map(([c, [ad]]) => `<button type="button" class="yp-z${secili === c ? ' secili' : ''}" data-yp="renk" data-v="${c}" aria-pressed="${secili === c}"><i style="background-image:url(${ypKucuk(c)})"></i><small>${ad}</small></button>`).join('')}</div>`;
-  const boy = `<div class="hx-p-sat"><small>Fırça:</small>${[1, 2, 3].map(n => d('boy', n, YP.boy === n, `${n}×${n}`)).join('')}</div>`, dv = `<div class="hx-p-sat"><small>Duvar:</small>${Object.entries(YP_DV).map(([v, [ad]]) => d('dv', v, Y.dv === v, ad)).join('')}</div>`;
-  return `${bas}<div class="yp-arac" role="group" aria-label="Araç">${Object.entries(YP_ARAC).map(([v, [i, ad]]) => `<button type="button" class="yp-a${A === v ? ' secili' : ''}" data-yp="arac" data-v="${v}" aria-pressed="${A === v}"><span>${i}</span><small>${ad}</small></button>`).join('')}</div><p class="hx-p-not">${YP_ARAC[A][2]}</p>
-    ${A === 'zemin' ? renk + boy + `<button type="button" class="dugme kucuk" data-yp="kapla">🪣 Bütün haritayı ${esc(YP_Z[YP.z][0].toLocaleLowerCase('tr'))} yap</button>` : ''}${A === 'oda' ? `<div class="hx-p-sat"><small>Şekil:</small>${Object.entries(YP_SEKIL).map(([v, [i, ad]]) => d('sekil', v, YP.sekil === v, `${i} ${ad}`)).join('')}</div>${YP.sekil === 'serbest' ? boy : ''}` : ''}${oda ? renk : ''}${oda || A === 'duvar' ? dv : ''}
+  const boy = `<div class="hx-p-sat"><small>Fırça:</small>${(YP.ser ? [0.5, 1, 2, 3] : [1, 2, 3]).map(n => d('boy', n, YP.boy === n, YP.ser ? (n === 0.5 ? '½' : n) + ' kare' : `${n}×${n}`)).join('')}</div>`, dv = `<div class="hx-p-sat"><small>Duvar:</small>${Object.entries(YP_DV).map(([v, [ad]]) => d('dv', v, YP.dv === v, ad)).join('')}</div>`;
+  return `${bas}<div class="yp-arac" role="group" aria-label="Araç">${Object.entries(YP_ARAC).map(([v, [i, ad]]) => `<button type="button" class="yp-a${A === v ? ' secili' : ''}" data-yp="arac" data-v="${v}" aria-pressed="${A === v}"><span>${i}</span><small>${ad}</small></button>`).join('')}</div><div class="hx-p-sat yp-ser"><small>Çizim:</small>${d('ser', '', !YP.ser, '▦ Kareye oturur', 'Kenarlar kare çizgilerine yapışır')}${d('ser', '1', YP.ser, '✏ Serbest', 'Kareye bağlı kalmadan, istediğiniz yere')}</div><p class="hx-p-not">${A === 'sil' && YP.ser ? 'Silgi gibi sürükleyin: geçtiği yer silinir, serbest odanın duvarında açıklık olur. Tıklayınca o şey bütün olarak silinir.' : YP_ARAC[A][2]}</p>
+    ${A === 'zemin' ? renk + boy + `<button type="button" class="dugme kucuk" data-yp="kapla">🪣 Bütün haritayı ${esc(YP_Z[YP.z][0].toLocaleLowerCase('tr'))} yap</button>` : ''}${A === 'oda' ? `<div class="hx-p-sat"><small>Şekil:</small>${Object.entries(YP_SEKIL).filter(([v]) => !(YP.ser && v === 'serbest')).map(([v, [i, ad]]) => d('sekil', v, YP.sekil === v, `${i} ${ad}`)).join('')}</div>${YP.sekil === 'serbest' ? boy : ''}` : ''}${oda ? renk : ''}${(A === 'koridor' || A === 'sil') && YP.ser ? boy.replace('Fırça', A === 'sil' ? 'Silgi' : 'Genişlik') : ''}${A === 'duvar' && YP.ser ? `<div class="hx-p-sat"><small>Çizgi:</small>${d('duz', '', !YP.duz, '✏ Elle')}${d('duz', '1', YP.duz, '📏 Düz')}</div>` : ''}${oda || A === 'duvar' ? dv : ''}${A === 'duvar' ? `<button type="button" class="dugme kucuk" data-yp="hepDv">🧱 Haritadaki bütün duvarlar böyle olsun</button>` : ''}
     <div class="hx-p-sat yp-alt"><button type="button" class="dugme kucuk" data-yp="geri">↶ Geri al</button><button type="button" class="dugme kucuk" data-yp="esya">📦 Eşya koy</button></div>
     <details class="hs-gel"><summary>⚙ Boyut ve temizleme</summary><div class="hx-p-sat"><label>En <input type="number" min="6" max="60" data-yp-boyut="W" value="${Y.W}"></label><label>Boy <input type="number" min="6" max="60" data-yp-boyut="H" value="${Y.H}"></label><small>kare</small><button type="button" class="dugme kucuk" data-yp="boyut">Uygula</button></div><button type="button" class="dugme kucuk" data-yp="temizle">🗑 Çizimi temizle</button><p class="hx-p-not">Duvarlar geçişi ve görüşü keser; karanlıkta kalan yerler için 👁 Görüş menüsünden savaş sisini açın.</p></details>`;
 }
@@ -191,12 +275,12 @@ document.addEventListener('click', e => {
   const b = e.target.closest('[data-yp]'); if (!b) return; const a = b.dataset.yp, v = b.dataset.v;
   if (a === 'ac') { ypAc(); return; } if (a === 'yeni') { SH.hedef = undefined; shYeniBos(); ypAc(); return; } if (!k) return;
   if (a === 'geri') { gaGeriAl(); ypPanelYenile(); return; } if (a === 'esya') { if (!HX.esyaTur) HX.esyaTur = 'kutu'; k._mod = 'esya'; hxPanelYaz(k, 'esya', hxEsyaPanel(k)); hxCiz(k); return; }
-  if (a === 'arac') YP.arac = v; else if (a === 'renk') YP[YP.arac === 'zemin' ? 'z' : 'oz'] = v; else if (a === 'sekil') YP.sekil = v; else if (a === 'boy') YP.boy = +v;
+  if (a === 'arac') YP.arac = v; else if (a === 'renk') YP[YP.arac === 'zemin' ? 'z' : 'oz'] = v; else if (a === 'sekil') YP.sekil = v; else if (a === 'boy') YP.boy = +v; else if (a === 'dv') YP.dv = v; else if (a === 'duz') YP.duz = !!v; else if (a === 'ser') { YP.ser = !!v; if (v && YP.sekil === 'serbest') YP.sekil = 'elle'; if (!v && YP.boy < 1) YP.boy = 1; }
   else { const Y = ypAl(); if (!Y) return;
-    if (a === 'dv') { Y.dv = v; ypYaz(Y); }
-    else if (a === 'kapla') { Y.t = YP.z; Y.z.forEach((s, y) => s.forEach((c, x) => { if (Y.o[y][x] === '0') s[x] = '.'; })); ypYaz(Y); }
+    if (a === 'hepDv') { Y.dv = YP.dv; Object.keys(Y.e).forEach(q => { Y.e[q] = Y.e[q] % 10; }); Y.d.concat(Y.s).forEach(q => { if (q.dv) q.dv = YP.dv; }); ypYaz(Y); }
+    else if (a === 'kapla') { Y.t = YP.z; Y.z.forEach((s, y) => s.forEach((c, x) => { if (Y.o[y][x] === '0') s[x] = '.'; })); Y.s = Y.s.filter(q => q.ic || !/[zh]/.test(q.t)); ypYaz(Y); }
     else if (a === 'temizle') { if (!confirm('Çizdiğiniz zemin, oda ve duvarlar silinsin mi? (Jetonlar ve eşyalar kalır.)')) return; const N = ypBos(Y.W, Y.H, Y.t); N.dv = Y.dv; ypYaz(N); }
-    else if (a === 'boyut') { const [W, Hh] = ['W', 'H'].map(q => Math.max(6, Math.min(60, Math.round(+k.querySelector(`[data-yp-boyut="${q}"]`).value) || Y[q]))); if (W === Y.W && Hh === Y.H) return; const N = ypBos(W, Hh, Y.t); N.dv = Y.dv; for (let y = 0; y < Math.min(Hh, Y.H); y++) for (let x = 0; x < Math.min(W, Y.W); x++) { N.z[y][x] = Y.z[y][x]; N.o[y][x] = Y.o[y][x]; } Object.keys(Y.e).forEach(q => { const u = ypUc(q); if (u[2] <= W && u[3] <= Hh) N.e[q] = Y.e[q]; }); N.d = Y.d.filter(c => c.x + c.r <= W && c.y + c.r <= Hh); N.o.forEach((s, y) => s.forEach((o, x) => { if (o !== '0') ypKenar(x, y).forEach(([q, p, r]) => { if (!ypIc(N, p, r) && !N.e[q]) N.e[q] = 1; }); })); ypYaz(N, null, true); }
+    else if (a === 'boyut') { const [W, Hh] = ['W', 'H'].map(q => Math.max(6, Math.min(60, Math.round(+k.querySelector(`[data-yp-boyut="${q}"]`).value) || Y[q]))); if (W === Y.W && Hh === Y.H) return; const N = ypBos(W, Hh, Y.t); N.dv = Y.dv; for (let y = 0; y < Math.min(Hh, Y.H); y++) for (let x = 0; x < Math.min(W, Y.W); x++) { N.z[y][x] = Y.z[y][x]; N.o[y][x] = Y.o[y][x]; } Object.keys(Y.e).forEach(q => { const u = ypUc(q); if (u[2] <= W && u[3] <= Hh) N.e[q] = Y.e[q]; }); N.d = Y.d.filter(c => c.x + c.r <= W && c.y + c.r <= Hh); N.s = Y.s.filter(q => { const b = ypKutu(q); return b[0] < W && b[1] < Hh; }); N.g = Y.g.filter(q => q.x1 < W && q.y1 < Hh); N.o.forEach((s, y) => s.forEach((o, x) => { if (o !== '0') ypKenar(x, y).forEach(([q, p, r]) => { if (!ypIc(N, p, r) && !N.e[q]) N.e[q] = 1 + ypStil(); }); })); ypYaz(N, null, true); }
   }
   k._mod = 'yp'; ypPanelYenile(); hxCiz(k);
 });
@@ -211,26 +295,63 @@ function ypHucreler(x0, y0, x1, y1) {
 const ypFirca = (x, y) => { const b = Math.floor((YP.boy - 1) / 2), L = []; for (let q = 0; q < YP.boy; q++) for (let p = 0; p < YP.boy; p++) L.push([x - b + p, y - b + q]); return L; };
 /* tıklanan yere en yakın kenar ya da yuvarlak duvar */
 function ypYakinDuvar(Y, u, v, pay) {
-  let en = null, eu = pay; Y.d.forEach(c => { const f = Math.abs(Math.hypot(u - c.x, v - c.y) - c.r); if (f < eu) { eu = f; en = { c, a: Math.atan2(v - c.y, u - c.x) }; } }); if (en) return en;
+  let en = null, eu = pay; for (const g of Y.g) if (dvUzaklik(u, v, g) < 0.35) return { g };
+  ypParca(Y).duvar.forEach(d => { if (!/[okd]/.test(d[6])) return; const s = { x1: d[0], y1: d[1], x2: d[2], y2: d[3] }, f = dvUzaklik(u, v, s); if (f < eu) { eu = f; en = { f: d }; } }); Y.d.forEach(c => { const f = Math.abs(Math.hypot(u - c.x, v - c.y) - c.r); if (f < eu) { eu = f; en = { c, a: Math.atan2(v - c.y, u - c.x) }; } }); if (en && en.c) return en;
   const x = Math.floor(u), y = Math.floor(v); for (let q = y - 1; q <= y + 1; q++) for (let p = x - 1; p <= x + 1; p++) ypKenar(p, q).forEach(([a]) => { if (!Y.e[a]) return; const [x1, y1, x2, y2] = ypUc(a), f = dvUzaklik(u, v, { x1, y1, x2, y2 }); if (f < eu - 1e-6) { eu = f; en = { e: a }; } }); return en;
+}
+/* serbest: kareye bağlı kalmadan zemin izi, oda, koridor, duvar ve silgi */
+function ypSerbest(k, e, Y, nk, h) {
+  const A = YP.arac, pt = ev => { const [u, v] = nk(ev); return [ypYuv(Math.max(0, Math.min(Y.W, u))), ypYuv(Math.max(0, Math.min(Y.H, v)))]; }, b0 = pt(e), d = k._d, ox = +d.ox || 0, oy = +d.oy || 0, el = A !== 'oda' && !(A === 'duvar' && YP.duz) || YP.sekil === 'elle' && A === 'oda'; let P = [b0], uz = 0, iz = null; YP.bas = true;
+  const D = A === 'duvar' ? (p => p.duvar.concat(p.cam, p.kapi))(ypParca(Y)) : [], yapis = q => { let en = q, eu = 0.3; D.forEach(([x1, y1, x2, y2]) => { const dx = x2 - x1, dy = y2 - y1, t = Math.max(0, Math.min(1, ((q[0] - x1) * dx + (q[1] - y1) * dy) / (dx * dx + dy * dy || 1))), X = x1 + t * dx, Z = y1 + t * dy, f = Math.hypot(X - q[0], Z - q[1]); if (f < eu) { eu = f; en = [ypYuv(X), ypYuv(Z)]; } }); return en; };
+  if (A === 'zemin') { iz = Object.assign({ t: 'z', z: YP.z, w: YP.boy, p: P }, ypOdada(Y, Math.min(Y.W - 0.01, b0[0]), Math.min(Y.H - 0.01, b0[1])) ? { ic: 1 } : {}); Y.s.push(iz); }
+  const canli = L => { const p = YP.boy / 2 + 0.3, X = L.map(q => q[0]), Z = L.map(q => q[1]); ypCanli(Y, [Math.floor(Math.min(...X) - p), Math.floor(Math.min(...Z) - p), Math.ceil(Math.max(...X) + p), Math.ceil(Math.max(...Z) + p)]); };
+  const sekil = ([x1, y1]) => {
+    const [x0, y0] = b0, x = Math.min(x0, x1), y = Math.min(y0, y1), w = Math.abs(x1 - x0), q = Math.abs(y1 - y0), X = [x, x + w], Z = [y, y + q]; if (w < 0.6 || q < 0.6) return [b0];
+    if (YP.sekil === 'daire') return Array.from({ length: 36 }, (_, i) => [x + w / 2 + w / 2 * Math.cos(i * Math.PI / 18), y + q / 2 + q / 2 * Math.sin(i * Math.PI / 18)].map(ypYuv));
+    if (YP.sekil === 'L') { const kx = x1 >= x0 ? 0 : 1, ky = y1 >= y0 ? 1 : 0, a = X[kx], b = X[1 - kx], c = Z[1 - ky], f = Z[ky], mx = (a + b) / 2, my = (c + f) / 2; return [[a, c], [mx, c], [mx, my], [b, my], [b, f], [a, f]].map(p => p.map(ypYuv)); }
+    if (YP.sekil === 'arti') { const a = w / 3, b = q / 3; return [[x + a, y], [x + 2 * a, y], [x + 2 * a, y + b], [x + w, y + b], [x + w, y + 2 * b], [x + 2 * a, y + 2 * b], [x + 2 * a, y + q], [x + a, y + q], [x + a, y + 2 * b], [x, y + 2 * b], [x, y + b], [x + a, y + b]].map(p => p.map(ypYuv)); }
+    return [[x, y], [x + w, y], [x + w, y + q], [x, y + q]].map(p => p.map(ypYuv));
+  };
+  const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), [W, Hh] = hrSahneBoyut(d); sv.setAttribute('class', 'yp-on iz' + (A === 'sil' ? ' sil' : '')); sv.setAttribute('width', W); sv.setAttribute('height', Hh); sv.setAttribute('viewBox', `0 0 ${W} ${Hh}`); k.querySelector('.hr-odano').insertAdjacentElement('afterend', sv);
+  const goster = () => { if (A === 'zemin') return; const yol = 'M' + P.map(q => `${ox + q[0] * h} ${oy + q[1] * h}`).join('L'); sv.innerHTML = A === 'oda' ? `<path d="${yol}z"/>` : `<path class="cizgi" style="stroke-width:${A === 'duvar' ? 7 : YP.boy * h}px" d="${yol}${P.length === 1 ? 'h.1' : ''}"/>`; };
+  const ekle = ev => { const q = pt(ev), s = P[P.length - 1]; uz = Math.max(uz, Math.hypot(q[0] - b0[0], q[1] - b0[1])); if (!el) { P = A === 'duvar' ? [b0, q] : sekil(q); goster(); return; } if (P.length > 3000 || Math.hypot(q[0] - s[0], q[1] - s[1]) < 0.08) return; P.push(q); if (iz) canli([s, q]); else goster(); };
+  if (iz) canli([b0]); else goster();
+  const hareket = ev => { if (ev.pointerId === e.pointerId) ekle(ev); }, bit = ev => {
+    if (ev.pointerId !== e.pointerId) return; removeEventListener('pointermove', hareket); removeEventListener('pointerup', bit); removeEventListener('pointercancel', bit); sv.remove(); YP.bas = false;
+    if (ev.type === 'pointercancel') { if (iz) { YP.tam = false; ypCanli(ypAl()); ypSirala(); } return; }
+    const sade = pay => dvSadelestir(P, pay);
+    if (iz) { iz.p = P.length > 2 ? sade(0.03) : P; }
+    else if (A === 'koridor') { if (uz < 0.6) { gaBilgi('Koridoru sürükleyerek çizin.'); return; } const p = P.length > 2 ? sade(0.08) : P; Y.s.push({ t: 'k', z: YP.oz, w: Math.max(1, YP.boy), p, dv: YP.dv }); ypGecis(Y, p, 'eoc'); }
+    else if (A === 'oda') { const p = el && P.length > 3 ? dvSadelestir([...P, b0], 0.05).slice(0, -1) : P; let al = 0; p.forEach((q, i) => { const n = p[(i + 1) % p.length]; al += q[0] * n[1] - n[0] * q[1]; }); if (p.length < 3 || Math.abs(al) < 1) { gaBilgi(el ? 'Odanın çevresini elle dolanın; çizgi kendiliğinden kapanır.' : 'Odayı köşeden köşeye sürükleyin.'); return; } Y.s.push({ t: 'o', z: YP.oz, p, dv: YP.dv }); }
+    else if (A === 'duvar') { if (uz < 0.25) { if (!ypStilVer(Y, Math.min(Y.W - 0.01, b0[0]), Math.min(Y.H - 0.01, b0[1]))) { gaBilgi('Duvar için sürükleyin; görünüm değiştirmek için duvara ya da odanın içine tıklayın.'); return; } } else { let p = P.length > 2 ? sade(0.05) : P.slice(); const n = p.length - 1; if (n > 3 && Math.hypot(p[0][0] - p[n][0], p[0][1] - p[n][1]) < 0.4) p[n] = p[0].slice(); else { p[0] = yapis(p[0]); p[n] = yapis(p[n]); } Y.s.push({ t: 'd', p, dv: YP.dv }); } }
+    else if (uz < 0.2) ypTikSil(Y, Math.min(Y.W - 0.01, b0[0]), Math.min(Y.H - 0.01, b0[1])); else ypSilgi(Y, sade(0.03), YP.boy / 2);
+    ypYaz(Y);
+  };
+  addEventListener('pointermove', hareket); addEventListener('pointerup', bit); addEventListener('pointercancel', bit); return true;
 }
 { const _hb = hxBas; hxBas = function (k, e) { // eslint-disable-line no-func-assign
   if (k._mod !== 'yp' || !hxDmMi(k) || !k._g || !k._d || (e.target.closest && e.target.closest('.hx-arac, .hx-panel, .hv-rozet, .hr-zoom, .hr-esya-arac, .kt-katlar, .kt-serit'))) return _hb.apply(this, arguments);
   if (e.pointerType === 'mouse' && e.button !== 0) return false; let Y = ypAl(); if (!Y) return false; e.preventDefault();
   const d = k._d, h = Math.max(10, +d.hucre || 50), nk = ev => { const [px, py] = hrSahneNokta(k, ev); return [(px - (+d.ox || 0)) / h, (py - (+d.oy || 0)) / h]; }, sin = (n, u) => Math.max(0, Math.min(u - 1, Math.floor(n))), hc = ev => { const [u, v] = nk(ev); return [sin(u, Y.W), sin(v, Y.H)]; }, A = YP.arac;
-  if (A === 'kapi' || A === 'pencere') { hrBirakinca(e, ev => { const [u, v] = nk(ev), n = A === 'kapi' ? 2 : 3, D = ypYakinDuvar(Y, u, v, 0.5); if (!D) { gaBilgi(`Duvarın üstüne tıklayın; önce ⬜ ile oda ya da 🧱 ile duvar çizin.`); return; } if (D.e) Y.e[D.e] = Y.e[D.e] === n ? 1 : n; else { const q = ypDaireKapi(D.c, D.a); if (!q) (D.c.k = D.c.k || []).push([D.a, n]); else if (q[1] === n) D.c.k = D.c.k.filter(z => z !== q); else q[1] = n; } ypYaz(Y); }); return true; }
+  if (A === 'kapi' || A === 'pencere') { hrBirakinca(e, ev => { const [u, v] = nk(ev), n = A === 'kapi' ? 2 : 3, D = ypYakinDuvar(Y, u, v, 0.5); if (!D) { gaBilgi(`Duvarın üstüne tıklayın; önce ⬜ ile oda ya da 🧱 ile duvar çizin.`); return; } const iz = (x1, y1, x2, y2) => { const dx = x2 - x1, dy = y2 - y1, t = Math.max(0, Math.min(1, ((u - x1) * dx + (v - y1) * dy) / (dx * dx + dy * dy || 1))); Y.g.push(ypKapiYap(x1 + t * dx, y1 + t * dy, dx, dy, n)); };
+      if (D.g) { if (D.g.t === n) Y.g = Y.g.filter(g => g !== D.g); else D.g.t = n; } else if (D.f) iz(...D.f); else if (D.e) { const t = Y.e[D.e] % 10; if (YP.ser && t === 1) iz(...ypUc(D.e)); else Y.e[D.e] += (t === n ? 1 : n) - t; } else { const q = ypDaireKapi(D.c, D.a); if (!q) (D.c.k = D.c.k || []).push([D.a, n]); else if (q[1] === n) D.c.k = D.c.k.filter(z => z !== q); else q[1] = n; } ypYaz(Y); }); return true; }
+  if (YP.ser) return ypSerbest(k, e, Y, nk, h);
   const [u0, v0] = nk(e), [x0, y0] = hc(e); let son = [x0, y0], P = [[x0, y0]], L = [], c = null, oynadi = false; YP.bas = true;
   const sv = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), [W, Hh] = hrSahneBoyut(d); sv.setAttribute('class', 'yp-on' + (A === 'sil' ? ' sil' : '')); sv.setAttribute('width', W); sv.setAttribute('height', Hh); sv.setAttribute('viewBox', `0 0 ${W} ${Hh}`); k.querySelector('.hr-odano').insertAdjacentElement('afterend', sv);
   const ox = +d.ox || 0, oy = +d.oy || 0, goster = () => { sv.innerHTML = c ? `<circle cx="${ox + c.x * h}" cy="${oy + c.y * h}" r="${c.r * h}"/>` : A === 'duvar' ? (L.length ? `<line x1="${ox + L[0] * h}" y1="${oy + L[1] * h}" x2="${ox + L[2] * h}" y2="${oy + L[3] * h}"/>` : '') : `<path d="${L.map(([x, y]) => `M${ox + x * h} ${oy + y * h}h${h}v${h}h${-h}z`).join('')}"/>`; };
   const surekli = A === 'zemin' || A === 'koridor' || (A === 'oda' && YP.sekil === 'serbest'), S = new Set(), ekle = C => C.forEach(q => { if (ypIc(Y, q[0], q[1]) && !S.has(q.join())) { S.add(q.join()); L.push(q); } });
-  const boya = C => { let b = [99, 99, 0, 0]; C.forEach(([x, y]) => { if (!ypIc(Y, x, y)) return; const q = ypDaire(Y, x + 0.5, y + 0.5); if (q) { q.z = YP.z; b = [Math.min(b[0], Math.floor(q.x - q.r)), Math.min(b[1], Math.floor(q.y - q.r)), Math.max(b[2], Math.ceil(q.x + q.r)), Math.max(b[3], Math.ceil(q.y + q.r))]; } else Y.z[y][x] = YP.z === Y.t && Y.o[y][x] === '0' ? '.' : YP.z; b = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x + 1), Math.max(b[3], y + 1)]; }); if (b[2]) ypCanli(Y, b); };
+  const cur = {}, boya = C => { let b = [99, 99, 0, 0]; const say = (x1, y1, x2, y2) => { b = [Math.min(b[0], x1), Math.min(b[1], y1), Math.max(b[2], x2), Math.max(b[3], y2)]; }; C.forEach(([x, y]) => { if (!ypIc(Y, x, y)) return; const cx = x + 0.5, cy = y + 0.5, q = ypDaire(Y, cx, cy); say(x, y, x + 1, y + 1); if (q) { q.z = YP.z; say(Math.floor(q.x - q.r), Math.floor(q.y - q.r), Math.ceil(q.x + q.r), Math.ceil(q.y + q.r)); return; }
+    const B = ypBolge(Y, cx, cy, 'ok'), oda = B || Y.o[y][x] !== '0'; if (!B) Y.z[y][x] = YP.z === Y.t && Y.o[y][x] === '0' ? '.' : YP.z;
+    /* serbest çizimin üstüne boyanan kare ayrıca en üste konur */
+    Y.s = Y.s.filter(z => { if (z.t !== 'h' || z === cur[1] || z === cur[0]) return true; z.c = z.c.filter(p => p[0] !== x || p[1] !== y); return z.c.length; });
+    if (!B && !Y.s.some(z => z.t === 'z' && ypIz(z.p, cx, cy) < z.w / 2 + 0.75)) return; const n = oda ? 1 : 0; if (!cur[n]) { cur[n] = Object.assign({ t: 'h', z: YP.z, c: [] }, n ? { ic: 1 } : {}); Y.s.push(cur[n]); } if (!cur[n].c.some(p => p[0] === x && p[1] === y)) cur[n].c.push([x, y]); }); if (b[2]) ypCanli(Y, b); };
   const adim = (x, y) => { if (A === 'zemin') boya(ypFirca(x, y)); else ekle(A === 'koridor' ? [[x, y]] : ypFirca(x, y)); };
   const ilerle = ([x, y]) => { let [a, b] = son; while (a !== x || b !== y) { if (Math.abs(x - a) >= Math.abs(y - b)) a += Math.sign(x - a); else b += Math.sign(y - b); P.push([a, b]); adim(a, b); } son = [x, y]; };
   const sekil = ev => {
     if (surekli) { ilerle(hc(ev)); if (A !== 'zemin') goster(); return; }
     if (A === 'duvar') { const [u, v] = nk(ev), a = [Math.round(u0), Math.round(v0)], b = [Math.max(0, Math.min(Y.W, Math.round(u))), Math.max(0, Math.min(Y.H, Math.round(v)))], yat = Math.abs(u - u0) >= Math.abs(v - v0); L = yat ? (a[0] === b[0] ? [] : [...a, b[0], a[1]]) : a[1] === b[1] ? [] : [...a, a[0], b[1]]; goster(); return; }
     const [x1, y1] = hc(ev); if (x1 !== x0 || y1 !== y0) oynadi = true;
-    if (A === 'oda' && YP.sekil === 'daire') { const n = Math.min(Math.abs(x1 - x0), Math.abs(y1 - y0)) + 1; c = n < 2 ? null : { x: (x1 >= x0 ? x0 : x0 + 1 - n) + n / 2, y: (y1 >= y0 ? y0 : y0 + 1 - n) + n / 2, r: n / 2, z: YP.oz, k: [] }; L = c ? [] : [[x0, y0]]; }
+    if (A === 'oda' && YP.sekil === 'daire') { const n = Math.min(Math.abs(x1 - x0), Math.abs(y1 - y0)) + 1; c = n < 2 ? null : { x: (x1 >= x0 ? x0 : x0 + 1 - n) + n / 2, y: (y1 >= y0 ? y0 : y0 + 1 - n) + n / 2, r: n / 2, z: YP.oz, k: [], dv: YP.dv }; L = c ? [] : [[x0, y0]]; }
     else L = A === 'sil' ? ypHucreler.call(null, x0, y0, x1, y1) : ypHucreler(x0, y0, x1, y1); goster();
   };
   if (A === 'sil') { const s = YP.sekil; YP._s = s; YP.sekil = 'kutu'; } // silme alanı her zaman kutudur
@@ -241,8 +362,8 @@ function ypYakinDuvar(Y, u, v, pay) {
     if (A === 'zemin') { ypYaz(Y, [0, 0, 0, 0]); return; }
     if (A === 'koridor') { if (P.length < 2) { gaBilgi('Koridoru sürükleyerek çizin.'); return; } ypKoridor(Y, P, YP.oz); }
     else if (A === 'oda') { if (c) { Y.d = Y.d.filter(q => !(q.x === c.x && q.y === c.y && q.r <= c.r)); Y.d.push(c); } else if (YP.sekil === 'daire') { gaBilgi('Yuvarlak oda en az 2×2 kare olmalı: köşeden köşeye sürükleyin.'); return; } else ypOdaYap(Y, L, YP.oz); }
-    else if (A === 'duvar') { if (!L.length) return; const [a, b, p, q] = L; if (b === q) for (let x = Math.min(a, p); x < Math.max(a, p); x++) Y.e[`${x},${b},h`] = Y.e[`${x},${b},h`] || 1; else for (let y = Math.min(b, q); y < Math.max(b, q); y++) Y.e[`${a},${y},v`] = Y.e[`${a},${y},v`] || 1; }
-    else if (A === 'sil') { const D = !oynadi && ypYakinDuvar(Y, u0, v0, 0.2); if (D && D.e) delete Y.e[D.e]; else if (D && ypDaireKapi(D.c, D.a)) { const q = ypDaireKapi(D.c, D.a); D.c.k = D.c.k.filter(z => z !== q); } else { const [x1, y1] = hc(ev); ypSil(Y, Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0) + 1, Math.abs(y1 - y0) + 1); } }
+    else if (A === 'duvar') { const st = ypStil(), koy = a => { Y.e[a] = (Y.e[a] % 10 || 1) + st; }; if (!L.length) { if (!ypStilVer(Y, u0, v0)) { gaBilgi('Duvar için sürükleyin; görünüm değiştirmek için duvara ya da odanın içine tıklayın.'); return; } ypYaz(Y); return; } const [a, b, p, q] = L; if (b === q) for (let x = Math.min(a, p); x < Math.max(a, p); x++) koy(`${x},${b},h`); else for (let y = Math.min(b, q); y < Math.max(b, q); y++) koy(`${a},${y},v`); }
+    else if (A === 'sil') { if (!oynadi) ypTikSil(Y, Math.min(Y.W - 0.01, Math.max(0, u0)), Math.min(Y.H - 0.01, Math.max(0, v0))); else { const [x1, y1] = hc(ev); ypSil(Y, Math.min(x0, x1), Math.min(y0, y1), Math.abs(x1 - x0) + 1, Math.abs(y1 - y0) + 1); } }
     ypYaz(Y);
   };
   addEventListener('pointermove', hareket); addEventListener('pointerup', bit); addEventListener('pointercancel', bit); return true;
