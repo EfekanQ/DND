@@ -103,7 +103,9 @@ function zgGoster() {
 }
 function zgKartlar(G, uc) {
   const d = zgKap();
-  const kendi = G.filter(g => !g.uzak), uzak = G.filter(g => g.uzak);
+  /* telefonda sana yapılan saldırının sonucu zaten üstteki kartta yazıyor: aynı sonuç ikinci kez çıkmasın */
+  const kart_ = matchMedia('(max-width: 820px)').matches ? [...document.querySelectorAll('#tp-kartlar .tp-kart')].filter(k => k.offsetWidth).map(k => k.textContent) : [];
+  const kendi = G.filter(g => !g.uzak), uzak = G.filter(g => g.uzak && !(/ → /.test(g.ne) && kart_.some(k => k.includes(g.kim)))); if (!kendi.length && !uzak.length) return;
   const kart = (g, buyuk) => {
     const say = g.zarlar.length; const goster = g.zarlar.slice(0, buyuk ? 14 : 8);
     const krit = g.nat === 20 ? ' k20' : g.nat === 1 ? ' k1' : '';

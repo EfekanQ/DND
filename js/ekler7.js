@@ -127,7 +127,7 @@ if (E5_DM) {
   const _os7 = esOyuncuSerit;
   esOyuncuSerit = function () {
     const r = _os7.apply(this, arguments); const s = document.getElementById('es-serit'); const b = s && ES.durum === 'acik' && s.querySelector('[data-es="masa"]'); const n = (ES.ozm || {}).yeni || 0;
-    if (b) b.insertAdjacentHTML('beforebegin', `<button type="button" class="dugme kucuk${n ? ' ana' : ''}" data-ozm="ac" title="Yalnızca DM'in göreceği mesaj yaz">✉ DM'e yaz${n ? ` (${n} yeni)` : ''}</button>`); return r;
+    if (b) b.insertAdjacentHTML('beforebegin', `<button type="button" class="dugme kucuk${n ? ' ana' : ''}" data-ozm="ac" title="Yalnızca DM'in göreceği mesaj yaz" aria-label="DM'e yaz${n ? `, ${n} yeni` : ''}">✉<span class="tel-yok"> DM'e yaz</span>${n ? ` (${n} yeni)` : ''}</button>`); return r;
   };
 }
 

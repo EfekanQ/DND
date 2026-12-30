@@ -563,7 +563,7 @@ function esOyuncuSerit() {
       ${(d.durumlar || []).length || d.kons || d.yorgunluk ? `<div class="es-durumlar">${(d.durumlar || []).map(x => `<span class="es-etiket" title="${esc((typeof DURUM_ACIKLAMA !== 'undefined' && DURUM_ACIKLAMA[x]) || '')}">${esc(x)}</span>`).join('')}${d.yorgunluk ? `<span class="es-etiket">Yorgunluk ${+d.yorgunluk}</span>` : ''}</div>` : ''}
       ${benim ? '<button type="button" class="dugme kucuk ana" data-es="siraBitti" title="DM\'e sıranızın bittiğini bildirir; inisiyatif sıradakine geçer">✔ Sıramı bitirdim</button>' : ''}
       ${ES.harita ? '<button type="button" class="dugme kucuk" data-es="harita">🗺 Harita</button>' : ''}
-      ${bilinen ? `<button type="button" class="dugme kucuk" data-es="defter">📖 Bildiklerimiz (${bilinen})</button>` : ''}
+      ${bilinen ? `<button type="button" class="dugme kucuk" data-es="defter" title="Bildiklerimiz" aria-label="Bildiklerimiz (${bilinen})">📖<span class="tel-yok"> Bildiklerimiz</span> (${bilinen})</button>` : ''}
       <button type="button" class="dugme kucuk" data-es="masa">${acik ? '▲' : '▼'} Masa kaydı${ES.masa.length ? ` (${ES.masa.length})` : ''}</button>
     </div>
     ${ES.oyO ? `<div class="es-oy">🗳 <b>${esc(ES.oyO.soru)}</b> ${ES.oyO.secenekler.map(x => `<button type="button" class="dugme kucuk${ES.oyO.secim === x ? ' ana' : ''}" data-es="oyVer" data-secim="${esc(x)}">${esc(x)}</button>`).join(' ')}${ES.oyO.secim ? ' <small>oyunuz gönderildi (değiştirebilirsiniz)</small>' : ''}</div>` : ''}
