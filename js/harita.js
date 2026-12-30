@@ -511,7 +511,6 @@ document.addEventListener('click', e => {
   else if (t.dataset.hr === 'kaldir') { if (confirm('Harita resmi kaldırılsın mı? (Jetonlar ve ızgara kalır.)')) { if (H.yap) { delete H.yap; delete H.yapR; delete H.yapK; H.duvarlar = (H.duvarlar || []).filter(d => !d.yp); H.duvarSurum = (H.duvarSurum || 0) + 1; } Object.assign(H, { resimId: '', gen: 0, yuk: 0, ox: 0, oy: 0 }); HR.resim = ''; HR.resimId = ''; try { hrResimSilDepo(); } catch (er) { /* yok */ } if (HR.dmKok) HR.dmKok._g = null; dmKaydet(); ciz(); } }
   else if (t.dataset.hr === 'arac') {
     const p = t.closest('.hx-panel'), a = t.dataset.arac || null; HR.arac = p && HR.arac === a ? null : a; if (HR.dmKok) HR.dmKok._mod = ''; HX.secEsya = null; ciz(); hrIsaretTazele();
-    if (p && HR.arac && matchMedia('(max-width: 760px)').matches) { hxPanelKapat(HR.dmKok); if (typeof gaBilgi === 'function') gaBilgi('Haritada kareleri sürükleyerek boyayın. Bitince ✋ Taşı deyin.'); }
   }
   else if (t.dataset.hr === 'gizliBoya') { HR.gizliBoya = t.checked; }
   else if (t.dataset.hr === 'isaretTemizle') { if (confirm('Haritadaki tüm yer işaretleri kaldırılsın mı?')) { H.isaretler = []; dmKaydet(); ciz(); hrIsaretTazele(); } }

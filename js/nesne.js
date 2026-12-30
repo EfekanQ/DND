@@ -204,7 +204,7 @@ function heResim(x) { // x: { t, w, h, g, i }
 }
 
 if (typeof dm !== 'undefined') {
-  const OZ = { ad: '', i: '', g: '', w: 1, h: 1, isik: false, acik: false }; HX.esyaKat = 'sik'; HX.esyaAra = '';
+  const OZ = { ad: '', i: '', g: '', w: 1, h: 1, isik: false }; HX.esyaKat = 'sik'; HX.esyaAra = '';
   const heOz = () => (Array.isArray(dm.ozelEsya) ? dm.ozelEsya : (dm.ozelEsya = []));
   const kucuk = s => String(s).toLocaleLowerCase('tr');
   const heDugme = (id, ad, ic, sil) => `<button type="button" class="${HX.esyaTur === id ? 'aktif' : ''}" data-hx-esya="${esc(id)}" title="${esc(ad)}"><span class="he-ik">${ic}</span><small>${esc(ad.replace(/ \(.*\)/, ''))}</small>${sil ? `<i data-he="sil" data-id="${esc(id.slice(2))}" title="Listemden sil" aria-label="Listemden sil">✕</i>` : ''}</button>`;
@@ -212,19 +212,23 @@ if (typeof dm !== 'undefined') {
     const a = kucuk(HX.esyaAra.trim()), k = HX.esyaKat, uy = ad => kucuk(ad).includes(a);
     const oz = heOz().filter(x => (a ? uy(x.ad) : k === 'benim')).map(x => heDugme('o:' + x.id, x.ad, heResim({ t: 'ozel', g: x.g, i: x.i }), true));
     const L = a ? Object.keys(HE_ESYA).filter(t => t !== 'ozel' && !HE_ESYA[t].yok && (uy(HE_ESYA[t].ad) || kucuk(HE_TUR[HE_ESYA[t].k] || '').includes(a))) : k === 'sik' ? HE_SIK : Object.keys(HE_ESYA).filter(t => HE_ESYA[t].k === k && !HE_ESYA[t].yok);
-    return oz.concat(L.filter(t => HE_ESYA[t]).map(t => heDugme(t, HE_ESYA[t].ad, heResim({ t })))).join('') || `<p class="hx-p-not">${a ? 'Bu adla bir eşya yok. Aşağıdan kendiniz ekleyebilirsiniz.' : 'Henüz kendi eşyanız yok. Aşağıdan ekleyin; bütün haritalarınızda kullanılır.'}</p>`;
+    return oz.concat(L.filter(t => HE_ESYA[t]).map(t => heDugme(t, HE_ESYA[t].ad, heResim({ t })))).join('') || `<p class="hx-p-not">${a ? 'Bu adla bir eşya yok. ➕ Yeni ile kendiniz ekleyebilirsiniz.' : 'Henüz kendi eşyanız yok. ➕ Yeni ile ekleyin; bütün haritalarınızda kullanılır.'}</p>`;
   };
   hxEsyaPanel = function () {
-    return `<div class="hx-p-bas"><b>📦 Eşya yerleştir</b><button type="button" data-hx="kapat" title="Kapat">×</button></div>
-    <input type="search" class="he-ara" data-he-ara placeholder="🔎 Eşya ara (masa, meşale, sandık…)" value="${esc(HX.esyaAra)}" aria-label="Eşya ara">
-    <div class="he-turler">${Object.entries(HE_TUR).map(([v, y]) => `<button type="button" class="${!HX.esyaAra && HX.esyaKat === v ? 'aktif' : ''}" data-he="tur" data-v="${v}">${y}</button>`).join('')}</div>
-    <div class="hx-p-esya">${heListe()}</div>
-    <details class="hs-gel he-yeni"${OZ.acik ? ' open' : ''}><summary>➕ Kendi eşyanızı ekleyin</summary>
-      <div class="hx-p-sat"><label>Adı <input type="text" data-he-o="ad" maxlength="40" value="${esc(OZ.ad)}" placeholder="ör. Altın heykel"></label></div>
-      <div class="hx-p-sat"><label class="dugme kucuk">🖼 ${OZ.g ? 'Resmi değiştir' : 'Resim seç'}<input type="file" accept="image/*" data-he-resim hidden></label>${OZ.g ? `<span class="he-on">${heResim({ t: 'ozel', g: OZ.g })}</span>` : ''}<label>ya da simge <input type="text" data-he-o="i" maxlength="8" value="${esc(OZ.i)}" placeholder="🗿" style="width:52px"></label></div>
-      <div class="hx-p-sat"><label>En <input type="number" min="1" max="20" data-he-o="w" value="${OZ.w}" style="width:52px"></label><label>Boy <input type="number" min="1" max="20" data-he-o="h" value="${OZ.h}" style="width:52px"></label><label><input type="checkbox" data-he-o="isik"${OZ.isik ? ' checked' : ''}> Işık saçsın</label></div>
-      <div class="hx-p-sat"><button type="button" class="dugme kucuk ana" data-he="ekle">➕ Listeme ekle</button></div><p class="hx-p-not">Arka planı saydam PNG en iyi görünür. Oyuncular da görür.</p></details>
-    <p class="hx-p-not">Seçip haritaya tıklayın (art arda koyabilirsiniz). Eşyaya tıklayınca boyut, döndürme, ışık, ses, gizleme ve silme düğmeleri çıkar.</p>`;
+    const T = HX.esyaTur || 'kutu', o = /^o:/.test(T) && heOz().find(x => 'o:' + x.id === T), ad = o ? o.ad : (HE_ESYA[T] || HE_ESYA.kutu).ad, res = heResim(o ? { t: 'ozel', g: o.g, i: o.i } : { t: HE_ESYA[T] ? T : 'kutu' });
+    return abCubuk('esya', {
+      ip: 'Eşyayı seçip haritaya tıklayın (art arda koyabilirsiniz). ✋ Taşı seçiliyken eşyaya tıklayınca boyut, döndürme, ışık, ses, gizleme ve silme düğmeleri çıkar.',
+      kart: {
+        liste: `<div class="yp-kart yp-es"><input type="search" class="he-ara" data-he-ara placeholder="🔎 Eşya ara (masa, meşale, sandık…)" value="${esc(HX.esyaAra)}" aria-label="Eşya ara"><div class="hx-p-esya">${heListe()}</div></div>`,
+        yeni: `<div class="yp-kart yp-har he-yeni"><b>➕ Kendi eşyanız</b><div class="yp-boyut"><label>Adı <input type="text" data-he-o="ad" maxlength="40" value="${esc(OZ.ad)}" placeholder="ör. Altın heykel"></label></div>
+          <div class="yp-boyut"><label class="yp-s he-rs">🖼 ${OZ.g ? 'Resmi değiştir' : 'Resim seç'}<input type="file" accept="image/*" data-he-resim hidden></label>${OZ.g ? `<span class="he-on">${heResim({ t: 'ozel', g: OZ.g })}</span>` : ''}<label>ya da simge <input type="text" data-he-o="i" maxlength="8" value="${esc(OZ.i)}" placeholder="🗿" style="width:52px"></label></div>
+          <div class="yp-boyut"><label>En <input type="number" min="1" max="20" data-he-o="w" value="${OZ.w}"></label><label>Boy <input type="number" min="1" max="20" data-he-o="h" value="${OZ.h}"></label><label><input type="checkbox" data-he-o="isik"${OZ.isik ? ' checked' : ''}> Işık saçsın</label></div>
+          <button type="button" class="yp-s secili" data-he="ekle">➕ Listeme ekle</button><p>Arka planı saydam PNG en iyi görünür. Oyuncular da görür.</p></div>`
+      },
+      ayr: [`<div class="yp-ne"><small>Haritaya tıklayınca konur:</small></div>`, abKd('esya', 'liste', `<span class="he-ik">${res}</span><span>${esc(ad.replace(/ \(.*\)/, ''))}</span>`)],
+      ana: Object.entries(HE_TUR).map(([v, t]) => { const n = t.indexOf(' '); return abA(`data-he="tur" data-v="${v}"`, t.slice(0, n), v === 'isik' ? 'Işık' : t.slice(n + 1).split(' ')[0], !HX.esyaAra && HX.esyaKat === v, t.slice(n + 1)); }),
+      ek: [['yeni', '➕', 'Yeni']]
+    });
   };
   /* seçili düğmenin haritaya koyacağı eşya */
   window.heYeni = function (tur) {
@@ -235,7 +239,7 @@ if (typeof dm !== 'undefined') {
   const izgara = () => { const g = HR.dmKok && HR.dmKok.querySelector('.hx-p-esya'); if (g) g.innerHTML = heListe(); };
   document.addEventListener('input', e => {
     const t = e.target; if (!t.matches) return; if (t.matches('[data-he-ara]')) { HX.esyaAra = t.value; izgara(); return; }
-    if (t.matches('[data-he-o]')) { const a = t.dataset.heO; OZ.acik = true; OZ[a] = t.type === 'checkbox' ? t.checked : t.type === 'number' ? Math.max(1, Math.min(20, Math.round(+t.value) || 1)) : t.value; }
+    if (t.matches('[data-he-o]')) { const a = t.dataset.heO; OZ[a] = t.type === 'checkbox' ? t.checked : t.type === 'number' ? Math.max(1, Math.min(20, Math.round(+t.value) || 1)) : t.value; }
   });
   document.addEventListener('change', async e => {
     const t = e.target; if (!t.matches || !t.matches('[data-he-resim]') || !t.files[0]) return; const f = t.files[0]; OZ.acik = true;
@@ -245,11 +249,11 @@ if (typeof dm !== 'undefined') {
   document.addEventListener('click', e => {
     const b = e.target.closest && e.target.closest('[data-he]'); if (!b) return; e.stopPropagation(); const a = b.dataset.he;
     if (a === 'hazir') { if (ktHazirKoy(+b.dataset.i)) { HR.dmKok._mod = 'ktUst'; dmKaydet(); hrDmYenile(); hxPanelYaz(HR.dmKok, 'ktust', ktUstPanel()); } return; }
-    if (a === 'tur') { HX.esyaKat = b.dataset.v; HX.esyaAra = ''; if (b.dataset.v === 'benim' && !heOz().length) OZ.acik = true; ciz2(); return; }
+    if (a === 'tur') { HX.esyaKat = b.dataset.v; HX.esyaAra = ''; if (b.dataset.v === 'benim' && !heOz().length && AB.kart.esya) AB.kart.esya = 'yeni'; ciz2(); return; }
     if (a === 'sil') { const x = heOz().find(z => z.id === b.dataset.id); if (!x || !confirm(`"${x.ad}" listenizden silinsin mi? Haritaya koyduklarınız yerinde kalır.`)) return; dm.ozelEsya = heOz().filter(z => z !== x); if (HX.esyaTur === 'o:' + x.id) HX.esyaTur = 'kutu'; dmKaydet(); ciz2(); return; }
     if (a === 'ekle') {
       const ad = OZ.ad.trim(); if (!ad || !(OZ.g || OZ.i.trim())) { alert(ad ? 'Bir resim seçin ya da simge yazın.' : 'Eşyanın adını yazın.'); return; } if (heOz().length >= 200) { alert('En fazla 200 eşya eklenebilir.'); return; }
-      const x = { id: hxYeniId(), ad: ad.slice(0, 40), w: OZ.w, h: OZ.h }; if (OZ.g) x.g = OZ.g; else x.i = OZ.i.trim().slice(0, 8); if (OZ.isik) x.isik = true; heOz().push(x); Object.assign(OZ, { ad: '', i: '', g: '', w: 1, h: 1, isik: false, acik: false }); HX.esyaTur = 'o:' + x.id; HX.esyaKat = 'benim'; HX.esyaAra = ''; if (HR.dmKok) HR.dmKok._mod = 'esya'; dmKaydet(); ciz2(); hxCiz(HR.dmKok); if (typeof gaBilgi === 'function') gaBilgi(`🧩 ${x.ad}: koymak için haritaya tıklayın`);
+      const x = { id: hxYeniId(), ad: ad.slice(0, 40), w: OZ.w, h: OZ.h }; if (OZ.g) x.g = OZ.g; else x.i = OZ.i.trim().slice(0, 8); if (OZ.isik) x.isik = true; heOz().push(x); Object.assign(OZ, { ad: '', i: '', g: '', w: 1, h: 1, isik: false }); HX.esyaTur = 'o:' + x.id; HX.esyaKat = 'benim'; HX.esyaAra = ''; AB.kart.esya = ''; if (HR.dmKok) HR.dmKok._mod = 'esya'; dmKaydet(); ciz2(); hxCiz(HR.dmKok); if (typeof gaBilgi === 'function') gaBilgi(`🧩 ${x.ad}: koymak için haritaya tıklayın`);
     }
   }, true);
 

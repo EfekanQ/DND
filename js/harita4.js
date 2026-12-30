@@ -927,7 +927,7 @@ if (typeof hxAracHTML === 'function') {
     const sat = (html, ad) => html ? html.replace('</button>', ` <em>${ad}</em></button>`).replace('<button ', '<button data-hxs="1" ') : '';
     const renk = HV_RENKLER.map(r => `<button type="button" class="hx-alt-renk${r === k._renk ? ' aktif' : ''}" data-hx-renk="${r}" style="background:${r}" title="Renk ${r}"></button>`).join('');
     const kalin = HV_KALIN.map(n => `<button type="button" class="hx-alt-kalin${n === k._kalin ? ' aktif' : ''}" data-hx-kalin="${n}" title="${n}px"><i style="width:${n + 2}px;height:${n + 2}px"></i></button>`).join('');
-    const ciz = (dmMi && typeof ypAc === 'function' ? '<button type="button" data-hxs="1" data-yp="ac">🖌 <em>Zemin ve oda çiz</em></button>' : '') + sat(al('[data-mod="kalem"]'), 'Kalem') + sat(al('[data-mod="silgi"]'), 'Silgi') + `<div class="hx-alt-sat">${renk}</div><div class="hx-alt-sat">Kalınlık ${kalin}</div>` + sat(al('[data-hx="temizle"]'), dmMi ? 'Tüm çizimleri sil' : 'Çizimlerimi sil');
+    const ciz = (dmMi && typeof ypAc === 'function' ? '<button type="button" data-hxs="1" data-yp="ac">🖌 <em>Zemin ve oda çiz</em></button>' : '') + sat(al('[data-mod="kalem"]'), 'Kalem') + sat(al('[data-mod="silgi"]'), 'Silgi') + (dmMi ? '' : `<div class="hx-alt-sat">${renk}</div><div class="hx-alt-sat">Kalınlık ${kalin}</div>` + sat(al('[data-hx="temizle"]'), 'Çizimlerimi sil')); // DM'de renkler ve temizleme alttaki çubuktadır
     const koy = dmMi ? sat(al('[data-mod="esya"]'), 'Eşya (sandık, çadır…)') + '<button type="button" data-hxs="1" data-ign="koy">📌 <em>Not iğnesi</em></button><button type="button" data-hxs="1" data-ign="merdiven">🪜 <em>Merdiven (başka kata geçiş)</em></button>' + '<button type="button" data-hxs="1" data-isaret-ac>📍 <em>İşaretler (tuzak, alev, su…)</em></button><button type="button" data-hxs="1" data-kt="ust">🏠 <em>Çatı ve üst görsel</em></button><button type="button" data-hxs="1" data-hr="arac" data-arac="bolge">🎯 <em>Tetikli bölge (girince olsun)</em></button>' : '';
     const gor = dmMi ? sat(al('[data-hs="panel"]'), 'Savaş sisi') + sat(al('[data-dv="panel"]'), 'Duvar ve kapı') + sat(al('[data-zo="panel"]'), 'Odalar ve kişiler') + '<button type="button" data-hxs="1" data-kt="panel">🏢 <em>Katlar ve boşluk</em></button>' : '';
     return `${tasi ? tasi.outerHTML : ''}${g('ciz', ciz)}${g('olc', typeof olcAltHTML === 'function' ? olcAltHTML(k, dmMi) : '')}${g('koy', koy)}${g('gor', gor)}${al('[data-jg-oy]').replace('>🖼<', ' class="hx-g"><span>🖼</span><small>Görselim</small><')}`;
@@ -940,7 +940,7 @@ document.addEventListener('click', e => {
   if (key) {
     k._alt = k._alt === key ? '' : key;
     if (key === 'olc' && k._alt && k._mod !== 'olc') { k._mod = 'olc'; if (typeof HR !== 'undefined' && HR.arac) HR.arac = null; hxPanelKapat(k); }
-    if (key === 'ciz' && k._alt && !/^(kalem|silgi)$/.test(k._mod || '')) { k._mod = 'kalem'; if (typeof HR !== 'undefined' && HR.arac) { HR.arac = null; if (hxDmMi(k) && typeof ciz === 'function') ciz(); } hxPanelKapat(k); }
+    if (key === 'ciz' && !hxDmMi(k) && k._alt && !/^(kalem|silgi)$/.test(k._mod || '')) { k._mod = 'kalem'; if (typeof HR !== 'undefined' && HR.arac) { HR.arac = null; if (hxDmMi(k) && typeof ciz === 'function') ciz(); } hxPanelKapat(k); }
     hxCiz(k); return;
   }
   k._alt = ''; setTimeout(() => hxCiz(k), 0); // bir araç seçildi: alt menü kapanır, panel açılır

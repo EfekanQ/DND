@@ -447,7 +447,7 @@ try { const v = JSON.parse(localStorage.getItem(TAS_ANAHTAR) || '{}'); if (v && 
 const TAS_PENCERE = [
   ['.masa-pop', ':scope > header', p => `.masa-pop[data-pop="${p.dataset.pop}"]`],
   ['.masa-sol', '.masa-ust', () => '.masa .masa-sol'],
-  ['.hx-panel', '.hx-p-bas', p => `.hr-alan .hx-panel[data-tur="${p.dataset.tur}"]`],
+  ['.hx-panel', '.hx-p-bas', p => p.querySelector(':scope > .yp-ana') ? '.hr-alan .hx-panel:has(> .yp-ana)' : `.hr-alan .hx-panel[data-tur="${p.dataset.tur}"]`],
   ['#zi-takip', '.zi-ust', () => '#zi-takip'],
   ['#zar-pop', ':scope > header', () => '#zar-pop'],
   ['#tp-kartlar', '.tp-ust', () => '#tp-kartlar'],
