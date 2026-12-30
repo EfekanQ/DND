@@ -19,6 +19,33 @@ function jtSatir(j) {
   const gizle = j.oyuncu ? '' : `<button type="button" class="dugme kucuk${j.gizli ? ' ana' : ''}" data-hr="gizle" data-ad="${ad}" aria-pressed="${!!j.gizli}" title="${j.gizli ? 'Oyuncular göremiyor. Tıkla: göster' : 'Oyuncular görebilir. Tıkla: gizle'}">${j.gizli ? '🚫 Gizli' : '👁 Görünür'}</button>`, acik = JT.acik === j.ad;
   return `${gizle}${sav}<button type="button" class="dugme kucuk jt-dug${acik ? ' aktif' : ''}" data-jt-menu="${ad}" aria-expanded="${acik}" title="Boyut, görsel, ışık, kilit…" aria-label="${ad}: diğer işlemler">⋯</button><div class="jt-diger"${acik ? '' : ' hidden'}>${boy}${diger.join('')}</div>`;
 }
+/* liste bölümlere ayrılır: oyuncular, savaştakiler, sonra bekleyenler ve NPC'ler; üretilmiş mekânda bunlar oda oda durur. Üç ve daha çok aynı tür tek satırdır */
+JT.kapali = new Set(); JT.tur = new Set();
+const jtAdlar = L => esc(JSON.stringify(L.map(j => j.ad)));
+function jtSira(j) { return `<li class="${j.sirada ? 'sirada' : ''}${j.dustu ? ' dustu' : ''}"><span class="hr-nokta ${j.oyuncu ? 'oyuncu' : j.yoldas ? 'yoldas' : j.npc ? 'npc' : 'canavar'}"></span><span class="hr-yan-ad">${esc(j.ad)}${j.can ? ` <small>${j.can[0]}/${j.can[1]}</small>` : ''}</span>${jtSatir(j)}</li>`; }
+function jtTurler(L, bol) {
+  const G = new Map(); L.forEach(j => { const t = j.oyuncu || j.yoldas || j.npc ? '' : j.yad || hxKok(j.ad); if (t) G.set(t, (G.get(t) || []).concat(j)); });
+  const yapilan = new Set();
+  return L.map(j => {
+    const t = [...G].find(([, M]) => M.length > 2 && M.includes(j)); if (!t) return jtSira(j); if (yapilan.has(t[0])) return ''; yapilan.add(t[0]);
+    const M = t[1], k = bol + '|' + t[0], gz = M.every(x => x.gizli), bek = M.filter(x => x.bekle), olu = M.filter(x => x.dustu).length;
+    return `<li class="jt-tur${M.some(x => x.sirada) ? ' sirada' : ''}"><details data-jt-ac="${esc(k)}"${JT.tur.has(k) ? ' open' : ''}><summary><span class="hr-nokta canavar"></span><span class="hr-yan-ad">${esc(t[0])} ×${M.length}${olu ? ` <small>${olu} düştü</small>` : ''}</span><button type="button" class="dugme kucuk${gz ? ' ana' : ''}" data-hr="gizleHep" data-adlar="${jtAdlar(M)}" title="${gz ? 'Hiçbirini oyuncular göremiyor. Tıkla: hepsini göster' : 'Tıkla: hepsini gizle'}">${gz ? '🚫 Gizli' : '👁 Görünür'}</button>${bek.length ? `<button type="button" class="dugme kucuk ana" data-jt-sok="${jtAdlar(bek)}" title="Hepsine inisiyatif atılır, sıraya girerler">⚔ Savaşa sok</button>` : ''}</summary><ul>${M.map(jtSira).join('')}</ul></details></li>`;
+  }).join('');
+}
+function jtListe(J) {
+  const H = hrDm(), Z = H.zindan, B = [], ekle = (k, ad, L) => { if (L.length) B.push([k, ad, L]); };
+  ekle('o', '👤 Oyuncular', J.filter(j => j.oyuncu || j.yoldas)); const K = J.filter(j => !j.oyuncu && !j.yoldas);
+  ekle('s', '⚔ Savaşta', K.filter(j => !j.bekle && !j.npc)); const D = K.filter(j => j.bekle || j.npc);
+  if (Z && Z.oda && Z.oda.length && (!H.resimId || Z.resimId === H.resimId)) {
+    const yer = new Map(); Z.oda.forEach((o, i) => o.forEach(n => { if (!yer.has(n)) yer.set(n, i); })); const R = new Map();
+    D.forEach(j => { const p = H.konum[j.ad], x = j.bekle && (H.bekleyen || []).find(z => z.ad === j.ad), n = p ? yer.get(p[1] * 1000 + p[0]) : undefined, i = n !== undefined ? n : x && x.oda !== undefined && Z.oda[x.oda] ? x.oda : 1e6; R.set(i, (R.get(i) || []).concat(j)); });
+    [...R].sort((a, b) => a[0] - b[0]).forEach(([i, L]) => { const m = i < 1e6 ? (t => /^\d+\s*[×x]/.test(t) || yaratikBul(t) ? '' : t)(String(((Z.icerik || [])[i] || {}).metin || '').split(/[:.·\n(]/)[0].trim()) : ''; ekle('r' + i, i < 1e6 ? `<i class="jt-no">${i || 'G'}</i> ${esc(m.length > 34 ? m.slice(0, 33) + '…' : m || (i ? 'Oda ' + i : 'Giriş'))}` : '🚪 Odaların dışında', L); });
+  } else { ekle('b', '⏸ Bekleyenler', D.filter(j => j.bekle)); ekle('n', '🧍 NPC\'ler', D.filter(j => j.npc)); }
+  if (B.length < 2) return `<ul>${B.map(([k, , L]) => jtTurler(L, k)).join('')}</ul>`;
+  return B.map(([k, ad, L]) => { const bek = L.filter(j => j.bekle); return `<details class="jt-bol" data-jt-bol="${k}"${JT.kapali.has(k) ? '' : ' open'}><summary><b>${ad}</b><small>${L.length}</small>${bek.length > 1 ? `<button type="button" class="dugme kucuk" data-jt-sok="${jtAdlar(bek)}" title="${esc(bek.map(j => j.ad).join(', '))}: inisiyatif atılır, sıraya girerler">⚔ Hepsini sok</button>` : ''}</summary><ul>${jtTurler(L, k)}</ul></details>`; }).join('');
+}
+document.addEventListener('toggle', e => { const D = e.target.dataset || {}; if (D.jtBol) JT.kapali[e.target.open ? 'delete' : 'add'](D.jtBol); else if (D.jtAc) JT.tur[e.target.open ? 'add' : 'delete'](D.jtAc); }, true);
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-jt-sok]'); if (b) { e.preventDefault(); bkSok(JSON.parse(b.dataset.jtSok)); } });
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('[data-jt-menu]'); if (!b) return; const ad = b.dataset.jtMenu; JT.acik = JT.acik === ad ? '' : ad;
   document.querySelectorAll('[data-jt-menu]').forEach(x => { const a = x.dataset.jtMenu === JT.acik; x.classList.toggle('aktif', a); x.setAttribute('aria-expanded', a); x.nextElementSibling.hidden = !a; });
@@ -87,6 +114,7 @@ document.addEventListener('click', e => {
 });
 /* kapalı aracın ya da menünün içindeki düğme aranınca önce onu açan düğme döner (öğretici işaretleri) */
 function dsAcan(e) {
+  const g = e.closest('[data-jt-bol]:not([open]), [data-jt-ac]:not([open])'); if (g && !e.closest('summary')) return g.querySelector('summary');
   const d = e.closest('details.acilir:not([open])'); if (d && !e.matches('summary')) return d.querySelector('summary');
   const k = e.closest('.ar-kutu[hidden]'); if (k) return document.querySelector(`[data-ar-ac="${k.dataset.arKutu}"]`);
   const m = e.closest('.jt-diger[hidden]'); return m ? m.previousElementSibling : null;

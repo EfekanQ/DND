@@ -360,5 +360,5 @@ function mkKatlar(Z, H) {
 }
 function mkNotYaz(Z, H) {
   if (dm.zindanNot === false || typeof dfYeni !== 'function') return; const kisi = Z.katlar.flatMap(K => K.kisi.map(k => npcMetin(k.n)));
-  const df = dfYeni('yer', Z.ad, Z.katlar.map(K => `${K.katAd}\n${K.icerik.map((x, i) => `${i || 'G'}: ${x.metin}`).join('\n')}`).join('\n\n') + (kisi.length ? '\n\nKişiler\n' + kisi.map(t => '• ' + t).join('\n') : '')); H.zindan.defter = df.id;
+  const df = dfYeni('yer', Z.ad, Z.katlar.map(K => `${K.katAd}\n${K.icerik.map((x, i) => `${i || 'G'}: ${x.metin}`).join('\n')}`).join('\n\n') + (kisi.length ? '\n\nKişiler\n' + kisi.map(t => '• ' + t).join('\n') : '')); df.uret = true; H.zindan.defter = df.id;
 }

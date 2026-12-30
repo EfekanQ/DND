@@ -270,9 +270,6 @@ if (typeof haritaDmHTML === 'function') {
     if (ek.length) h = `<div class="sh-serit"><span>🧍 <b>${esc(ek.map(k => k.ch.ad).join(', '))}</b> savaş sırasında değil, jetonu bu yüzden haritada yok.</span><button type="button" class="dugme ana kucuk" data-sh="oyuncuKat" title="Yalnızca eksik oyuncular için inisiyatif atılır; tur ve sıra değişmez">⚔ Sıraya ekle</button><button type="button" class="dugme kucuk" data-sh="oyuncuYok" title="Bu savaş bitene kadar bir daha sormaz">Bu savaşta yok</button></div>` + h;
     const uz = !ayri && !Y && typeof katUzakta === 'function' ? katUzakta() : [];
     if (uz.length) h = `<div class="sh-serit"><span>👹 Savaştaki ${uz.length} yaratık başka haritada kaldı (${esc([...new Set(uz.map(x => shSahneAd(x.kat)))].join(', '))}).</span><button type="button" class="dugme kucuk" data-sh="yaratikGetir">Buraya getir</button></div>` + h;
-    h = h.replace('🧽 Sil</button>', `🧽 Sil</button>
-      <button type="button" class="dugme kucuk${HR.arac === 'goster' ? ' ana' : ''}" data-hr="arac" data-arac="goster" title="Sürüklediğiniz alandaki gizli işaretleri (tuzak, gizli kapı...) oyunculara gösterir; görünürse yeniden gizler">👁 Göster / gizle</button>`);
-    if (HR.arac === 'goster') h = h.replace('Haritada kareleri sürükleyerek boyayın.', 'Gizli işaretin (tuzak, gizli kapı) üstünü sürükleyin: oyuncular bulduğunda görünür olur.');
     return h;
   };
 }
@@ -896,7 +893,7 @@ function hxAltSigdir(k) {
   m.style.marginTop = (Math.max(ust, alt - r.height) - r.top) / o + 'px';
 }
 if (typeof hxCiz === 'function') { const _c = hxCiz; hxCiz = function (k) { const r = _c.apply(this, arguments); if (k && k._alt) hxAltSigdir(k); return r; }; }
-function hxGrupAktif(k) { const m = k._mod || ''; if (/^kt/.test(m)) return m === 'ktUst' ? 'koy' : 'gor'; return m === 'olc' || (typeof HR !== 'undefined' && HR.sablon && HR.sablon.kok === k) ? 'olc' : m === 'kalem' || m === 'silgi' ? 'ciz' : m === 'esya' || m === 'igne' ? 'koy' : /^(sis|dv)/.test(m) ? 'gor' : 'tasi'; }
+function hxGrupAktif(k) { const m = k._mod || ''; if (!m && typeof HR !== 'undefined' && HR.arac && k === HR.dmKok) return 'koy'; if (/^kt/.test(m)) return m === 'ktUst' ? 'koy' : 'gor'; return m === 'olc' || (typeof HR !== 'undefined' && HR.sablon && HR.sablon.kok === k) ? 'olc' : m === 'kalem' || m === 'silgi' ? 'ciz' : m === 'esya' || m === 'igne' ? 'koy' : /^(sis|dv)/.test(m) ? 'gor' : 'tasi'; }
 if (typeof hxAracHTML === 'function') {
   const _a7 = hxAracHTML;
   hxAracHTML = function (k, dmMi) {
@@ -909,13 +906,13 @@ if (typeof hxAracHTML === 'function') {
     const renk = HV_RENKLER.map(r => `<button type="button" class="hx-alt-renk${r === k._renk ? ' aktif' : ''}" data-hx-renk="${r}" style="background:${r}" title="Renk ${r}"></button>`).join('');
     const kalin = HV_KALIN.map(n => `<button type="button" class="hx-alt-kalin${n === k._kalin ? ' aktif' : ''}" data-hx-kalin="${n}" title="${n}px"><i style="width:${n + 2}px;height:${n + 2}px"></i></button>`).join('');
     const ciz = sat(al('[data-mod="kalem"]'), 'Kalem') + sat(al('[data-mod="silgi"]'), 'Silgi') + `<div class="hx-alt-sat">${renk}</div><div class="hx-alt-sat">Kalınlık ${kalin}</div>` + sat(al('[data-hx="temizle"]'), dmMi ? 'Tüm çizimleri sil' : 'Çizimlerimi sil');
-    const koy = dmMi ? sat(al('[data-mod="esya"]'), 'Eşya (sandık, çadır…)') + '<button type="button" data-hxs="1" data-ign="koy">📌 <em>Not iğnesi</em></button><button type="button" data-hxs="1" data-ign="merdiven">🪜 <em>Merdiven (başka kata geçiş)</em></button>' + (typeof masaPopAc === 'function' ? '<button type="button" data-hxs="1" data-masa-pop="harita">📍 <em>İşaretler (Harita penceresi)</em></button>' : '') + '<button type="button" data-hxs="1" data-kt="ust">🏠 <em>Çatı ve üst görsel</em></button><button type="button" data-hxs="1" data-hr="arac" data-arac="bolge">🎯 <em>Tetikli bölge (girince olsun)</em></button>' : '';
+    const koy = dmMi ? sat(al('[data-mod="esya"]'), 'Eşya (sandık, çadır…)') + '<button type="button" data-hxs="1" data-ign="koy">📌 <em>Not iğnesi</em></button><button type="button" data-hxs="1" data-ign="merdiven">🪜 <em>Merdiven (başka kata geçiş)</em></button>' + '<button type="button" data-hxs="1" data-isaret-ac>📍 <em>İşaretler (tuzak, alev, su…)</em></button><button type="button" data-hxs="1" data-kt="ust">🏠 <em>Çatı ve üst görsel</em></button><button type="button" data-hxs="1" data-hr="arac" data-arac="bolge">🎯 <em>Tetikli bölge (girince olsun)</em></button>' : '';
     const gor = dmMi ? sat(al('[data-hs="panel"]'), 'Savaş sisi') + sat(al('[data-dv="panel"]'), 'Duvar ve kapı') + sat(al('[data-zo="panel"]'), 'Odalar ve kişiler') + '<button type="button" data-hxs="1" data-kt="panel">🏢 <em>Katlar ve boşluk</em></button>' : '';
     return `${tasi ? tasi.outerHTML : ''}${g('ciz', ciz)}${g('olc', typeof olcAltHTML === 'function' ? olcAltHTML(k, dmMi) : '')}${g('koy', koy)}${g('gor', gor)}${al('[data-jg-oy]').replace('>🖼<', ' class="hx-g"><span>🖼</span><small>Görselim</small><')}`;
   };
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest && e.target.closest('[data-hxg], .hx-arac [data-mod=""], .hx-alt [data-hs], .hx-alt [data-dv], .hx-alt [data-zo], .hx-alt [data-mod="esya"], .hx-alt [data-masa-pop], .hx-alt [data-ign], .hx-alt [data-kt]');
+  const b = e.target.closest && e.target.closest('[data-hxg], .hx-arac [data-mod=""], .hx-alt [data-hs], .hx-alt [data-dv], .hx-alt [data-zo], .hx-alt [data-mod="esya"], .hx-alt [data-isaret-ac], .hx-alt [data-ign], .hx-alt [data-kt]');
   if (!b) return; const k = b.closest('.hr-alan'); if (!k) return;
   const key = b.dataset.hxg;
   if (key) {

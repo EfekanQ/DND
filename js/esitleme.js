@@ -565,6 +565,7 @@ function esOyuncuSerit() {
       ${ES.harita ? '<button type="button" class="dugme kucuk" data-es="harita">🗺 Harita</button>' : ''}
       ${bilinen ? `<button type="button" class="dugme kucuk" data-es="defter" title="Bildiklerimiz" aria-label="Bildiklerimiz (${bilinen})">📖<span class="tel-yok"> Bildiklerimiz</span> (${bilinen})</button>` : ''}
       <button type="button" class="dugme kucuk" data-es="masa">${acik ? '▲' : '▼'} Masa kaydı${ES.masa.length ? ` (${ES.masa.length})` : ''}</button>
+      ${ES.durum === 'hata' ? '<button type="button" class="dugme kucuk ana" data-es="tekrar">↻ Yeniden bağlan</button><button type="button" class="dugme kucuk" data-es="ayril" title="Uyarıyı kapatır, denemeyi bırakır. Oda kodunuz saklı kalır.">✕ Kapat</button>' : ''}
     </div>
     ${ES.oyO ? `<div class="es-oy">🗳 <b>${esc(ES.oyO.soru)}</b> ${ES.oyO.secenekler.map(x => `<button type="button" class="dugme kucuk${ES.oyO.secim === x ? ' ana' : ''}" data-es="oyVer" data-secim="${esc(x)}">${esc(x)}</button>`).join(' ')}${ES.oyO.secim ? ' <small>oyunuz gönderildi (değiştirebilirsiniz)</small>' : ''}</div>` : ''}
     ${acik ? `<ul class="es-masa">${ES.masa.map(x => `<li class="${x.nat === 20 ? 'nat20' : x.nat === 1 ? 'nat1' : ''}"><b>${esc(x.kim)}</b> · ${esc(x.ne)} <span class="es-toplam">${esc(x.toplam)}</span><div><small>${esc(x.detay)}</small></div></li>`).join('') || '<li><small>Henüz atış yok.</small></li>'}</ul>` : ''}`;
@@ -628,6 +629,7 @@ document.addEventListener('click', e => {
     case 'karakterYap': p.hidden = true; hizliAc(); return;
     case 'katil': ES.katiliyor = true; esOyuncuKatil((document.getElementById('es-kod') || {}).value); break;
     case 'ayril': esOyuncuAyril(); break;
+    case 'tekrar': esOyuncuKatil(esAyarOku().kod); ES.deneme = 0; break;
     case 'defter': esPanelAc(); ES.panelDefter = true; document.querySelector('#es-panel .es-ic').innerHTML = esDefterHTML(); return;
     case 'siraBitti': esGonder(ES.conn, { t: 'siraBitti' }); t.disabled = true; t.textContent = 'Bildirildi…'; return;
     case 'oyVer': if (ES.oyO) { ES.oyO.secim = t.dataset.secim; esGonder(ES.conn, { t: 'oyCevap', id: ES.oyO.id, secim: ES.oyO.secim }); esOyuncuSerit(); } return;

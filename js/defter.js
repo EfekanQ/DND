@@ -13,6 +13,8 @@ function dfYeni(tur, ad, metin) {
   const x = { id: dfId(), tur: tur || 'not', ad: ad || 'Yeni kayıt', metin: metin || '', acik: '', paylas: false, durum: tur === 'gorev' ? 'aktif' : '', guncel: Date.now() };
   dfListe().unshift(x); return x;
 }
+/* rastgele mekân üreticisinin yazdığı kayıt; paylaşılan ya da elle taşınan kayıt kampanyanın parçasıdır */
+const dfUretMi = x => x.tur === 'yer' && !x.paylas && (x.uret !== undefined ? !!x.uret : /(^|\n)G( \(giriş\))?: /.test(x.metin || ''));
 /* metin → HTML: kaçış + [[Ad]] bağlantıları */
 function dfMetinHTML(t, oyuncu) {
   return esc(t || '').replace(/\[\[([^\]]{1,80})\]\]/g, (m, ad) => {
@@ -36,7 +38,10 @@ function defterHTML() {
     .sort((a, b) => (a.tur === 'gorev' && a.durum === 'aktif' ? 0 : 1) - (b.tur === 'gorev' && b.durum === 'aktif' ? 0 : 1) || (b.guncel || 0) - (a.guncel || 0));
   const sec = dfBul(d.sec) || null;
   const sayi = t => L.filter(x => x.tur === t).length;
-  const liste = goster.map(x => `<li class="${sec === x ? 'secili' : ''}${x.durum === 'tamam' || x.durum === 'basarisiz' ? ' kapali' : ''}" data-df-ac="${x.id}"><span>${DEFTER_TUR[x.tur] ? DEFTER_TUR[x.tur].split(' ')[0] : '📝'}</span> <b>${esc(x.ad)}</b>${x.tur === 'gorev' && x.durum ? ` <small class="df-durum ${x.durum}">${GOREV_DURUM[x.durum] || ''}</small>` : ''}${x.paylas ? ' <small title="Oyuncularla paylaşılıyor">👁</small>' : ''}</li>`).join('');
+  const adSay = {}; L.forEach(x => { adSay[x.ad] = (adSay[x.ad] || 0) + 1; });
+  const satir = x => `<li class="${sec === x ? 'secili' : ''}${x.durum === 'tamam' || x.durum === 'basarisiz' ? ' kapali' : ''}" data-df-ac="${x.id}"><span>${DEFTER_TUR[x.tur] ? DEFTER_TUR[x.tur].split(' ')[0] : '📝'}</span> <b>${esc(x.ad)}</b>${x.tur === 'gorev' && x.durum ? ` <small class="df-durum ${x.durum}">${GOREV_DURUM[x.durum] || ''}</small>` : ''}${x.paylas ? ' <small title="Oyuncularla paylaşılıyor">👁</small>' : ''}${adSay[x.ad] > 1 && x.guncel ? ` <small>${new Date(x.guncel).toLocaleString('tr-TR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</small>` : ''}</li>`;
+  const uret = goster.filter(dfUretMi), kendi = goster.filter(x => !uret.includes(x)), uAcik = !!(d.uret || ara);
+  const liste = kendi.map(satir).join('') + (uret.length ? `${kendi.length || ara ? '' : '<li class="bos"><small>Kendi yazdığınız kayıt yok.</small></li>'}<li class="df-uret-bas"><button type="button" data-df-uret aria-expanded="${uAcik}">${uAcik ? '▾' : '▸'} 🏰 Üretilen mekânlar <small>${uret.length}</small></button></li>${uret.filter(x => uAcik || x === sec).map(satir).join('')}` : '');
   let duzen = '<div class="df-bos"><p>Soldan bir kayıt seçin ya da yeni kayıt ekleyin.</p><p class="bilgi">Metinde <code>[[Ad]]</code> yazınca o adlı kayda bağlantı oluşur (yoksa tıklayınca oluşturulur). "Oyuncularla paylaş" işaretli kayıtların <b>oyuncuların bildiği</b> kısmı çevrimiçi oturumda oyunculara "📖 Bildiklerimiz" olarak gider; DM notu hiçbir zaman gitmez.</p></div>';
   if (sec) {
     const geri = dfGeriBaglar(sec), bagli = geri.length ? `<h4>Bu kayda bağlananlar</h4><div>${geri.map(y => `<button type="button" class="df-link" data-df-ac="${y.id}">${esc(y.ad)}</button>`).join(' ')}</div>` : '';
@@ -92,6 +97,7 @@ function defterOyuncu() {
 
 document.addEventListener('click', e => {
   const t = e.target;
+  if (t.closest('[data-df-uret]')) { dm.defterGorunum.uret = !dm.defterGorunum.uret; ciz(); return; }
   const tur = t.closest('[data-df-tur]');
   if (tur) { dm.defterGorunum.tur = tur.dataset.dfTur; ciz(); return; }
   const ac = t.closest('[data-df-ac]');

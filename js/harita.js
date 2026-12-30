@@ -339,12 +339,30 @@ const hrDmSec = {
     const H = hrDm();
     if (HR.arac === 'sil') H.isaretler = H.isaretler.filter(m => m.x + m.w <= r.x || r.x + r.w <= m.x || m.y + m.h <= r.y || r.y + r.h <= m.y);
     else if (HR_ISARET[HR.arac]) H.isaretler.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), t: HR.arac, x: r.x, y: r.y, w: Math.min(60, r.w), h: Math.min(60, r.h), gizli: !!HR.gizliBoya || HR.arac === 'bolge' || HR.arac === 'tuzak' && HR.gizliBoya !== false });
-    H.isaretler = H.isaretler.slice(-200); dmKaydet(); hrDmYenile();
+    H.isaretler = H.isaretler.slice(-200); dmKaydet(); hrDmYenile(); hrIsaretTazele();
   },
   birak: (j, x, y) => { const H = hrDm(); const eski = H.konum[j.ad]; H.konum[j.ad] = [x, y]; dmKaydet(); if (typeof tpFirsatKontrol === 'function') tpFirsatKontrol(hrDmJetonlar(), j.ad, eski); },
 };
 function hrDmVeri() { const H = hrDm(); const J = hrDmJetonlar(); return { resimId: H.resimId, gen: H.gen, yuk: H.yuk, hucre: H.hucre, ox: H.ox, oy: H.oy, altigen: agT(H), izgara: H.izgara, isaretler: H.isaretler, jetonlar: J, alanlar: typeof alanGorunum === 'function' ? alanGorunum(J) : [] }; }
 function hrDmYenile() { if (HR.dmKok && HR.dmKok.isConnected) hrGuncelle(HR.dmKok, hrDmVeri(), HR.resimId === hrDm().resimId ? HR.resim : '', hrDmSec); }
+/* Yerleştir → İşaretler: haritanın yanında açılan panel; tetikli bölgenin menüde kendi düğmesi vardır */
+function hrIsaretPanel() {
+  const H = hrDm(), dug = (k, ik, ad, not) => `<button type="button" class="${HR.arac === k ? 'aktif' : ''}" data-hr="arac" data-arac="${k}" aria-pressed="${HR.arac === k}" title="${esc(not)}"><span>${ik}</span><small>${esc(ad)}</small></button>`;
+  const not = !HR.arac ? 'Bir işaret seçin, sonra haritada kareye tıklayın ya da sürükleyin.' : HR.arac === 'sil' ? 'Silmek için alanı sürükleyin.' : HR.arac === 'goster' ? 'Gizli işaretin (tuzak, gizli kapı) üstünü sürükleyin: oyuncular bulduğunda görünür olur.' : `${HR_ISARET[HR.arac] ? HR_ISARET[HR.arac].ikon + ' ' : ''}Kareye tıklayın ya da sürükleyerek boyayın.`;
+  return `<div class="hx-p-bas"><b>📍 İşaretler</b><button type="button" data-isaret-kapat title="Kapat" aria-label="Kapat">×</button></div>
+    <p class="hx-p-not">${not}</p>
+    <div class="hx-p-esya hr-isaret-izgara">${Object.entries(HR_ISARET).filter(([k]) => k !== 'bolge').map(([k, T]) => dug(k, T.ikon, T.ad.replace(/ \(.*\)/, ''), T.not)).join('')}</div>
+    <div class="hx-p-sat"><label title="İşareti yalnızca siz görürsünüz (tuzaklar zaten gizli başlar)"><input type="checkbox" data-hr="gizliBoya"${HR.gizliBoya ? ' checked' : ''}> Oyunculardan gizle</label></div>
+    <div class="hx-p-sat"><button type="button" class="dugme kucuk${HR.arac === 'goster' ? ' ana' : ''}" data-hr="arac" data-arac="goster" title="Sürüklediğiniz alandaki gizli işaretleri oyunculara gösterir; görünürse yeniden gizler">👁 Göster / gizle</button><button type="button" class="dugme kucuk${HR.arac === 'sil' ? ' ana' : ''}" data-hr="arac" data-arac="sil" title="Sürüklediğiniz alandaki işaretleri siler">🧽 Sil</button>${H.isaretler.length ? `<button type="button" class="dugme kucuk" data-hr="isaretTemizle">Hepsini kaldır (${H.isaretler.length})</button>` : ''}</div>`;
+}
+function hrIsaretTazele(ac) {
+  const k = HR.dmKok, p = k && k.querySelector('.hx-panel'); if (!p || (!ac && (p.hidden || p.dataset.tur !== 'isaret'))) return;
+  const u = ac ? 0 : p.scrollTop; hxPanelYaz(k, 'isaret', hrIsaretPanel()); p.scrollTop = u;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-isaret-ac], [data-isaret-kapat]'); if (!b || !HR.dmKok) return; const k = HR.dmKok;
+  HR.arac = null; if (b.dataset.isaretAc !== undefined) { k._mod = ''; HX.secEsya = null; hrIsaretTazele(true); } else hxPanelKapat(k); hxCiz(k);
+});
 function haritaDmHTML() {
   const H = hrDm(); const J = hrDmJetonlar();
   const sayi = (k, et, min, max) => `<label>${et} <input type="number" data-hr-ayar="${k}" value="${+H[k] || 0}" min="${min}" max="${max}"></label>`;
@@ -360,14 +378,8 @@ function haritaDmHTML() {
       <button type="button" class="dugme" data-hr="dagit" title="Tüm jetonları sol üste yeniden dizer">Jetonları dağıt</button>
       ${H.resimId ? '<button type="button" class="dugme" data-hr="kaldir">Resmi kaldır</button>' : ''}
     </div>
-    <div class="hr-arac hr-isaret-arac"><b>Yer işareti:</b> ${Object.entries(HR_ISARET).map(([k, T]) => `<button type="button" class="dugme kucuk${HR.arac === k ? ' ana' : ''}" data-hr="arac" data-arac="${k}" title="${esc(T.not)}">${T.ikon} ${esc(T.ad.replace(/ \(.*\)/, ''))}</button>`).join('')}
-      <button type="button" class="dugme kucuk${HR.arac === 'sil' ? ' ana' : ''}" data-hr="arac" data-arac="sil" title="Sürüklediğiniz alandaki işaretleri siler">🧽 Sil</button>
-      ${HR.arac ? '<button type="button" class="dugme kucuk" data-hr="arac" data-arac="" title="Boyamayı bitir (jeton taşıma moduna dön)">✋ Bitti</button>' : ''}
-      <label title="İşaret yalnızca DM'e görünür (tuzaklar varsayılan olarak gizlidir)"><input type="checkbox" data-hr="gizliBoya"${HR.gizliBoya ? ' checked' : ''}> gizli</label>
-      ${H.isaretler.length ? `<button type="button" class="dugme kucuk" data-hr="isaretTemizle">Tüm işaretleri kaldır (${H.isaretler.length})</button>` : ''}
-      ${HR.arac ? `<small>${HR.arac === 'sil' ? 'Silmek için alanı sürükleyin.' : 'Haritada kareleri sürükleyerek boyayın.'}</small>` : ''}</div>
     <div class="hr-duzen"><div class="hr-yer" id="hr-yer"></div>
-      <aside class="hr-yan"><h4>Jetonlar</h4>${J.length ? `<ul>${J.map(j => `<li class="${j.sirada ? 'sirada' : ''}${j.dustu ? ' dustu' : ''}"><span class="hr-nokta ${j.oyuncu ? 'oyuncu' : j.yoldas ? 'yoldas' : j.npc ? 'npc' : 'canavar'}"></span><span class="hr-yan-ad">${esc(j.ad)}${j.can ? ` <small>${j.can[0]}/${j.can[1]}</small>` : ''}</span>${jtSatir(j)}</li>`).join('')}</ul>` : `<p><small>${dm.karakterler.length && typeof shYayinda === 'function' && shYayinda() ? `Oyuncu jetonları ${esc(shYayinda().ad)} haritasında. Buraya getirmek için haritanın üstündeki 📺 Bu haritayı oyunculara göster düğmesine basın.` : 'Gruba karakter ya da inisiyatife yaratık ekleyin; jetonları burada belirir.'}</small></p>`}
+      <aside class="hr-yan"><h4>Jetonlar</h4>${J.length ? jtListe(J) : `<p><small>${dm.karakterler.length && typeof shYayinda === 'function' && shYayinda() ? `Oyuncu jetonları ${esc(shYayinda().ad)} haritasında. Buraya getirmek için haritanın üstündeki 📺 Bu haritayı oyunculara göster düğmesine basın.` : 'Gruba karakter ya da inisiyatife yaratık ekleyin; jetonları burada belirir.'}</small></p>`}
       <p class="es-not">Jetonu sürükleyin: mesafe ft olarak görünür.</p></aside>
     </div>`;
 }
@@ -493,10 +505,14 @@ document.addEventListener('click', e => {
   const H = hrDm();
   if (t.dataset.hr === 'dagit') { if (confirm('Tüm jetonlar sol üste yeniden dizilsin mi?')) { H.konum = {}; dmKaydet(); ciz(); } }
   else if (t.dataset.hr === 'kaldir') { if (confirm('Harita resmi kaldırılsın mı? (Jetonlar ve ızgara kalır.)')) { Object.assign(H, { resimId: '', gen: 0, yuk: 0, ox: 0, oy: 0 }); HR.resim = ''; HR.resimId = ''; try { hrResimSilDepo(); } catch (er) { /* yok */ } if (HR.dmKok) HR.dmKok._g = null; dmKaydet(); ciz(); } }
-  else if (t.dataset.hr === 'arac') { HR.arac = t.dataset.arac || null; ciz(); }
+  else if (t.dataset.hr === 'arac') {
+    const p = t.closest('.hx-panel'), a = t.dataset.arac || null; HR.arac = p && HR.arac === a ? null : a; if (HR.dmKok) HR.dmKok._mod = ''; HX.secEsya = null; ciz(); hrIsaretTazele();
+    if (p && HR.arac && matchMedia('(max-width: 760px)').matches) { hxPanelKapat(HR.dmKok); if (typeof gaBilgi === 'function') gaBilgi('Haritada kareleri sürükleyerek boyayın. Bitince ✋ Taşı deyin.'); }
+  }
   else if (t.dataset.hr === 'gizliBoya') { HR.gizliBoya = t.checked; }
-  else if (t.dataset.hr === 'isaretTemizle') { if (confirm('Haritadaki tüm yer işaretleri kaldırılsın mı?')) { H.isaretler = []; dmKaydet(); ciz(); } }
+  else if (t.dataset.hr === 'isaretTemizle') { if (confirm('Haritadaki tüm yer işaretleri kaldırılsın mı?')) { H.isaretler = []; dmKaydet(); ciz(); hrIsaretTazele(); } }
   else if (t.dataset.hr === 'boy') { const a = t.dataset.ad; const J = hrDmJetonlar(); const j = J.find(z => z.ad === a); if (j) { const i = Math.max(0, HR_BOYLAR.findIndex(b => b[0] === (j.boy || 1))); const n = HR_BOYLAR[Math.min(HR_BOYLAR.length - 1, Math.max(0, i + (+t.dataset.yon)))]; H.boyEk[a] = n[0]; dmKaydet(); ciz(); } }
+  else if (t.dataset.hr === 'gizleHep') { const L = JSON.parse(t.dataset.adlar), v = L.some(a => !H.gizli[a]); L.forEach(a => { if (v) H.gizli[a] = true; else delete H.gizli[a]; }); dmKaydet(); ciz(); }
   else if (t.dataset.hr === 'gizle') { const a = t.dataset.ad; if (H.gizli[a]) delete H.gizli[a]; else H.gizli[a] = true; dmKaydet(); ciz(); }
 });
 

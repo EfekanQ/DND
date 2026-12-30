@@ -239,7 +239,7 @@ function hxTik(k, e) {
   if (a === 'kapat') { hxPanelKapat(k); if (k._mod === 'esya') { k._mod = ''; hxCiz(k); } return; }
   if (a === 'mod') {
     const m = t.dataset.mod; k._mod = m; HX.secEsya = null;
-    if (m && typeof HR !== 'undefined' && HR.arac) { HR.arac = null; if (dmMi && typeof ciz === 'function') ciz(); }
+    if (typeof HR !== 'undefined' && HR.arac) { HR.arac = null; if (dmMi && typeof ciz === 'function') ciz(); }
     if (m === 'esya') { if (!HX.esyaTur) HX.esyaTur = 'kutu'; hxPanelAc(k, 'esya', hxEsyaPanel()); k.querySelector('.hx-panel').hidden = false; } else hxPanelKapat(k);
     hxCiz(k); return;
   }

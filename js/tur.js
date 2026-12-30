@@ -21,16 +21,16 @@ const TUR_BOLUM = [
     { b: 'Oyunculara göstermek', m: 'Bu kutu işaretliyken oyuncular haritayı görür. Hazırlık yaparken kapatın, hazır olunca açın.', s: 'masa', p: 'harita', h: '[data-hr-ayar="paylas"]', ust: 'label' },
     { b: 'Sahneler', m: 'Her sekme ayrı bir haritadır: köy, orman, zindan… <b>＋ Yeni sahne</b> şu ankini kaydedip boş bir sahne açar, sekmeye basınca o sahneye geçilir. <b>⚙</b> ile oyuncular eski haritadayken yeni sahneyi arkada hazırlayabilir, sahneleri <b>📁 klasörlere</b> ayırabilirsiniz.', s: 'masa', h: '.sh-sekmeler' },
     { b: 'Sis, duvar ve kapı', m: '<b>🌫 Savaş sisi</b> açıkken oyuncular yalnızca karakterlerinin gördüğü yeri görür. <b>🧱 Duvar ve kapı</b> ile çizdiğiniz duvarlar görüşü keser; kapıya tıklayınca açılıp kapanır.', s: 'masa', g: 'gor', h: ['.hx-alt', '[data-hxg="gor"]'] },
-    { b: 'Eşya, not ve merdiven', m: 'Haritaya sandık, çadır gibi eşyalar, üstüne bilgi yazabileceğiniz <b>📌 not iğnesi</b> ve başka sahneye götüren <b>🪜 merdiven</b> koyun.', s: 'masa', g: 'koy', h: ['.hx-alt', '[data-hxg="koy"]'] },
+    { b: 'Eşya, not ve merdiven', m: 'Haritaya sandık, çadır gibi eşyalar, tuzak ve alev gibi <b>📍 işaretler</b>, üstüne bilgi yazabileceğiniz <b>📌 not iğnesi</b> ve başka sahneye götüren <b>🪜 merdiven</b> koyun.', s: 'masa', g: 'koy', h: ['.hx-alt', '[data-hxg="koy"]'] },
     { b: 'Taşımak, çizmek, ölçmek', m: '<b>✋ Taşı</b> açıkken jetonları sürükleyin; boş yerden tutunca harita kayar. <b>✏ Çiz</b> kalemdir. <b>📏 Ölç</b> ile uzaklığa, küre ve koni gibi alanlara bakarsınız.', s: 'masa', h: '.hx-arac [data-mod=""], [data-hxg="ciz"], [data-hxg="olc"]' }
   ]],
   ['⚔', 'Savaşı oynatmak', [
-    { b: 'Yaratıkları seçmek', m: '<b>1 · Hazırla</b> sekmesinde yaratığı arayıp tıklayın, sayısını <b>− / +</b> ile ayarlayın. Altta gruba ne kadar zor geleceği yazar. Uğraşmak istemezseniz <b>🎲 Benim için seç</b>. Hazır olunca <b>🗺 Haritaya koy</b>: jetonlar haritada bekler, savaş siz başlatınca başlar.', s: 'masa', p: 'hazir', k: 'hazirla', h: '.masa-pop-hazir' },
+    { b: 'Yaratıkları seçmek', m: 'Yaratığı arayıp tıklayın, sayısını <b>− / +</b> ile ayarlayın. Altta gruba ne kadar zor geleceği yazar. Uğraşmak istemezseniz <b>🎲 Benim için seç</b>. Hazır olunca <b>🗺 Haritaya koy</b>: jetonlar haritada bekler, savaş siz başlatınca başlar.', s: 'masa', p: 'hazir', h: '.masa-pop-hazir' },
     { b: 'Sıra listesi', m: '<b>⚔ Savaşı başlat</b> deyince oyuncular ve gördükleri yaratıklar inisiyatif atıp sıraya girer. Bir ada basınca o kişi hedef seçilir; haritadaki jetonuna basmak da aynı işi görür.', s: 'masa', h: '.masa-sol .masa-kutu' },
     { b: 'Turu ilerletmek', m: 'Sırası gelenin işi bitince <b>Sıradaki ▶</b> deyin. Oyuncular kendi ekranında sıranın onlara geldiğini görür. Yanlış bastıysanız <b>◀</b> geri götürür.', s: 'masa', h: ['.db-son', '.masa-ust [data-eylem]', '.masa-ust'] },
     { b: 'Yaratıkla saldırmak', m: 'Sıra yaratıktayken haritada hedefin jetonuna, sonra alttaki çubukta saldırıya basın; isabet ederse hasar kendiliğinden düşer. Büyüleri <b>✨ Büyü</b>, atılma ve geri çekilme <b>🏃 Eylem</b> bölümündedir. Oyuncular saldırılarını kendi ekranından atar.', s: 'masa', h: ['#dm-bar', '.masa-sol', '.masa-sol .masa-kutu'], bos: 'Saldırı düğmeleri savaş başlayınca haritanın altındaki çubukta çıkar.' },
-    { b: 'Jetonlar', m: '<b>👁</b> jetonu oyunculardan gizler, <b>⚔</b> bekleyeni savaşa sokar. Boyut, resim, ışık, kilit ve çoğaltma satırın sonundaki <b>⋯</b> menüsündedir. Savaşa girmeyen köylü gibi bir <b>NPC jetonu</b> da en alttan konur.', s: 'masa', p: 'jeton', h: '.masa-pop-jeton' },
-    { b: 'Savaşı bitirmek', m: '<b>⚙ Savaş seçenekleri</b> içindeki <b>🏁 Savaşı bitir</b> özeti açar; TP ve ganimeti oradan dağıtırsınız. Sürpriz kontrolü ve aynı tür yaratıkları tek sırada oynatma da buradadır.', s: 'masa', d: '.masa-diger .masa-alt', h: ['.masa-diger', '.masa-sol .masa-kutu'], bos: 'Bu satır savaş sürerken listenin altında çıkar.' }
+    { b: 'Jetonlar', m: '<b>👁</b> jetonu oyunculardan gizler, <b>⚔</b> bekleyeni savaşa sokar. Liste oyuncular, savaştakiler ve bekleyenler diye ayrılır; üretilmiş mekânda bekleyenler oda oda durur. Boyut, resim, ışık, kilit ve çoğaltma satırın sonundaki <b>⋯</b> menüsündedir. Savaşa girmeyen köylü gibi bir <b>NPC jetonu</b> da en alttan konur.', s: 'masa', p: 'jeton', h: '.masa-pop-jeton' },
+    { b: 'Savaşı bitirmek', m: '<b>⚙ Savaş seçenekleri</b> içindeki <b>🏁 Savaşı bitir</b> özeti açar; TP ve ganimeti oradan dağıtırsınız. Sürpriz kontrolü, <b>✏ Listeyi düzenle</b> ve <b>＋ Biri katılsın</b> da buradadır.', s: 'masa', d: '.masa-diger .masa-alt', h: ['.masa-diger', '.masa-sol .masa-kutu'], bos: 'Bu satır savaş sürerken listenin altında çıkar.' }
   ]],
   ['🎭', 'Oyun sırasında', [
     { b: 'Oyuncudan zar istemek', m: 'Örneğin herkesten Algı isteyin: istek oyuncunun ekranına gelir, zarı kendisi atar, sonuç size düşer.', s: 'masa', h: '.masa-cd[data-zi]' },
@@ -61,7 +61,6 @@ function turHazirla(a, once) {
   if (TUR.acilan) { const d = document.querySelector(TUR.acilan); const k = d && d.closest('details'); if (k) k.open = false; TUR.acilan = null; }
   let yenile = false;
   if (a.s && dm.sekme !== a.s) { dm.sekme = a.s; dm.masaPop = a.p || ''; yenile = true; }
-  if (a.k && dm.karsSekme !== a.k) { dm.karsSekme = a.k; yenile = true; }
   if (yenile) { dmKaydet(); ciz(); window.scrollTo(0, 0); }
   if (dm.sekme === 'masa' && (dm.masaPop || '') !== (a.p || '')) masaPopAc(a.p || '');
   if (once && once.g && once.g !== a.g) turGrupKapat();

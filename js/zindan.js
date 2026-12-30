@@ -471,7 +471,7 @@ function znKur(Z, H, id, yalin) {
     const satir = Z.icerik.map((x, i) => `${i ? 'Oda ' + i : 'G (giriş)'}: ${x.metin}`);
     const tz = (Z.tuzaklar || []).map(t => '• ' + t.metin);
     const df = dfYeni('yer', `Zindan #${Z.tohum % 10000}`, satir.join('\n') + (Z.gizliKapi.length ? `\n\nGizli kapı: ${Z.gizliKapi.length} (haritada sarı kesikli; yalnızca DM görür).` : '') + (tz.length ? '\n\nKoridor tuzakları:\n' + tz.join('\n') : ''));
-    H.zindan.defter = df.id;
+    df.uret = true; H.zindan.defter = df.id;
   }
   H.sisA = []; H.sis = dm.zindanSis !== false; H.gorusModu = Z.bina || dm.zindanHat !== false ? 'hat' : 'oda';
   if (typeof HS !== 'undefined') { HS.sonKonum = ''; HS.gorA = ''; HS.arr = null; }

@@ -232,7 +232,7 @@ if (typeof haritaDmHTML === 'function') {
   haritaDmHTML = function () {
     const h = _hs.apply(this, arguments), i = h.indexOf('<div class="hr-duzen">'); if (i < 0) return h;
     const t = document.createElement('template'); t.innerHTML = h.slice(0, i);
-    const a = t.content.querySelector('.hr-arac'), isaret = t.content.querySelector('.hr-isaret-arac'); if (!a) return h;
+    const a = t.content.querySelector('.hr-arac'); if (!a) return h;
     const al = sec => { const e = a.querySelector(sec); return e ? e.closest('label') || e : null; };
     const kat = (k, ad, L, acik) => { const e = document.createElement('details'); e.className = 'ks-kat'; e.dataset.katlanir = k; if (acik || (dm.katlar || {})[k]) e.setAttribute('open', ''); e.innerHTML = `<summary>${ad}</summary><div class="sd-hr-sat"></div>`; e.lastChild.append(...L.filter(Boolean)); return e; };
     const secim = document.createElement('div'); secim.className = 'sd-hr-sec';
@@ -241,7 +241,6 @@ if (typeof haritaDmHTML === 'function') {
     const izgara = kat('izgara', '📐 Izgara (kareler resme oturmuyorsa)', ['[data-ag-tur]', '[data-izo]', '[data-hr-ayar="izgara"]', '[data-hr-ayar="hucre"]', '[data-hr-ayar="ox"]', '[data-hr-ayar="oy"]'].map(al));
     const diger = kat('haritaDiger', '⚙ Diğer', [...a.children]);
     a.append(secim, gor, izgara); if (diger.lastChild.children.length) a.append(diger);
-    if (isaret) { const e = kat('isaret', '🔥 Yer işaretleri (alev, su, tuzak…)', [], !!HR.arac); isaret.before(e); e.lastChild.replaceWith(isaret); a.append(e); }
     return t.innerHTML + h.slice(i);
   };
 }
