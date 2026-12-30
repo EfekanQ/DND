@@ -612,6 +612,16 @@ function bkBeklet(adlar) {
   kayitEkle({ kim: 'DM', ne: `⏸ ${alinan.length} yaratık beklemeye alındı`, detay: alinan.join(', '), toplam: '⏸' });
   dmKaydet(); ciz(); if (typeof hrDmYenile === 'function') hrDmYenile(); return alinan.length;
 }
+/* savaşı kapatır: haritada ayakta kalan yaratıklar yerinde beklemeye geçer, yenilenler kalkar; kalanların sayısını verir */
+function bkSavasSonu() {
+  const kalan = dm.ini.liste.filter(x => bkAyakta(x) && bkYeri(x.ad)); dm.ini = { liste: [], sira: 0, tur: 1, sureler: [] }; dm.karsSekme = '';
+  kalan.forEach(x => { const H = bkYeri(x.ad); ['deger', 'geriCekil', 'efsE'].forEach(a => { delete x[a]; }); H.bekleyen = (Array.isArray(H.bekleyen) ? H.bekleyen : []).filter(b => b.ad !== x.ad).concat(x); });
+  if (kalan.length) kayitEkle({ kim: 'DM', ne: `⏸ Savaş bitti, ${kalan.length} yaratık haritada kaldı`, detay: kalan.map(x => x.ad).join(', '), toplam: '⏸', dmOzel: true });
+  return kalan.length;
+}
+const bkAyakta = x => !x.kid && !x.esId && !(x.maxhp && (x.hp ?? x.maxhp) <= 0);
+/* jetonun durduğu harita: önce açık olan, yoksa öteki sahneler */
+function bkYeri(ad) { const L = [hrDm(), ...(typeof shListe === 'function' ? shListe().map(s => s.h) : [])]; return L.find(h => h && h.konum && h.konum[ad]) || null; }
 /* bekleyenleri savaşa sok: sessizce inisiyatif atılır, sıra korunur */
 function bkSok(adlar) {
   const I = dm.ini; const B = bkListe(); const sirada = I.liste[I.sira]; const giren = [];

@@ -30,7 +30,7 @@ Object.assign(MK_DOSE, {
   tapinak: 'm:sunak s:sutun:42 q:sira d:samdan d:samdan d:heykel d:heykel d:bayrak d:bayrak:60', rahipo: 'd:yatak d:komodin d:kitaplik d:sandik', meclis: 'h:hali o:uzun d:bayrak d:bayrak d:kitaplik d:samdan d:tablo d:koltuk:40 d:saksi', loncas: 'o:uzun d:kitaplik d:silahraf d:sandik o:yuvarlak:44 d:somine d:bayrak d:samdan d:fici', hamam: 's:sutun:48 d:kuvet d:kuvet d:kuvet d:kuvet:36 d:legen d:saksi d:saksi d:kuvet:50', soyunma: 'd:dolap d:sandik d:bank:9 d:ayna',
   ambar: 'd:kutuyigini d:ficiyigini d:kutuyigini d:cuval d:cuval o:kasalar:40 d:kutu d:kutuyigini:40 d:ficiyigini:48 d:cuval o:kasalar:64', kumar: 'o:yuvarlak o:yuvarlak d:fici o:yuvarlak:44 d:samdan d:dolap o:masa:50 d:koltuk h:hali:60 d:samdan', derslik: 'd:kitaplik o:uzun o:uzun:44 d:kure d:kitaplik d:yazimasasi d:samdan', tiyatro: 'm:ozansahnesi q:sira d:samdan d:samdan d:bayrak d:bayrak', degirmen: 'o:tas d:cuval d:cuval d:cuval d:kutuyigini:30 d:fici d:kova', mezaro: 'd:tabut d:tabut d:tabut:20 d:kemik d:mum d:tabut:30 d:urn d:heykel', yuva: 'o:masa2:20 d:sandik d:ranza d:ranza:20 d:silahraf d:hazine d:fici d:mum',
 });
-Object.assign(MK_OBEK, { kasalar: () => [2, 2, [{ t: 'kutuyigini', x: 0, y: 0, w: 2, h: 1, r: 0 }, { t: 'kutuyigini', x: 0, y: 1, w: 2, h: 1, r: 2 }]], tas: () => [2, 2, [{ t: 'degirmentasi', x: 0, y: 0, w: 2, h: 2, r: 0 }]] });
+Object.assign(MK_OBEK, { kasalar: () => [2, 2, [{ t: 'kutuyigini', x: 0, y: 0, w: 2, h: 2, r: 0 }]], tas: () => [2, 2, [{ t: 'degirmentasi', x: 0, y: 0, w: 2, h: 2, r: 0 }]] });
 
 /* ------------------------------------------------------------ yapı türleri
    en: [en dar cephe, en az derinlik, en geniş, en derin]; oda: giriş katı (ilki sokağa bakan oda); ust/bod: katlar; i: iğne simgesi */

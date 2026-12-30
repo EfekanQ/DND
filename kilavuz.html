@@ -720,7 +720,7 @@ b.d { border-color: transparent; }
   <ul>
     <li><b class="d">📋 Karşılaşma</b>: yaratıkları hazırlama (1) ve süren savaşın listesi (2).</li>
     <li><b class="d">👥 Jetonlar</b>: her satırda gizleme ve savaşa sokma; boyut, görsel, ışık, kilit ve çoğaltma satırın sonundaki <b class="d">⋯</b> menüsünde.</li>
-    <li><b class="d">🗺 Harita</b>: harita resmi, ızgara, işaretler, sahneler ve rastgele zindan, ev, han, kale, şato, köy ve şehir üretici.</li>
+    <li><b class="d">🗺 Harita</b>: harita resmi, ızgara, işaretler, sahneler ve rastgele zindan, ev, han, kale, şato, tapınak, gemi, büyücü kulesi, köy ve şehir üretici.</li>
     <li><b class="d">❓ Yardım</b>: kısa kullanım, panelin turu ve öğretici.</li>
   </ul>
   <p><b>Araçlar masada:</b> sol kenardaki <b class="d">› Araçlar</b> kulakçığı düğmeleri açar: <b>NPC, Ganimet, Göster, Yolculuk, Günlük, İçerik</b>. Hangisine basarsanız o araç hemen yanında açılır, aynı düğme kapatır. Küçük <b class="d">‹</b> hepsini gizler. Dar ekranda aynı bölüm haritanın altındadır.</p>
@@ -792,8 +792,8 @@ b.d { border-color: transparent; }
   <ol>
     <li>Listenin altındaki <b>⚙ Savaş seçenekleri</b> → <b class="d">🏁 Savaşı bitir</b> savaş özetini açar. Yenilenler işaretlidir; kaçan ya da teslim olanı da işaretleyebilirsiniz.</li>
     <li><b class="d">⭐ TP'yi dağıt</b> toplamı gruba eşit böler. <b class="d">💰 Ganimet üret ve dağıt</b> yenilenlere göre ganimet çıkarıp paylaştırma penceresini açar.</li>
-    <li><b class="d">🧹 Savaşı kapat</b> listeyi boşaltır.</li>
-    <li><b>Yanlışlıkla mı başlattınız?</b> Önce aynı yerden <b class="d">⏸ Hepsini beklet</b> deyin, yaratıklar haritada kalsın; sonra <b class="d">🏁 Savaşı bitir</b>. Sırada yaratık yoksa özet açılmaz, savaş onayınızla hemen kapanır.</li>
+    <li><b class="d">🧹 Savaşı kapat</b> listeyi boşaltır. Yenilenler haritadan kalkar; ayakta kalanlar yerlerinde ⏸ beklemede durur, canları olduğu gibi kalır. İstediğinizde yeniden savaşa sokabilirsiniz.</li>
+    <li><b>Yanlışlıkla mı başlattınız?</b> Aynı yerden <b class="d">🏁 Savaşı bitir</b> → <b class="d">🧹 Savaşı kapat</b> deyin; haritadaki yaratıklar yerinde kalır. Sırada yaratık yoksa özet açılmaz, savaş onayınızla hemen kapanır.</li>
   </ol>
   <h3>🧭 Yolculuk ve rastgele karşılaşma</h3>
   <ol>
@@ -1029,16 +1029,19 @@ b.d { border-color: transparent; }
     <li>Dükkân, han ve tapınak gibi yerlerin önünde adını yazan <b>tabelalar</b> durur. Tabelaya tıklayıp adını değiştirebilir, not ya da fotoğraf ekleyebilirsiniz. Oyuncular tabelayı o sokağı gördüklerinde görür.</li>
     <li>Numaralı listede her yapının sahibi ve bir ipucu yazar; bunları yalnızca siz görürsünüz. Liste <b>👁 Görüş → Odalar ve kişiler</b> ile açılır.</li>
   </ul>
-  <h3>🏠 Rastgele ev, han, kale ve şato</h3>
+  <h3>🏠 Rastgele ev, han, kale, şato, tapınak, gemi ve kule</h3>
   <ol>
-    <li><b class="d">🗺 Harita</b> penceresinde <b class="d">🏰 Rastgele mekân</b>'a basın, üstten <b class="d">🏠 Ev</b>, <b class="d">🍺 Han</b>, <b class="d">🛡 Kale</b> ya da <b class="d">👑 Şato</b> seçin. Bina eşyaları, kişileri ve oda notlarıyla hemen çizilir.</li>
-    <li><b>Boyut</b>, <b>kat sayısı</b> (ev 1–3, han 2–4, kale ve şato 2–5), <b>bodrum</b>, <b>çatı</b> ve <b>durum</b> seçin. <b>Sakin</b> binada yaşayanlar bulunur: ev halkı, hancı ve müşteriler, kalede lord ve askerler, şatoda soylular ve hizmetliler. <b>Terk edilmiş</b> binada ocaklar sönüktür, dolaşan birkaç yaratık çıkabilir. <b>Düşman elinde</b> seçilirse haydut, goblin, ork ya da tarikatçılar odalara dağılır; başları en iyi odadadır.</li>
+    <li><b class="d">🗺 Harita</b> penceresinde <b class="d">🏰 Rastgele mekân</b>'a basın, üstten <b class="d">🏠 Ev</b>, <b class="d">🍺 Han</b>, <b class="d">🛡 Kale</b>, <b class="d">👑 Şato</b>, <b class="d">🛕 Büyük tapınak</b>, <b class="d">⛵ Gemi</b> ya da <b class="d">🔮 Büyücü kulesi</b> seçin. Bina eşyaları, kişileri ve oda notlarıyla hemen çizilir.</li>
+    <li><b>Boyut</b>, <b>kat sayısı</b> (ev 1–3, han 2–4, kale ve şato 2–5, büyücü kulesi 3–10), <b>bodrum</b>, <b>çatı</b> ve <b>durum</b> seçin. <b>Sakin</b> binada yaşayanlar bulunur: ev halkı, hancı ve müşteriler, kalede lord ve askerler, şatoda soylular ve hizmetliler. <b>Terk edilmiş</b> binada ocaklar sönüktür, dolaşan birkaç yaratık çıkabilir. <b>Düşman elinde</b> seçilirse haydut, goblin, ork ya da tarikatçılar odalara dağılır; başları en iyi odadadır.</li>
     <li>Önizlemede katlar arasında gezin, oda notlarını isterseniz değiştirin, <b class="d">✔ Haritaya koy</b>'a basın.</li>
   </ol>
   <ul>
     <li><b>Oyuncular</b> kapının önünde başlar. Dışarıdan yalnızca çatıyı görürler; kapıyı kendileri açıp içeri girince çatı açılır. Pencereden içeri bakılabilir ama geçilemez.</li>
     <li><b>Kale:</b> surlar, köşe kuleleri, kapı binası, avlu ve ortada iç kale vardır; isterseniz çevresine <b>hendek</b> ve köprü konur. Kulelerdeki merdivenler surların üstüne çıkar. Her çatı ayrı açılır.</li>
     <li><b>Şato:</b> taht salonlu bir saray, iki kanat, köşe kuleleri ve çiçekli ön avlu. Bodrumda mahzen olur; kalenin bodrumunda ise zindan hücreleri.</li>
+    <li><b>Büyük tapınak:</b> sıralı ana salon ve sunak, iki yanda rahip odaları, önde çan kuleleri. <b>Altında mezar odaları</b> seçilirse lahitli mezarlar bir alt sahnede olur.</li>
+    <li><b>Gemi:</b> güverte, kamaraların olduğu alt güverte ve ambar ayrı sahnelerdir. <b>Limanda</b> seçilirse yanında rıhtım, depolar ve borda iskelesi de gelir; <b>Açık denizde</b> yalnızca gemi olur. <b>Düşman elinde</b> seçilirse gemi korsanlarındır.</li>
+    <li><b>Büyücü kulesi:</b> dar ve yuvarlaktır, her katında başka bir oda bulunur: kütüphane, laboratuvar, çağırma odası, golem atölyesi…</li>
     <li><b>Katlar</b> bağlı sahnelerdir: 🪜 merdiven iğnesi iki katta da aynı yerdedir. Birden çok katlı mekânın sahneleri kendi adıyla bir <b>📁 klasöre</b> toplanır.</li>
     <li><b>Kişiler</b> savaşa girmeyen jetonlardır. Jetonun ⋯ menüsünde karakter sayfaları ve <b class="d">⚔ Savaşa hazırla</b> düğmesi bulunur; huyları ve sırları defterdeki kayda yazılır.</li>
   </ul>

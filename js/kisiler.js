@@ -8,7 +8,7 @@
 const KI_SIMGE = Object.entries({
   '🍺': 'hancı', '⚒️': 'demirci,zırh ustası,madenci', '💰': 'tüccar,vergi memuru,lonca başı', '🛡️': 'muhafız,muhafız komutanı,gardiyan', '⚔️': 'paralı asker,asker,gladyatör,şövalye',
   '⛪': 'rahip,başrahip', '🌾': 'çiftçi,değirmenci', '🐟': 'balıkçı', '🏹': 'avcı,kelle avcısı', '🌿': 'şifacı', '📜': 'kâtip,elçi,kâhya,vezir', '🎵': 'gezgin ozan', '🗡️': 'hırsız,yankesici,suikastçı,haydut', '🥣': 'dilenci',
-  '👑': 'soylu,kral,kraliçe,prens,prenses,dük,düşes,baron,barones', '⚗️': 'simyacı', '🐪': 'kervan başı', '🪚': 'marangoz', '🔮': 'kâhin', '⚓': 'liman işçisi,gemi kaptanı', '🪄': 'büyücü çırağı,büyücü', '🏛️': 'muhtar', '🎲': 'kumarbaz', '⚰️': 'mezarcı',
+  '👑': 'soylu,kral,kraliçe,prens,prenses,dük,düşes,baron,barones', '⚗️': 'simyacı', '🐪': 'kervan başı', '🪚': 'marangoz', '🔮': 'kâhin', '⚓': 'liman işçisi,gemi kaptanı,gemici', '🪄': 'büyücü çırağı,büyücü', '🏛️': 'muhtar', '🎲': 'kumarbaz', '⚰️': 'mezarcı',
   '⚖️': 'hâkim', '🃏': 'saray soytarısı', '💎': 'kuyumcu', '🧵': 'terzi', '🍞': 'fırıncı', '🍲': 'aşçı', '🐑': 'çoban', '🪓': 'oduncu', '🐴': 'seyis', '🧹': 'hizmetçi', '🧙': 'cadı', '📚': 'bilgin,kütüphaneci', '🧭': 'rehber', '🕵️': 'kaçakçı,casus', '🏴‍☠️': 'korsan', '🕯️': 'tarikat üyesi',
 }).reduce((a, [s, L]) => { L.split(',').forEach(m => { a[m] = s; }); return a; }, {});
 const KI_ALAN = ['yas', 'cins', 'irk', 'meslek', 'gorunus', 'kisilik', 'konusma', 'istek', 'sir', 'tavir'];

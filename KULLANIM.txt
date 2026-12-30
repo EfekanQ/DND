@@ -637,7 +637,7 @@ DM PANELİ
   * Aynı adla katılan ikinci karakterin adına numara eklenir.
   * Kapılar: oyuncu yanındaki kapıyı haritada dokunarak açıp kapatır. DM Shift + tık ile kilitler.
   * Rastgele köy ve şehir: aynı pencerede. Her yapının içine girilir, önünde adını yazan tabela durur; üst katlar ve bodrumlar bağlı gelir. Şehre iç kale de eklenebilir.
-  * Rastgele ev, han, kale ve şato: Harita > Rastgele mekân penceresinde. Eşyalı, katlı, çatılı bina; kişileri ya da düşmanlarıyla gelir.
+  * Rastgele ev, han, kale, şato, büyük tapınak, gemi/liman ve büyücü kulesi: Harita > Rastgele mekân penceresinde. Eşyalı, katlı, çatılı bina; kişileri ya da düşmanlarıyla gelir.
   * Sahne klasörleri: sahne şeridindeki çark > Yeni klasör. Sahneleri bölgelere ayırır; şeritte klasör adına basınca yalnızca o bölge görünür.
   * Rastgele zindan: yaratıklar odalarında beklemede, meşaleler ve su sesiyle hazır gelir.
   * Haritada boş yere basılı tutunca o nokta herkesin ekranında yanıp söner.

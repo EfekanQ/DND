@@ -37,7 +37,7 @@ const NPC_MESLEK = {
   'Esnaf ve zanaat': ['hancı', 'demirci', 'zırh ustası', 'tüccar', 'marangoz', 'kuyumcu', 'terzi', 'fırıncı', 'aşçı', 'simyacı'],
   'Halk': ['çiftçi', 'çoban', 'balıkçı', 'avcı', 'oduncu', 'değirmenci', 'madenci', 'seyis', 'hizmetçi', 'liman işçisi', 'mezarcı', 'dilenci'],
   'Din, büyü ve bilgi': ['başrahip', 'rahip', 'şifacı', 'kâhin', 'büyücü', 'büyücü çırağı', 'cadı', 'bilgin', 'kütüphaneci', 'kâtip'],
-  'Yol ve eğlence': ['gemi kaptanı', 'kervan başı', 'rehber', 'gezgin ozan', 'kumarbaz'],
+  'Yol ve eğlence': ['gemi kaptanı', 'gemici', 'kervan başı', 'rehber', 'gezgin ozan', 'kumarbaz'],
   'Yeraltı': ['lonca başı', 'hırsız', 'yankesici', 'kaçakçı', 'casus', 'suikastçı', 'haydut', 'korsan', 'tarikat üyesi'],
 };
 /* kadın NPC'de unvan değişir */

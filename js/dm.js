@@ -1129,7 +1129,7 @@ document.addEventListener('click', e => {
     case 'dotSil': { (dm.ini.dotlar || []).splice(+t.dataset.i, 1); break; }
     case 'sureSil': { const su = (dm.ini.sureler || [])[+t.dataset.i]; if (!su) return; const h = hedefCoz(su.hedef); if (h) hedefDurum(h, su.durum, false); dm.ini.sureler.splice(+t.dataset.i, 1); break; }
     case 'iniOnceki': if (dm.ini.liste.length) { dm.ini.sira--; if (dm.ini.sira < 0) { dm.ini.sira = dm.ini.liste.length - 1; dm.ini.tur = Math.max(1, dm.ini.tur - 1); } } break;
-    case 'iniTemizle': { const oz = typeof savasOzeti === 'function' ? savasOzeti() : ''; if (confirm('İnisiyatif listesi temizlensin mi?' + (oz ? ' (Savaş özeti gösterilecek)' : ''))) { dm.ini = { liste: [], sira: 0, tur: 1, sureler: [] }; dm.karsSekme = ''; if (oz) setTimeout(() => modalAc(oz), 60); } break; }
+    case 'iniTemizle': { const oz = typeof savasOzeti === 'function' ? savasOzeti() : ''; if (confirm('İnisiyatif listesi temizlensin mi?' + (oz ? ' (Savaş özeti gösterilecek)' : ''))) { bkSavasSonu(); if (oz) setTimeout(() => modalAc(oz), 60); } break; }
     case 'ifadeAt': { const v = document.getElementById('zar-ifade').value; const r = ifadeAt(v); if (!r) { alert('Geçersiz zar ifadesi. Örnek: 2d6+3'); return; } kayitEkle({ kim: 'DM', ne: v, detay: r.detay, toplam: r.toplam, nat: /^1?d20$/i.test(v.trim()) ? r.toplam : null }); kayitCiz(); dmKaydet(); return; }
     case 'hizliZar': { const n = +t.dataset.n; if (n === 20) { d20At(0, 'DM', 'd20'); kayitCiz(); dmKaydet(); return; } const z = zarAt(n); kayitEkle({ kim: 'DM', ne: 'd' + n, detay: `d${n}[${z}]`, toplam: z, nat: n === 20 ? z : null }); kayitCiz(); dmKaydet(); return; }
     case 'mod': dm.zarModu = t.dataset.m; kayitCiz(); dmKaydet(); return;

@@ -201,7 +201,7 @@ function klDis(g, K, P, R) {
   if (Z.kutle) klSur(g, K, P, R);
   if (K.kat > 0) { const ustte = c => K.odalar.some(o => mkIcinde(o, [c[1], c[2]])); Z.catilar.filter(c => !ustte(c)).forEach(([ad, x, y, w, h]) => window.ktHazirYaz(g, klCati(ad, Z.catiTur), (x - 0.2) * P, (y - 0.2) * P, (w + 0.4) * P, (h + 0.4) * P, w, h)); }
 }
-const klCati = (ad, tur) => (ad === 'kule' ? (tur === 'kiremit' ? 'Kule çatısı (kiremit)' : 'Kule çatısı (arduvaz)') : ad || { kiremit: 'Kiremit çatı', saman: 'Saman çatı' }[tur] || 'Arduvaz çatı');
+const klCati = (ad, tur) => (ad === 'kulah' ? (tur === 'kiremit' ? 'Kule külahı (kırmızı)' : 'Kule külahı (mavi)') : ad === 'kule' ? (tur === 'kiremit' ? 'Kule çatısı (kiremit)' : 'Kule çatısı (arduvaz)') : ad || { kiremit: 'Kiremit çatı', saman: 'Saman çatı' }[tur] || 'Arduvaz çatı');
 /* köy ve şehirde her yapının kendi çatısı vardır (altıncı değer); DM tek tür seçerse o kullanılır */
 const klCatiAd = (c, tur) => (!c[0] && c[5] && !['kiremit', 'arduvaz', 'saman'].includes(tur) ? c[5] : klCati(c[0], tur));
 /* demir parmaklık */
