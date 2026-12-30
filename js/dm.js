@@ -943,7 +943,7 @@ document.addEventListener('click', e => {
     }
     case 'yOzelKaydet': {
       let y = ozelYaratikOku(); if (!y) return; y = yaKaydet(y);
-      const eski = dm.ozelYaratiklar.find(x => x.ad === y.ad); if (eski) { ['npc', 'guc', 'not', 'zsNot', 'buyuler', 'en', 'temel', 'ini'].forEach(a => { if (eski[a] !== undefined && !y[a]) y[a] = eski[a]; }); y.eylemler.forEach(e => { const o = (eski.eylemler || []).find(z => z[0] === e[0] && z[4]); if (o) e[4] = o[4]; }); } // formda olmayan alanlar
+      const eski = dm.ozelYaratiklar.find(x => x.ad === y.ad); if (eski) { ['npc', 'guc', 'not', 'kisi', 'mk', 'zsNot', 'buyuler', 'en', 'temel', 'ini'].forEach(a => { if (eski[a] !== undefined && !y[a]) y[a] = eski[a]; }); y.eylemler.forEach(e => { const o = (eski.eylemler || []).find(z => z[0] === e[0] && z[4]); if (o) e[4] = o[4]; }); } // formda olmayan alanlar
       dm.ozelYaratiklar = dm.ozelYaratiklar.filter(x => x.ad !== y.ad); dm.ozelYaratiklar.push(y); dm.secYaratik = y.ad; break;
     }
     case 'yOzelSil': if (confirm(dm.secYaratik + ' silinsin mi?')) { dm.ozelYaratiklar = dm.ozelYaratiklar.filter(x => x.ad !== dm.secYaratik); dm.secYaratik = 'Kurt'; } break;

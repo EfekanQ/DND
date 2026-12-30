@@ -623,6 +623,7 @@ DM PANELİ
     ".txt" dışa aktarma. NPC üreticideki "📖 Deftere kaydet" NPC'yi deftere ekler.
     NPC'nin altında karakter sayfası (ZS, CP, yetenekler, saldırılar, büyüler) da çıkar; gücünü
     seçin, "⚔ Savaşa hazırla" ile savaş haritasına koyun. Defterdeki NPC'ye de üretilebilir.
+    Haritadaki NPC jetonuna tıklayınca kim olduğu, işi, sırrı ve değerleri çıkar (yalnız DM görür).
   * Canavar saldırıları hedefin ve canavarın durumlarını hesaba katar (ör. Kör / Yerde / Felçli
     hedefe avantaj, Zehirlenmiş canavara dezavantaj; Felçli/Bilinçsiz hedefe yakından isabet
     kritik sayılır). Nedeni kayıtta görünür.

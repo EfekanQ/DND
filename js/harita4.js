@@ -296,8 +296,8 @@ if (typeof hxAracHTML === 'function') {
   const _a = hxAracHTML;
   hxAracHTML = function (k, dmMi) {
     const h = _a.apply(this, arguments);
-    if (!dmMi || typeof dm === 'undefined' || !(hrDm().zindan && (hrDm().zindan.icerik || []).length)) return h;
-    return h.replace('<button type="button" data-hx="temizle"', `<button type="button" data-zo="panel" title="Zindan odaları: içerik, yaratıkları ekle">🏰</button><button type="button" data-hx="temizle"`);
+    if (!dmMi || typeof dm === 'undefined' || !((hrDm().zindan && (hrDm().zindan.icerik || []).length) || (hrDm().npcJeton || []).length)) return h;
+    return h.replace('<button type="button" data-hx="temizle"', `<button type="button" data-zo="panel" title="Odalar ve kişiler: içerik, yaratıkları ekle, NPC'ler kim">🏰</button><button type="button" data-hx="temizle"`);
   };
 }
 function zoPanel() {
@@ -318,19 +318,20 @@ function zoPen(k, kur) {
   let p = k && k.querySelector('.zo-pen'); if (!p && kur) { p = document.createElement('div'); p.className = 'hx-panel zo-pen'; p.dataset.tur = 'odalar'; p.hidden = true; k.querySelector('.hx-panel').after(p); } return p || null;
 }
 function zoTazele(zorla) {
-  const k = HR.dmKok, p = zoPen(k); if (!p || !p._acik) return; const Z = hrDm().zindan, var2 = !!(Z && (Z.icerik || []).length); p.hidden = !var2; if (!var2) return;
-  const ae = document.activeElement, icte = ae && p.contains(ae); if (!zorla && icte && ae.matches('textarea')) return; const h = zoPanel(); if (p._h === h) return;
+  const k = HR.dmKok, p = zoPen(k); if (!p || !p._acik) return; const Z = { resimId: hrDm().resimId + (p._kisi || p._sk || '') };
+  const ae = document.activeElement, icte = ae && p.contains(ae); if (!zorla && icte && ae.matches('textarea')) return; const h = typeof kiIcerik === 'function' ? kiIcerik(p) : zoPanel(); p.hidden = !h; if (!h || p._h === h) return;
   const es = p.querySelector('.zo-liste'), ay = p._z === Z.resimId, ara = p.querySelector('[data-zo-ara]'), q = ay && ara ? ara.value : '', u = ay && es ? es.scrollTop : 0, odak = icte && ae === ara ? [ara.selectionStart, ara.selectionEnd] : null; p._h = h; p._z = Z.resimId; p.innerHTML = h;
-  const a2 = p.querySelector('[data-zo-ara]'); a2.value = q; zoSuz(p); p.querySelector('.zo-liste').scrollTop = u; if (odak) { a2.focus({ preventScroll: true }); a2.setSelectionRange(...odak); }
+  const a2 = p.querySelector('[data-zo-ara]'); if (!a2) return; a2.value = q; zoSuz(p); p.querySelector('.zo-liste').scrollTop = u; if (odak) { a2.focus({ preventScroll: true }); a2.setSelectionRange(...odak); }
 }
 function zoSuz(p) {
   const duz = t => String(t).toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i'), q = duz(p.querySelector('[data-zo-ara]').value).trim(), K = q.split(/\s+/).filter(Boolean), no = /^\d+$/.test(q); let n = 0;
-  p.querySelectorAll('.zo-liste li').forEach(li => { const t = duz(li.querySelector('textarea').value), g = li.querySelector('.zo-no').textContent, ok = !q || (no ? g === q : K.every(w => t.includes(w))); li.hidden = !ok; if (ok) n++; });
+  p.querySelectorAll('.zo-liste li').forEach(li => { const no2 = li.querySelector('.zo-no'), t = duz(li.dataset.ara || li.querySelector('textarea').value), g = no2 ? no2.textContent : '', ok = !q || (no ? g === q : K.every(w => t.includes(w))); li.hidden = !ok; if (ok) n++; });
   p.querySelectorAll('.zo-liste li:not([hidden]) textarea').forEach(t => { if (typeof znNotBoy === 'function') znNotBoy(t); }); p.querySelector('.zo-ara small').textContent = q ? (n ? `${n} sonuç` : 'Bulunamadı') : '';
 }
 /* odayı haritanın ortasına getirir ve kısa süre çerçeveler */
-function zoGit(i) {
-  const k = HR.dmKok, H = hrDm(), L = ((H.zindan && H.zindan.oda[i]) || []).map(n => [n % 1000, Math.floor(n / 1000)]); if (!L.length || !k._g) return; const x = L.map(c => c[0]), y = L.map(c => c[1]), a = Math.min(...x), b = Math.min(...y), hc = Math.max(10, +H.hucre || 50), alti = !!agT(H), w = (Math.max(...x) - a + 1 + (alti ? 0.5 : 0)) * hc * (alti ? 1 : 1), h = (Math.max(...y) - b + 1) * hc * (alti ? 0.87 : 1), X = (+H.ox || 0) + a * hc, Y = (+H.oy || 0) + b * hc * (alti ? 0.87 : 1);
+function zoGit(i) { const H = hrDm(); zoGitHucre(((H.zindan && H.zindan.oda[i]) || []).map(n => [n % 1000, Math.floor(n / 1000)])); }
+function zoGitHucre(L) {
+  const k = HR.dmKok, H = hrDm(); if (!L.length || !k._g) return; const x = L.map(c => c[0]), y = L.map(c => c[1]), a = Math.min(...x), b = Math.min(...y), hc = Math.max(10, +H.hucre || 50), alti = !!agT(H), w = (Math.max(...x) - a + 1 + (alti ? 0.5 : 0)) * hc * (alti ? 1 : 1), h = (Math.max(...y) - b + 1) * hc * (alti ? 0.87 : 1), X = (+H.ox || 0) + a * hc, Y = (+H.oy || 0) + b * hc * (alti ? 0.87 : 1);
   const r = hrRect(k), g = k._g, z = Math.max(g.z, Math.min(0.9, r.width * 0.4 / w, r.height * 0.5 / h)); g.z = z; g.x = r.width / 2 - (X + w / 2) * z; g.y = r.height * 0.46 - (Y + h / 2) * z; k._elle = true; hrUygula(k); hxCiz(k);
   const s = k.querySelector('.hr-sahne'); s.querySelectorAll('.zo-vurgu').forEach(e => e.remove()); const v = document.createElement('div'); v.className = 'zo-vurgu'; v.style.cssText = `left:${X}px;top:${Y}px;width:${w}px;height:${h}px;border-width:${3 / z}px`; s.append(v); setTimeout(() => v.remove(), 2600);
 }
@@ -339,7 +340,7 @@ if (typeof hxCiz === 'function') {
   hxCiz = function (k) { const r = _hz.apply(this, arguments); const p = k.querySelector('.zo-pen'); if (p && p._acik && !bek) bek = setTimeout(() => { bek = 0; zoTazele(); }, 120); return r; };
 }
 document.addEventListener('input', e => { if (e.target.matches && e.target.matches('[data-zo-ara]')) zoSuz(e.target.closest('.zo-pen')); });
-document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target.matches || !e.target.matches('[data-zo-ara]')) return; e.preventDefault(); const b = e.target.closest('.zo-pen').querySelector('.zo-liste li:not([hidden]) .zo-no'); if (b) zoGit(+b.dataset.i); });
+document.addEventListener('keydown', e => { if (e.key !== 'Enter' || !e.target.matches || !e.target.matches('[data-zo-ara]')) return; e.preventDefault(); const b = e.target.closest('.zo-pen').querySelector('.zo-liste li:not([hidden]) :is(.zo-no, .ki-sat)'); if (b) b.click(); });
 function zoEkle(i) {
   const H = hrDm(); const Z = H.zindan; const x = Z && Z.icerik[i]; if (!x || !x.yaratik) return;
   if (x.eklendi && !confirm('Bu odanın yaratıkları zaten eklendi. Yeniden eklensin mi?')) return;
@@ -910,7 +911,7 @@ if (typeof hxAracHTML === 'function') {
     const kalin = HV_KALIN.map(n => `<button type="button" class="hx-alt-kalin${n === k._kalin ? ' aktif' : ''}" data-hx-kalin="${n}" title="${n}px"><i style="width:${n + 2}px;height:${n + 2}px"></i></button>`).join('');
     const ciz = sat(al('[data-mod="kalem"]'), 'Kalem') + sat(al('[data-mod="silgi"]'), 'Silgi') + `<div class="hx-alt-sat">${renk}</div><div class="hx-alt-sat">Kalınlık ${kalin}</div>` + sat(al('[data-hx="temizle"]'), dmMi ? 'Tüm çizimleri sil' : 'Çizimlerimi sil');
     const koy = dmMi ? sat(al('[data-mod="esya"]'), 'Eşya (sandık, çadır…)') + '<button type="button" data-hxs="1" data-ign="koy">📌 <em>Not iğnesi</em></button><button type="button" data-hxs="1" data-ign="merdiven">🪜 <em>Merdiven (başka kata geçiş)</em></button>' + (typeof masaPopAc === 'function' ? '<button type="button" data-hxs="1" data-masa-pop="harita">📍 <em>İşaretler (Harita penceresi)</em></button>' : '') + '<button type="button" data-hxs="1" data-kt="ust">🏠 <em>Çatı ve üst görsel</em></button><button type="button" data-hxs="1" data-hr="arac" data-arac="bolge">🎯 <em>Tetikli bölge (girince olsun)</em></button>' : '';
-    const gor = dmMi ? sat(al('[data-hs="panel"]'), 'Savaş sisi') + sat(al('[data-dv="panel"]'), 'Duvar ve kapı') + sat(al('[data-zo="panel"]'), 'Zindan odaları') + '<button type="button" data-hxs="1" data-kt="panel">🏢 <em>Katlar ve boşluk</em></button>' : '';
+    const gor = dmMi ? sat(al('[data-hs="panel"]'), 'Savaş sisi') + sat(al('[data-dv="panel"]'), 'Duvar ve kapı') + sat(al('[data-zo="panel"]'), 'Odalar ve kişiler') + '<button type="button" data-hxs="1" data-kt="panel">🏢 <em>Katlar ve boşluk</em></button>' : '';
     return `${tasi ? tasi.outerHTML : ''}${g('ciz', ciz)}${g('olc', typeof olcAltHTML === 'function' ? olcAltHTML(k, dmMi) : '')}${g('koy', koy)}${g('gor', gor)}${al('[data-jg-oy]').replace('>🖼<', ' class="hx-g"><span>🖼</span><small>Görselim</small><')}`;
   };
 }

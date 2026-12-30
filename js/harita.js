@@ -195,13 +195,13 @@ function hrJetonCiz(k) {
     const no = resim && !j.oyuncu && !j.yoldas && /\s(\d{1,3})$/.exec(j.ad);
     const sinif = ['hr-jeton', j.oyuncu ? 'oyuncu' : j.yoldas ? 'yoldas' : j.npc ? 'npc' : 'canavar', j.kilit && 'kilitli', resim && 'resimli', j.sirada && 'sirada', j.ben && 'ben', j.gizli && 'gizli', j.dustu && 'dustu', j.hedef && 'hedef', sec.tasinabilir && sec.tasinabilir(j) && 'tasinir'].filter(Boolean).join(' ');
     const can = j.can ? `<span class="hr-can"><span style="width:${Math.max(0, Math.min(100, (+j.can[0] || 0) / (+j.can[1] || 1) * 100))}%"></span></span>` : '';
-    const ipucu = `${j.ad}${j.can ? ` — ${j.can[0]}/${j.can[1]} CP` : ''}${(j.durumlar || []).length ? ' · ' + j.durumlar.join(', ') : ''}${j.gizli ? ' (oyunculardan gizli)' : ''}`;
+    const ipucu = `${j.ad}${j.kim ? ` · ${j.kim}` : ''}${j.can ? ` — ${j.can[0]}/${j.can[1]} CP` : ''}${(j.durumlar || []).length ? ' · ' + j.durumlar.join(', ') : ''}${j.gizli ? ' (oyunculardan gizli)' : ''}`;
     let anahtar = (j.oyuncu ? 'o:' : 'c:') + j.ad; while (yeni.has(anahtar)) anahtar += "'";
     const el = eski.get(anahtar) || document.createElement('div'); yeni.set(anahtar, el);
     el.className = sinif; el.dataset.i = i; el.title = ipucu; const jx = (+d.ox || 0) + yr[0] * h, jyy = (+d.oy || 0) + yr[1] * h; jyKur(el, j, d, h, tp, jx, jyy, jy);
     Object.assign(el.style, { left: jx + 'px', top: jyy + 'px', width: s + 'px', height: s + 'px', fontSize: Math.max(9, Math.min(s * 0.34, 40)) + 'px' });
     if (el._resim !== resim) { el._resim = resim; el.style.backgroundImage = resim ? `url(${resim})` : ''; }
-    el.innerHTML = `<span class="hr-harf">${esc(hrEtiket(j.ad))}</span>${no ? `<span class="hr-no">${no[1]}</span>` : ''}${can}${(j.durumlar || []).length ? '<span class="hr-durum">●</span>' : ''}<span class="hr-ad">${esc(j.ad)}</span>`;
+    el.innerHTML = `<span class="hr-harf${j.sim ? ' sim' : ''}">${esc(j.sim || hrEtiket(j.ad))}</span>${no ? `<span class="hr-no">${no[1]}</span>` : ''}${can}${(j.durumlar || []).length ? '<span class="hr-durum">●</span>' : ''}<span class="hr-ad">${esc(j.ad)}${j.kim ? `<small>${esc(j.kim)}</small>` : ''}</span>`;
     const yer = onceki ? onceki.nextSibling : kap.firstChild; if (yer !== el) kap.insertBefore(el, yer); onceki = el;
   });
   eski.forEach((el, a) => { if (yeni.get(a) !== el) el.remove(); });
