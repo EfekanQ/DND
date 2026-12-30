@@ -6,9 +6,9 @@
 'use strict';
 
 Object.assign(MK_SECENEK, {
-  ickale: { ad: 'İç kale', s: [['var', 'Rastgele'], ['orta', 'Ortada'], ['kose', 'Köşede'], ['yok', 'Yok']] }, sur: { ad: 'Şehir suru', s: [['var', 'Var'], ['yok', 'Yok']] }, su: { ad: 'Dere', s: [['yok', 'Yok'], ['var', 'Var']] },
+  ickale: { ad: 'İç kale', s: [['var', 'Rastgele'], ['orta', 'Ortada'], ['kose', 'Köşede'], ['yok', 'Yok']] }, kaleBoy: { ad: 'Kale boyutu', s: [['oto', 'Şehre göre'], ['kucuk', 'Küçük'], ['orta', 'Orta'], ['buyuk', 'Büyük']] }, sur: { ad: 'Şehir suru', s: [['var', 'Var'], ['yok', 'Yok']] }, su: { ad: 'Dere', s: [['yok', 'Yok'], ['var', 'Var']] },
 });
-Object.assign(MK_VARSAYILAN, { ickale: 'var', sur: 'var', su: 'yok' });
+Object.assign(MK_VARSAYILAN, { ickale: 'var', kaleBoy: 'oto', sur: 'var', su: 'yok' });
 Object.assign(MK_TUR, { koy: ['🌾', 'Köy'], sehir: ['⛲', 'Şehir'] });
 const srMi = b => b === 'koy' || b === 'sehir';
 
@@ -124,14 +124,14 @@ function srBol(R, L, boy, sokak) {
   return [[0, L]];
 }
 function srSehir(S, tohum) {
-  const R = znRastgele(tohum), ri = (a, b) => a + Math.floor(R() * (b - a + 1)), n = { kucuk: 0, orta: 1, buyuk: 2 }[S.boyut || 'orta'], sur = S.sur !== 'yok', su = S.su === 'var', kale = S.ickale === 'yok' ? '' : /^(orta|kose)$/.test(S.ickale) ? S.ickale : R() < 0.5 ? 'orta' : 'kose', kor = kale === 'orta', kle = [24, 28, 32][n], W = [70, 96, 120][n] + (su ? 9 : 0) + (kor ? [12, 12, 10][n] : kale ? [14, 10, 8][n] : 0), H = [56, 76, 94][n] + (kor ? [18, 10, 6][n] : 0), m = sur ? 4 : 1;
+  const R = znRastgele(tohum), ri = (a, b) => a + Math.floor(R() * (b - a + 1)), n = { kucuk: 0, orta: 1, buyuk: 2 }[S.boyut || 'orta'], sur = S.sur !== 'yok', su = S.su === 'var', kale = S.ickale === 'yok' ? '' : /^(orta|kose)$/.test(S.ickale) ? S.ickale : R() < 0.5 ? 'orta' : 'kose', kor = kale === 'orta', kn = kale ? { kucuk: 0, orta: 1, buyuk: 2 }[S.kaleBoy] ?? n : n, kle = [24, 28, 32][kn], klh = [22, 26, 31][kn], W = [70, 96, 120][n] + (su ? 9 : 0) + (kor ? [12, 12, 10][n] : kale ? [14, 10, 8][n] : 0) + Math.max(0, kle - [24, 28, 32][n]), H = [56, 76, 94][n] + (kor ? [18, 10, 6][n] : 0) + Math.max(0, klh - [22, 26, 31][n]), m = sur ? 4 : 1;
   const Z = { bina: 'sehir', durum: S.durum, W, H, tohum, kat: 0, katAd: 'Sokaklar ve giriş katları', alti: false, yer: srIzgara(W, H), yapilar: [], park: [], su: [] }, Y = Z.yer, x0 = m + (sur ? 2 : 2), y0 = m + (sur ? 2 : 2), x1 = W - x0, y1 = H - y0;
   srBoya(Y, x0, y0, x1 - x0, y1 - y0, 1); /* sokak: her yer, sonra adalar üstüne gelir */
   const a0 = x0 + 2, a1 = x1 - 2, b0 = y0 + 2, b1 = y1 - 2, mw = kor ? kle : [14, 17, 21][n], mh = [11, 13, 15][n]; /* çevre sokağının içi ve meydan */
   let cx = Math.round((a0 + a1) / 2) + ri(-3, 3) - (mw >> 1), dere = null; const sutun = []; // [x, w, tür]
   if (su) { const sag = R() < 0.5; dere = sag ? cx + mw + 3 : cx - 8; if (!sag) { cx += 4; dere += 4; } else { cx -= 4; dere -= 4; } }
   /* iç kale ortada: meydanın hemen üstünde, kapısı meydana açılır. Köşede: derenin öteki yanında; meydan ona yer açacak kadar kayar */
-  let KL = null; const klSol = dere != null ? dere > cx : R() < 0.5; if (kor) KL = { x: cx, y: b0 + ri(10, 12), w: mw, h: [22, 26, 31][n] }; else if (kale) { const c0 = cx; cx = klSol ? Math.max(cx, a0 + kle + 3) : Math.min(cx, a1 - kle - 3 - mw); if (dere != null) dere += cx - c0; const [a, b] = klSol ? [a0, cx - 3] : [cx + mw + 3, a1], w = b - a - kle - 2 < 8 ? b - a : kle; KL = { x: klSol ? a : b - w, y: b0, w, h: [22, 26, 31][n] }; }
+  let KL = null; const klSol = dere != null ? dere > cx : R() < 0.5; if (kor) KL = { x: cx, y: b0 + ri(10, 12), w: mw, h: klh }; else if (kale) { const c0 = cx; cx = klSol ? Math.max(cx, a0 + kle + 3) : Math.min(cx, a1 - kle - 3 - mw); if (dere != null) dere += cx - c0; const [a, b] = klSol ? [a0, cx - 3] : [cx + mw + 3, a1], w = b - a - kle - 2 < 8 ? b - a : kle; KL = { x: klSol ? a : b - w, y: b0, w, h: klh }; }
   const ada = [[17, 21], [18, 26], [8, 10]], yanlar = (a, b) => { if (KL && KL.x >= a && KL.x + KL.w <= b) { if (KL.x === a) a += KL.w + 2; else b = KL.x - 2; } if (b - a >= 8) srBol(R, b - a, ada, 2).forEach(([x, w]) => sutun.push([a + x, w])); };
   yanlar(a0, (dere != null && dere < cx ? dere - 2 : cx - 3)); if (dere != null && dere < cx && dere + 7 < cx - 3 - 7) yanlar(dere + 7, cx - 3); yanlar((dere != null && dere > cx ? dere + 7 : cx + mw + 3), a1);
   const satir = [[8, 10], [17, 20], [18, 21]], bloklar = []; sutun.forEach(([x, w]) => srBol(R, b1 - b0, satir, 2).forEach(([y, h]) => bloklar.push({ x, y: b0 + y, w, h }))); if (KL && !kor) srBol(R, KL.w, ada, 2).forEach(([x, w]) => srBol(R, b1 - KL.y - KL.h - 2, satir, 2).forEach(([y, h]) => bloklar.push({ x: KL.x + x, y: KL.y + KL.h + 2 + y, w, h })));
@@ -143,7 +143,7 @@ function srSehir(S, tohum) {
     const k = m, X = W - m, V = H - m, g1 = dere != null && dere < cx ? cx + mw : cx - 3, g2 = dere != null ? g1 : cx + mw; /* dere varsa kapılar öteki yanda */ Z.kapiX = g1; const kule = (x, y) => ek.push({ t: 'kule', x, y, w: 5, h: 5 }), parca = (y, g) => { const L = [[k + 3, g - 4], [g + 7, X - 3]]; Z.kutle.push(...L.map(([a, b]) => [a, y, b - a, 2])); [g - 4, g + 3].forEach(x => ek.push({ t: 'muhafiz', x, y: y < H / 2 ? y - 2 : y, w: 4, h: 4, kapi: y < H / 2 ? 2 : 0 })); srBoya(Y, g, y < H / 2 ? 0 : y - 1, 3, y < H / 2 ? y + 4 : H, 1); };
     Z.kutle = []; [[k - 2, k - 2], [X - 3, k - 2], [k - 2, V - 3], [X - 3, V - 3]].forEach(c => kule(...c)); parca(V - 2, g1); if (n) parca(k, g2); else Z.kutle.push([k + 3, k, X - k - 6, 2]); [k, X - 2].forEach(x => { if (n) { const y = ri(Math.round(H * 0.42), Math.round(H * 0.52)); ek.push({ t: 'kule', x: x === k ? k - 3 : x, y, w: 5, h: 5 }); Z.kutle.push([x, k + 3, 2, y - k - 3], [x, y + 5, 2, V - 8 - y]); } else Z.kutle.push([x, k + 3, 2, V - k - 6]); });
   } else { Z.kapiX = cx - 3; srBoya(Y, cx - 3, 0, 3, H, 1); srBoya(Y, 0, my + (mh >> 1) - 1, cx, 3, 1, v => v === 0); }
-  let kaleB = null; if (KL) { kaleB = srIcKale(R, KL, n, 1); if (!kaleB) return null; srBoya(Y, KL.x, KL.y, KL.w, KL.h, 1); srBoya(Y, KL.x + 2, KL.y + 2, KL.w - 4, KL.h - 4, 8); Z.kutle = (Z.kutle || []).concat(kaleB.kutle); Z.yapilar.push(kaleB); }
+  let kaleB = null; if (KL) { kaleB = srIcKale(R, KL, kn, 1); if (!kaleB) return null; srBoya(Y, KL.x, KL.y, KL.w, KL.h, 1); srBoya(Y, KL.x + 2, KL.y + 2, KL.w - 4, KL.h - 4, 8); Z.kutle = (Z.kutle || []).concat(kaleB.kutle); Z.yapilar.push(kaleB); }
   if (dere != null && !sur) srBoya(Y, dere - 1, my + (mh >> 1) - 1, 7, 3, 7, v => v === 4);
   /* adaları parsellere böl */
   const pars = [], ort = [cx + mw / 2, my + mh / 2], uz = r => Math.hypot(r.x + r.w / 2 - ort[0], (r.y + r.h / 2 - ort[1]) * 1.2);
