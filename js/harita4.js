@@ -887,7 +887,7 @@ const HXG = {
 /* araç menüsü haritanın altından taşıyorsa yukarı kayar; sığmıyorsa kendi içinde kayar */
 function hxAltSigdir(k) {
   const m = k.querySelector('.hx-alt'), a = k.getBoundingClientRect(); if (!m || !a.height) return;
-  m.style.marginTop = m.style.maxHeight = m.style.overflowY = ''; const r = m.getBoundingClientRect(), o = r.height / (m.offsetHeight || 1) || 1;
+  m.style.marginTop = m.style.maxHeight = m.style.overflowY = ''; m.style.translate = 'none'; const r = m.getBoundingClientRect(), o = r.height / (m.offsetHeight || 1) || 1; m.style.translate = ''; // elle taşındıysa ilk yerine göre ölçülür
   const ust = Math.max(a.top, 0) + 6, alt = Math.min(a.bottom, innerHeight) - 6; if (r.bottom <= alt || alt - ust < 120) return;
   if (r.height > alt - ust) { m.style.maxHeight = (alt - ust) / o + 'px'; m.style.overflowY = 'auto'; }
   m.style.marginTop = (Math.max(ust, alt - r.height) - r.top) / o + 'px';
@@ -901,7 +901,7 @@ if (typeof hxAracHTML === 'function') {
     const al = s => { const b = tmp.querySelector(s); return b ? b.outerHTML : ''; };
     const ak = hxGrupAktif(k); const acik = k._alt || '';
     const tasi = tmp.querySelector('[data-mod=""]'); if (tasi) { tasi.classList.add('hx-g'); tasi.innerHTML = '<span>✋</span><small>Taşı</small>'; tasi.classList.toggle('aktif', ak === 'tasi'); tasi.title = HXG.tasi[2]; }
-    const g = (key, ic) => !ic ? '' : `<div class="hx-gk"><button type="button" class="hx-g${ak === key ? ' aktif' : ''}${acik === key ? ' acik' : ''}" data-hxg="${key}" title="${esc(HXG[key][2])}" aria-expanded="${acik === key}"><span>${HXG[key][0]}</span><small>${HXG[key][1]}</small></button>${acik === key ? `<div class="hx-alt" role="menu"><b>${HXG[key][0]} ${HXG[key][1]}</b><small class="hx-alt-not">${esc(HXG[key][2])}</small>${ic}</div>` : ''}</div>`;
+    const g = (key, ic) => !ic ? '' : `<div class="hx-gk"><button type="button" class="hx-g${ak === key ? ' aktif' : ''}${acik === key ? ' acik' : ''}" data-hxg="${key}" title="${esc(HXG[key][2])}" aria-expanded="${acik === key}"><span>${HXG[key][0]}</span><small>${HXG[key][1]}</small></button>${acik === key ? `<div class="hx-alt" data-alt="${key}" role="menu"><b>${HXG[key][0]} ${HXG[key][1]}</b><small class="hx-alt-not">${esc(HXG[key][2])}</small>${ic}</div>` : ''}</div>`;
     const sat = (html, ad) => html ? html.replace('</button>', ` <em>${ad}</em></button>`).replace('<button ', '<button data-hxs="1" ') : '';
     const renk = HV_RENKLER.map(r => `<button type="button" class="hx-alt-renk${r === k._renk ? ' aktif' : ''}" data-hx-renk="${r}" style="background:${r}" title="Renk ${r}"></button>`).join('');
     const kalin = HV_KALIN.map(n => `<button type="button" class="hx-alt-kalin${n === k._kalin ? ' aktif' : ''}" data-hx-kalin="${n}" title="${n}px"><i style="width:${n + 2}px;height:${n + 2}px"></i></button>`).join('');

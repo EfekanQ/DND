@@ -277,6 +277,8 @@ function kartYerlestir(e, H, key) {
   if (!e) return; const m = 8, R = H.filter(z => z && z.isConnected).map(z => z.getBoundingClientRect()).filter(q => q.width && q.bottom > 0 && q.top < innerHeight);
   const yeni = e._yer !== key, ort = (u, b) => { const k = e.getBoundingClientRect(); return R.reduce((n, q) => n + Math.max(0, Math.min(q.right, k.right) + m - Math.max(q.left, k.left)) * Math.max(0, Math.min(q.bottom, b) + m - Math.max(q.top, u)), 0); };
   const simdi = () => { const k = e.getBoundingClientRect(); return ort(k.top, k.bottom); };
+  /* elle taşınan kart, yeni adımda gösterilen yeri örtmedikçe yerinde kalır */
+  if (e._tas && (e._tas[0] || e._tas[1])) { if (!yeni || !simdi()) { e._yer = key; return; } e._tas = null; e.style.translate = ''; }
   if (yeni) { e._yer = key; e._oku = false; } if (!yeni && !simdi()) return;
   const koy = (ust, y) => { e.classList.toggle('dn-ustte', ust); e.style.top = y == null ? '' : y + 'px'; e.style.bottom = y == null ? '' : 'auto'; };
   const eski = e.classList.contains('dn-ustte'), dene = () => { for (const u of [eski, !eski]) { koy(u); if (!simdi()) return true; } return false; };

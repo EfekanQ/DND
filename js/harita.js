@@ -59,7 +59,9 @@ function hrSolPay(k, r) {
 function hrMasaPay(k, r) {
   const m = k.closest('.masa'), l = m && m.querySelector('.masa-sol'); if (!l || getComputedStyle(l).position !== 'absolute') return [0, 0, 0];
   const a = l.getBoundingClientRect(), c = m.querySelector('.masa-cubuk'), s = m.querySelector('.sh-sekmeler');
-  const sol = a.width ? (a.right - r.left) / r.o + 8 : 0, ust = c ? (c.getBoundingClientRect().bottom - r.top) / r.o + 6 : 0, alt = s ? r.height - (s.getBoundingClientRect().top - r.top) / r.o + 6 : 0;
+  /* harita yalnız savaş sürerken ve sıra listesi yerindeyken listeye yer açar; öbür türlü soldaki araç çubuğuna */
+  const kenar = !dm.ini.liste.length || l.matches('.sv-kapali') || !/^(none|0px( 0px)?)$/.test(getComputedStyle(l).translate), y = kenar && k.querySelector('.hx-arac'), ys = y && y.getBoundingClientRect();
+  const sol = kenar ? (ys && ys.width ? (ys.right - r.left) / r.o + 8 : 0) : a.width ? (a.right - r.left) / r.o + 8 : 0, ust = c ? (c.getBoundingClientRect().bottom - r.top) / r.o + 6 : 0, alt = s ? r.height - (s.getBoundingClientRect().top - r.top) / r.o + 6 : 0;
   return sol < r.width * (m.matches('.ak-sec.ak-genis') ? .7 : .5) && ust + alt < r.height * .62 ? [sol, ust, alt] : [0, 0, 0];
 }
 /* telefonda DM haritası: soldaki araç çubuğu kenardaki jetonları örtmesin */

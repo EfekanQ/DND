@@ -102,12 +102,18 @@ function akHTML() {
 /* yer varsa sıra listesi açılan aracın yanına kayar; dar masada araç onun üstüne açılır */
 const akYer = () => { const m = document.querySelector('.masa'); if (m) m.classList.toggle('ak-genis', m.offsetWidth >= 1380); };
 window.addEventListener('resize', akYer);
+/* araç başlığından tutulup taşındıysa artık şeride yapışık değildir: soldaki yeri boşalır, harita oraya yayılır */
+const akKopuk = () => tasGenis() && !!TAS.yer['.masa .ak-ic'];
+function akAyir() {
+  const m = document.querySelector('.masa.ak-acik'); if (!m || !AK.sec) return; const y = !akKopuk(); if (m.classList.contains('ak-sec') === y) return;
+  m.classList.toggle('ak-sec', y); if (HR.dmKok && !HR.dmKok._elle) { HR.dmKok._g = null; requestAnimationFrame(() => hrDmYenile()); }
+}
 {
   const _m = masaHTML;
   // eslint-disable-next-line no-global-assign
   masaHTML = function () {
     const h = _m.apply(this, arguments), a = h.indexOf('<aside class="masa-sol">'), son = h.indexOf('</aside>', a) + 8; if (a < 0 || son < 8) return h;
-    return h.slice(0, son).replace('<div class="masa">', `<div class="masa${akAcik() ? ' ak-acik' + (AK.sec ? ' ak-sec' : '') : ''}${document.getElementById('icerik').offsetWidth >= 1380 ? ' ak-genis' : ''}">`) + akHTML() + h.slice(son);
+    return h.slice(0, son).replace('<div class="masa">', `<div class="masa${akAcik() ? ' ak-acik' + (AK.sec && !akKopuk() ? ' ak-sec' : '') : ''}${document.getElementById('icerik').offsetWidth >= 1380 ? ' ak-genis' : ''}">`) + akHTML() + h.slice(son);
   };
   /* oyuncudan gelen her olay masayı yeniden çizer: araçta yazılmakta olan metin ve seçim kaybolmasın */
   const alan = () => [...document.querySelectorAll('.ak-ic :is(input:not([type=file]), textarea, select)')], _c = ciz;
@@ -128,6 +134,7 @@ document.addEventListener('click', e => {
 });
 /* kapalı aracın ya da menünün içindeki düğme aranınca önce onu açan düğme döner (öğretici işaretleri) */
 function dsAcan(e) {
+  if (e.closest('.masa-sol.sv-kapali > section')) return document.querySelector('.masa-sol > .sv-ac');
   const g = e.closest('[data-jt-bol]:not([open]), [data-jt-ac]:not([open])'); if (g && !e.closest('summary')) return g.querySelector('summary');
   const d = e.closest('details.acilir:not([open])'); if (d && !e.matches('summary')) return d.querySelector('summary');
   const k = e.closest('.ar-kutu[hidden]'); if (k) return document.querySelector(`[data-ar-ac="${k.dataset.arKutu}"]`);

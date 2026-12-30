@@ -446,12 +446,21 @@ const TAS = { yer: {}, stil: null };
 try { const v = JSON.parse(localStorage.getItem(TAS_ANAHTAR) || '{}'); if (v && typeof v === 'object') Object.entries(v).forEach(([a, p]) => { if (Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)) TAS.yer[a] = p; }); } catch (e) { /* yok */ }
 const TAS_PENCERE = [
   ['.masa-pop', ':scope > header', p => `.masa-pop[data-pop="${p.dataset.pop}"]`],
+  ['.masa-sol', '.masa-ust', () => '.masa .masa-sol'],
   ['.hx-panel', '.hx-p-bas', p => `.hr-alan .hx-panel[data-tur="${p.dataset.tur}"]`],
   ['#zi-takip', '.zi-ust', () => '#zi-takip'],
   ['#zar-pop', ':scope > header', () => '#zar-pop'],
   ['#tp-kartlar', '.tp-ust', () => '#tp-kartlar'],
   ['#es-ini-yan', '.es-ini-yan-ust', () => '#es-ini-yan'],
   ['#zar-panel', '.zp-mod, .zp-liste .zp-ust', () => 'body.onizleme #zar-panel'],
+  ['.hx-alt', ':scope > b', p => `.hr-alan .hx-alt[data-alt="${p.dataset.alt}"]`],
+  ['.masa .ak-ic', '.ar-kutu > h2', () => '.masa .ak-ic'],
+  ['.fp-kutu', '.fp-ust', () => '.fp-kutu'],
+  ['.sv-menu', '.sv-baslik', p => `#savas-bar .sv-menu[data-m="${p.dataset.m}"]`],
+  ['#sv-grup-yan', '.sv-baslik', () => '#sv-grup-yan'],
+  ['#hr-oy.mini', '.hr-oy-ust', () => 'body.onizleme.savas #hr-oy.mini'],
+  ['body.sv-yan #sayfa', '', () => 'body.onizleme.savas.sv-yan #sayfa'],
+  ['#dn-kart', '.dn-ust', null], ['#tur-kart', ':scope > header', null], ['#zr-pop', '', null],
   ['#os-pop', '.os-p-bas', null],
   ['.modal-kutu', '', null], ['.es-kutu', '', null], ['.el-kutu', '', null], ['.tp-kisi-kutu', '', null], ['.gr-kirp-kutu', '', null]
 ];
@@ -459,6 +468,7 @@ const tasGenis = () => typeof matchMedia !== 'function' || matchMedia('(min-widt
 function tasStil() {
   if (!TAS.stil) { TAS.stil = document.createElement('style'); TAS.stil.id = 'tas-stil'; document.head.appendChild(TAS.stil); }
   TAS.stil.textContent = `@media screen and (min-width: 821px) { ${Object.entries(TAS.yer).filter(([a]) => !/[{}<]/.test(a)).map(([a, [x, y]]) => `${a} { translate: ${x}px ${y}px; }`).join(' ')} }`;
+  if (typeof akAyir === 'function') akAyir();
 }
 function tasKaydet() { try { localStorage.setItem(TAS_ANAHTAR, JSON.stringify(TAS.yer)); } catch (e) { /* yok */ } }
 /* tıklanan yer bir pencerenin tutma yeri mi? Başlığı olmayan pencerelerde üst 46 px tutma yeridir. */
@@ -466,7 +476,7 @@ function tasBul(e) {
   const t = e.target; if (!t.closest || t.closest('button, a, input, select, textarea, label, summary, [data-es="hedef"]')) return null;
   for (const [sec, tut, anah] of TAS_PENCERE) {
     const p = t.closest(sec); if (!p) continue;
-    if (sec === '#zar-panel' && getComputedStyle(p).position !== 'fixed') return null;
+    if ((sec === '#zar-panel' || p.id === 'sayfa') && getComputedStyle(p).position !== 'fixed') return null;
     if (tut) { const h = t.closest(tut.replace(':scope > ', '')); if (!h || !p.contains(h) || (tut.startsWith(':scope') && h.parentElement !== p)) return null; }
     else { const r = p.getBoundingClientRect(); const o = p.offsetWidth ? r.width / p.offsetWidth : 1; if ((e.clientY - r.top) / o > 46 || e.clientX - r.left > p.clientWidth * o) return null; }
     return { p, a: anah ? anah(p) : null };
@@ -482,7 +492,7 @@ function tasYaz(T, x, y) {
 /* pencerenin başlığı görünür alanda kalsın */
 function tasSinirla(T) {
   const r = T.p.getBoundingClientRect(); if (!r.width) return; const o = T.p.offsetWidth ? r.width / T.p.offsetWidth : 1;
-  const kap = T.p.classList.contains('hx-panel') && T.p.closest('.hr-alan'); const K = kap ? kap.getBoundingClientRect() : { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
+  const kap = T.p.matches('.hx-panel, .hx-alt') && T.p.closest('.hr-alan'); const K = kap ? kap.getBoundingClientRect() : { left: 0, top: 0, right: innerWidth, bottom: innerHeight };
   const pay = Math.min(90 * o, r.width); let dx = 0, dy = 0;
   if (r.right < K.left + pay) dx = K.left + pay - r.right; else if (r.left > K.right - pay) dx = K.right - pay - r.left;
   if (r.top < K.top) dy = K.top - r.top; else if (r.top > K.bottom - 40 * o) dy = K.bottom - 40 * o - r.top;

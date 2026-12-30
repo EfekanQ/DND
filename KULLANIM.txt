@@ -523,7 +523,7 @@ DM PANELİ
   * Üst araçlar: Karakter ekle, Zar iste (oyuncunun ekranına gider), Dinlenme (herkese kısa/uzun).
     ⋯ menüsü: bütün grubun zarını siz atın, bütün karakterleri indirin.
   * Savaş Masası > "📋 Karşılaşma" penceresinde yaratıkları seçin, zorluğu
-    görün, "Haritaya koy" (haritada beklerler; savaşı "Savaşı başlat" açar). Süren savaş soldaki listededir: "Sıradaki" ile tur takibi;
+    görün, "Haritaya koy" (haritada beklerler; savaşı "Savaşı başlat" açar). Savaş yokken solda küçük "⚔ Savaş" düğmesi durur; "Savaşı başlat" onun içindedir. Süren savaş soldaki listededir ("–" küçültür, başlığından taşınır): "Sıradaki" ile tur takibi;
     "Savaş seçenekleri"nde listeyi düzenleme (inisiyatif, CP, not), "Biri katılsın" ve "Savaşı bitir".
     ✨ BÜYÜ: sıradaki yaratığın panelinde büyü adı (İngilizce, listeden), seviye, KZ ve saldırı
     bonusu girip "✨ Yap". Bağlı oyuncuya gelen büyüde oyuncuya seçenek kartı gider (kurtarma,

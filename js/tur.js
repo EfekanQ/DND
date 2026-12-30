@@ -58,6 +58,7 @@ const turYol = a => [TUR_SEKME[a.s], a.p && MASA_POP[a.p].slice(0, 2).join(' '),
 function turGrupKapat() { const a = document.querySelector('.hx-arac [data-mod=""]'); if (document.querySelector('.hx-alt') && a) a.click(); }
 /* adımın anlattığı sekmeyi ve pencereyi açar */
 function turHazirla(a, once) {
+  if (SV.tur) { SV.tur = false; svAc(false); }
   if (TUR.acilan) { const d = document.querySelector(TUR.acilan); const k = d && d.closest('details'); if (k) k.open = false; TUR.acilan = null; }
   let yenile = false;
   if (a.s && dm.sekme !== a.s) { dm.sekme = a.s; dm.masaPop = a.p || ''; yenile = true; }
@@ -66,6 +67,7 @@ function turHazirla(a, once) {
   if (once && once.g && once.g !== a.g) turGrupKapat();
   if (a.sag) TUR.sag = sagAc(true) || TUR.sag; else if (TUR.sag) { TUR.sag = false; sagAc(false); }
   if (a.g && !turGorunen('.hx-alt').length) { const b = document.querySelector(`[data-hxg="${a.g}"]`); if (b) b.click(); }
+  if (a.s === 'masa' && [].concat(a.h || []).some(h => h.includes('.masa-sol')) && svKapali()) { SV.tur = true; svAc(true); }
   if (a.d) { const e = document.querySelector(a.d), k = e && e.closest('details'); if (k && !k.open) { k.open = true; TUR.acilan = a.d; } }
   const { L } = turHedef(a); if (L[0]) { const r = L[0].getBoundingClientRect(); if (innerWidth <= 820 || r.top < 0 || r.top > innerHeight - 60) L[0].scrollIntoView({ block: innerWidth <= 820 ? 'start' : 'nearest' }); if (innerWidth <= 820 && L[0].getBoundingClientRect().top < 40) window.scrollBy(0, -60); }
 }
@@ -78,13 +80,14 @@ function turBasla(i) { if (dm.deneme) { alert('Öğretici açık. Tur için önc
 function turKapat() {
   const a = TUR_ADIM[TUR.i]; TUR.i = -1; ['tur-isik', 'tur-kart'].forEach(k => { const e = document.getElementById(k); if (e) e.remove(); });
   if (TUR.sag) { TUR.sag = false; sagAc(false); }
+  if (SV.tur) { SV.tur = false; svAc(false); }
   if (a) { if (a.g) turGrupKapat(); if (TUR.acilan) { const d = document.querySelector(TUR.acilan), k = d && d.closest('details'); if (k) k.open = false; TUR.acilan = null; } if (dm.masaPop) masaPopAc(''); }
 }
 function turBitir(son) { turKapat(); if (son) { dm.turAdim = 0; dm.masaIpucuKapali = true; dm.sekme = 'masa'; dm.masaPop = 'yardim'; dmKaydet(); ciz(); esBildirimGoster('🎉 Tur bitti. Öğretici ile bir oturumu oynayarak alıştırma yapabilirsiniz.'); } }
 function turCiz() {
   let e = document.getElementById('tur-kart'); const a = TUR_ADIM[TUR.i], n = TUR_ADIM.length;
   if (!e) { const h = document.createElement('div'); h.id = 'tur-isik'; document.body.appendChild(h); e = document.createElement('section'); e.id = 'tur-kart'; e.setAttribute('role', 'dialog'); e.setAttribute('aria-label', 'DM paneli turu'); document.body.appendChild(e); }
-  const { yedek } = turHedef(a);
+  const { yedek } = turHedef(a); e._tas = null; e.style.translate = '';
   e.innerHTML = `<header><small>${a.bolAd}</small><small>${TUR.i + 1} / ${n}</small><button type="button" data-tur="kapat" title="Turu kapat (Esc)" aria-label="Turu kapat">✕</button></header><i class="tur-cubuk"><b style="width:${(TUR.i + 1) / n * 100}%"></b></i>
     <h4>${a.b}</h4>${a.s ? `<p class="tur-yol">📍 ${turYol(a)}</p>` : ''}<p>${a.m}</p>${yedek && a.bos ? `<p class="tur-bos">${a.bos}</p>` : ''}
     <footer><button type="button" class="dugme kucuk" data-tur="geri"${TUR.i ? '' : ' disabled'}>← Geri</button><button type="button" class="dugme kucuk ana" data-tur="ileri">${TUR.i === n - 1 ? 'Bitir ✓' : 'İleri →'}</button></footer>`;

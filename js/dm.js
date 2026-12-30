@@ -847,7 +847,7 @@ function haritayaKoy(y, adet, cp) {
   const B = bkListe();
   for (const ad of bkYeniAd(y.ad, adet)) { const hp = cp ? cp() : y.hp; B.push({ ad, bonus: yIni(y), hp, maxhp: hp, zs: y.zs, not: '', yad: y.ad, durumlar: [] }); }
 }
-const koyBilgi = n => setTimeout(() => gaBilgi(`🗺 ${n} yaratık haritada bekliyor · ${savasBaslar() ? '⚔ Savaşı başlat ile savaş başlar' : 'soldaki ⚔ düğmesiyle savaşa girer'}`), 30);
+const koyBilgi = n => setTimeout(() => gaBilgi(`🗺 ${n} yaratık haritada bekliyor · ${savasBaslar() ? 'solda ⚔ Savaş → Savaşı başlat ile savaş başlar' : 'soldaki ⚔ düğmesiyle savaşa girer'}`), 30);
 function savasBaslat() {
   const G = bkGorunen(), B = bkListe(); let L = B.filter(x => !G || G.has(x.ad)).map(x => x.ad);
   if (!L.length && B.length && !dm.ini.liste.length) { if (!confirm(`Oyuncular bekleyen yaratıkların hiçbirini görmüyor.\n${B.map(x => x.ad).join(', ')}\n\nYine de hepsi savaşa girsin mi?`)) return; L = B.map(x => x.ad); }
@@ -1250,7 +1250,7 @@ function masaYardimHTML() {
   return `<ol class="masa-adim">
     <li><b>Karşılaşmayı hazırlayın.</b> <button type="button" class="dugme kucuk" data-masa-pop="hazir">📋 Karşılaşma</button> penceresinde yaratık arayıp seçin ya da <b>🎲 Benim için seç</b> deyin, sonra <b>🗺 Haritaya koy</b>.</li>
     <li><b>Haritayı kurun.</b> <button type="button" class="dugme kucuk" data-masa-pop="harita">🗺 Harita</button> ile resim yükleyin, ızgarayı ayarlayın ya da rastgele zindan, bina, köy ya da şehir üretin. Jetonları haritada sürükleyin.</li>
-    <li><b>Oynayın.</b> Oyuncular yaratıkları görünce soldaki <b>⚔ Savaşı başlat</b> düğmesine basın. Sonra <b>Sıradaki ▶</b> ile tur ilerletin; jetona ya da listedeki ada tıklayınca hedef seçilir. Haritanın solundaki dikey çubukta çizim, ölçü, sis ve duvar araçları vardır (üzerine gelince adı yazar).</li>
+    <li><b>Oynayın.</b> Oyuncular yaratıkları görünce solda <b>⚔ Savaş → ⚔ Savaşı başlat</b> deyin. Sonra <b>Sıradaki ▶</b> ile tur ilerletin; jetona ya da listedeki ada tıklayınca hedef seçilir. Haritanın solundaki dikey çubukta çizim, ölçü, sis ve duvar araçları vardır (üzerine gelince adı yazar).</li>
     <li><b>Oyuncuları bağlayın.</b> Üstteki <b>🌐 Çevrimiçi oturum</b> ile oda açın; oyuncular haritayı kendi ekranlarında görür.</li>
   </ol><p class="es-not">Ayrıntılı anlatım için sağ üstteki <b>❓ Kılavuz</b>.</p>`;
 }

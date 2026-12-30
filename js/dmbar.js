@@ -124,3 +124,29 @@ if (typeof masaHTML === 'function' && typeof siradakiPanel === 'function') {
     ciz(); const o = document.querySelector(geri); if (o) o.focus({ preventScroll: true });
   });
 }
+/* ------------------------------------------------------------ SAVAŞ PENCERESİ: savaş yokken küçük bir düğmedir, basınca açılır; savaşta liste açık gelir, – ile küçülür */
+const SV = { acik: false, kucuk: false, vardi: null, tur: false };
+const svKapali = () => (dm.ini.liste.length ? SV.kucuk : !SV.acik);
+function svAc(acik) {
+  if (dm.ini.liste.length) { SV.kucuk = !acik; svSigdir(); } else SV.acik = acik;
+  ciz();
+}
+/* savaş listesi açılıp kapanınca harita kalan alana yeniden sığar (elle kaydırılmadıysa) */
+function svSigdir() { if (HR.dmKok && !HR.dmKok._elle) HR.dmKok._g = null; }
+{
+  const _m = masaHTML;
+  // eslint-disable-next-line no-global-assign
+  masaHTML = function () {
+    const L = dm.ini.liste, var_ = L.length > 0;
+    if (SV.vardi !== var_) { if (SV.vardi !== null) svSigdir(); SV.vardi = var_; SV.acik = SV.kucuk = false; }
+    const h = _m.apply(this, arguments);
+    if (!svKapali()) return h.replace(/(<div class="masa-ust">[\s\S]*?<\/span>)/, '$1<button type="button" class="sv-kucult" data-sv="kapat" title="Küçült" aria-label="Savaş penceresini küçült">–</button>');
+    const B = bkListe().length, x = L[dm.ini.sira];
+    const d = `<button type="button" class="sv-ac${var_ || B ? ' dolu' : ''}" data-sv="ac" aria-expanded="false" title="${var_ ? 'Sıra listesini aç' : 'Savaşı başlatmak için aç'}"><b>⚔ ${var_ ? `Tur ${dm.ini.tur || 1}` : 'Savaş'}</b>${var_ && x ? `<span>▶ ${esc(x.ad)}</span>` : B ? `<span>${B} bekliyor</span>` : ''}<i aria-hidden="true">▾</i></button>`;
+    return h.replace('<aside class="masa-sol">', () => '<aside class="masa-sol sv-kapali">' + d);
+  };
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-sv]'); if (!b) return; const ac = b.dataset.sv === 'ac'; svAc(ac);
+  const y = (ac && document.querySelector('.masa-sol .masa-basla')) || document.querySelector('.masa-sol [data-sv]'); if (y) y.focus({ preventScroll: true });
+});

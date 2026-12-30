@@ -711,8 +711,8 @@ html.koyu #zi-takip { background: #1d1813; color: #f0e3c4; border-color: #b48a1c
 .dv-renk { display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
 
 @media (min-width: 821px) {
-  .masa-pop > header, .hx-panel .hx-p-bas, .zi-ust, #tp-kartlar .tp-ust, .es-ini-yan-ust, #os-pop .os-p-bas, .modal-kutu > #modal-icerik > h3:first-child, .es-kutu h3:first-child, .tp-kisi-kutu > h4:first-child, .gr-kirp-kutu > h3:first-child { cursor: move; user-select: none; touch-action: none; }
-  .masa-pop > header > b::before, .hx-panel .hx-p-bas > b::before, .zi-ust > b::before { content: '⠿'; opacity: .55; margin-right: 6px; font-weight: 400; }
+  .hx-alt > b, .masa .ak-ic .ar-kutu > h2, .fp-ust, .sv-menu > .sv-baslik, #sv-grup-yan .sv-baslik, #hr-oy.mini .hr-oy-ust, #dn-kart .dn-ust, #tur-kart > header, .masa-pop > header, .masa-sol .masa-ust, .hx-panel .hx-p-bas, .zi-ust, #tp-kartlar .tp-ust, .es-ini-yan-ust, #os-pop .os-p-bas, .modal-kutu > #modal-icerik > h3:first-child, .es-kutu h3:first-child, .tp-kisi-kutu > h4:first-child, .gr-kirp-kutu > h3:first-child { cursor: move; user-select: none; touch-action: none; }
+  .hx-alt > b::before, .masa-sol .masa-ust > b::before, .masa .ak-ic .ar-kutu > h2::before, .fp-ust > h3::before, .sv-menu > .sv-baslik::before, #sv-grup-yan .sv-baslik::before, #dn-kart .dn-ust > b::before, #tur-kart > header > small:first-child::before, .modal-kutu > #modal-icerik > h3:first-child::before, .es-kutu h3:first-child::before, .masa-pop > header > b::before, .hx-panel .hx-p-bas > b::before, .zi-ust > b::before { content: '⠿'; opacity: .55; margin-right: 6px; font-weight: 400; }
 }
 html.tasiniyor, html.tasiniyor * { cursor: grabbing !important; user-select: none !important; }
 }
