@@ -248,7 +248,7 @@ if (typeof hxAracHTML === 'function') {
 function zoPanel() {
   const H = hrDm(); const Z = H.zindan; const L = (Z && Z.icerik) || [];
   const S = typeof hsSet === 'function' ? hsSet(H) : new Set();
-  return `<div class="hx-p-bas"><b>🏰 Zindan odaları</b><button type="button" data-hx="kapat" title="Kapat">×</button></div>
+  return `<div class="hx-p-bas"><b>${Z && Z.bina ? '🏠 Binanın odaları' : '🏰 Zindan odaları'}</b><button type="button" data-hx="kapat" title="Kapat">×</button></div>
     <ol class="zo-liste">${L.map((x, i) => {
       const acik = (Z.oda[i] || []).some(n => S.has(n));
       return `<li class="${x.eklendi ? 'eklendi' : ''}"><b>${i ? i : 'G'}</b><span><textarea data-zo-not="${i}" rows="1" maxlength="600" placeholder="Not yazın…" aria-label="${i ? 'Oda ' + i : 'Giriş'} notu">${esc(x.metin || '')}</textarea></span><span class="zo-d">
@@ -343,10 +343,10 @@ OS.ayar.acik = false; // tarayıcı, sesi ancak kullanıcı tıklayınca başlat
 function osAyarKaydet() { try { localStorage.setItem(OS_ANAHTAR, JSON.stringify({ seviye: OS.ayar.seviye })); } catch (e) { /* yok */ } }
 function osCoz(t, hava, zindanMi) {
   if (t !== 'oto') return OS_TUR[t] ? t : 'kapali';
-  return { yagmur: 'yagmur', firtina: 'firtina', kar: 'kar', tipi: 'kar', ruzgar: 'ruzgar', sis: 'ruzgar' }[hava] || (zindanMi ? 'zindan' : 'kapali');
+  return { yagmur: 'yagmur', firtina: 'firtina', kar: 'kar', tipi: 'kar', ruzgar: 'ruzgar', sis: 'ruzgar' }[hava] || (zindanMi && zindanMi.bina && !zindanMi.bodrum ? (zindanMi.bina === 'han' ? 'meyhane' : 'kapali') : zindanMi ? 'zindan' : 'kapali');
 }
 function osIstenen() {
-  if (typeof dm !== 'undefined') { const H = hrDm(); return osCoz(H.ses || 'kapali', H.hava, !!H.zindan); }
+  if (typeof dm !== 'undefined') { const H = hrDm(); return osCoz(H.ses || 'kapali', H.hava, H.zindan); }
   const h = typeof ES !== 'undefined' && ES.harita; return h && OS_TUR[h.ses] ? h.ses : 'kapali';
 }
 function osGurultu(ctx, tur) {
@@ -512,7 +512,7 @@ setInterval(() => { try { osDenetle(); } catch (e) { /* yok */ } }, 1000);
 /* oyunculara giden haritaya ses türü */
 if (typeof haritaGorunum === 'function') {
   const _g = haritaGorunum;
-  haritaGorunum = function () { const d = _g.apply(this, arguments); if (d) { const H = hrDm(); d.ses = osCoz(H.ses || 'kapali', H.hava, !!H.zindan); } return d; };
+  haritaGorunum = function () { const d = _g.apply(this, arguments); if (d) { const H = hrDm(); d.ses = osCoz(H.ses || 'kapali', H.hava, H.zindan); } return d; };
 }
 /* rozet yanında ses düğmesi; DM zaman panelinde ses seçimi */
 if (typeof hxCiz === 'function') {

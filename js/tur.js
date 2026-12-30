@@ -16,7 +16,7 @@ const TUR_BOLUM = [
     { b: 'Herkese birden', m: '<b>🎲 Zar iste</b> ile zarı oyunculardan isteyin, <b>🌙 Dinlenme</b> ile herkese kısa ya da uzun dinlenme verin. Bütün grubun zarını siz atacaksanız <b>⋯</b> menüsüne bakın.', s: 'grup', h: ['.dm-arac', '.sd-basla'], bos: 'Bu düğmeler ilk oyuncu gelince görünür.' }
   ]],
   ['🗺', 'Haritayı hazırlamak', [
-    { b: 'Harita koymak', m: '<b>🖼 Harita resmi yükle</b> ile kendi resminizi koyun ya da <b>🏰 Rastgele zindan</b> ile hazır bir zindan ürettirin; duvarları ve kapıları da gelir.', s: 'masa', p: 'harita', h: '.masa-pop-harita' },
+    { b: 'Harita koymak', m: '<b>🖼 Harita resmi yükle</b> ile kendi resminizi koyun ya da <b>🏰 Rastgele mekân</b> ile hazır bir zindan, ev ya da han ürettirin; duvarları ve kapıları da gelir.', s: 'masa', p: 'harita', h: '.masa-pop-harita' },
     { b: 'Kareleri oturtmak', m: 'Resmin kendi kareleri varsa <b>📐 Izgarayı oturt</b> deyip resimdeki kareleri işaretleyin; jetonlar tam karelere oturur. Kareler zaten uyuyorsa bu adımı geçin.', s: 'masa', p: 'harita', d: '[data-izo]', h: '[data-izo]' },
     { b: 'Oyunculara göstermek', m: 'Bu kutu işaretliyken oyuncular haritayı görür. Hazırlık yaparken kapatın, hazır olunca açın.', s: 'masa', p: 'harita', h: '[data-hr-ayar="paylas"]', ust: 'label' },
     { b: 'Sahneler', m: 'Her sekme ayrı bir haritadır: köy, orman, zindan… <b>＋ Yeni sahne</b> şu ankini kaydedip boş bir sahne açar, sekmeye basınca o sahneye geçilir. <b>⚙</b> ile oyuncular eski haritadayken yeni sahneyi arkada hazırlayabilirsiniz.', s: 'masa', h: '.sh-sekmeler' },

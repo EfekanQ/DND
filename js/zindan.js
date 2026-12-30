@@ -24,7 +24,7 @@ const ZN = { son: null, bak: 0 };
 const ZN_ANA = ['boyut', 'oda', 'kat', 'izgara', 'icerik', 'isik']; // öbürleri "Daha fazla ayar"da
 
 function znRastgele(tohum) { let a = tohum >>> 0; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-function znSecenek() { const s = Object.assign({}, ZN_VARSAYILAN, dm.zindanSecenek || {}); if (!Array.isArray(s.sekil) || !s.sekil.length) s.sekil = ['kare']; return s; }
+function znSecenek() { const s = Object.assign({}, ZN_VARSAYILAN, MK_VARSAYILAN, dm.zindanSecenek || {}); if (!Array.isArray(s.sekil) || !s.sekil.length) s.sekil = ['kare']; return s; }
 
 /* 0 duvar · 1 oda · 2 koridor · 3 kapı */
 const znM = (Z, x, y) => agM(x, y, Z.alti ? 'r' : '');
@@ -348,7 +348,9 @@ function znPanelHTML() {
   const S = znSecenek();
   const grup = (k, T) => `<div class="zn-grup"><div class="zn-et">${T.ad}</div><div class="zn-sec">${T.s.map(([v, a]) => { const ac = T.coklu ? S[k].includes(v) : S[k] === v; return `<button type="button" class="${ac ? 'aktif' : ''}" data-zn="${k}" data-v="${v}">${a}</button>`; }).join('')}</div></div>`;
   const Z = ZN.son && (ZN.son.katlar[ZN.bak] || ZN.son), katAd = i => (i ? `${i}. bodrum` : 'Giriş katı');
-  return `<h3>🏰 Rastgele zindan üretici</h3>
+  const bas = `<h3>🎲 Rastgele mekân üretici</h3><div class="zn-sec mk-tur" role="group" aria-label="Ne üretilsin">${Object.entries(MK_TUR).map(([v, [i, a]]) => `<button type="button" class="${mkTur() === v ? 'aktif' : ''}" data-zn="mekan" data-v="${v}"><span>${i}</span> ${a}</button>`).join('')}</div>`;
+  if (mkTur() !== 'zindan') return bas + mkPanelIc(S);
+  return `${bas}
     <div class="zn-duzen"><div class="zn-secenekler">${ZN_ANA.map(k => grup(k, ZN_SECENEK[k])).join('')}
       <div class="zn-dugmeler"><button type="button" class="dugme" data-zn-eylem="uret">🎲 Başka bir tane</button><button type="button" class="dugme ana" data-zn-eylem="uygula"${Z ? '' : ' disabled'}>✔ Haritaya koy</button></div>
       <details class="ks-kat" data-katlanir="zindan"${(dm.katlar || {}).zindan ? ' open' : ''}><summary>⚙ Daha fazla ayar</summary>${Object.entries(ZN_SECENEK).filter(([k]) => !ZN_ANA.includes(k)).map(([k, T]) => grup(k, T)).join('')}
@@ -360,9 +362,10 @@ function znPanelHTML() {
       <label class="zn-k"><input type="checkbox" data-zn-ayar="zindanHat"${dm.zindanHat !== false ? ' checked' : ''}> Sisliyken duvarlar ve kapalı kapılar görüşü kessin (kapalıysa girilen oda tümüyle açılır)</label></details></div>
       <div class="zn-onizleme">${Z ? `${ZN.son.katlar.length > 1 ? `<div class="zn-sec zn-katsec">${ZN.son.katlar.map((q, i) => `<button type="button" class="${ZN.bak === i ? 'aktif' : ''}" data-zn-kat="${i}">${katAd(i)}</button>`).join('')}</div>` : ''}<img src="${Z.cizim.veri}" alt="Zindan önizlemesi"><small>${Z.odalar.length} oda · ${Z.kapiSay} kapı · ${Z.W}×${Z.H} ${Z.alti ? 'altıgen' : `kare (${Z.W * 5}×${Z.H * 5} ft)`} · tohum ${Z.tohum}. <b>G</b> giriş odası, sayılar oda numarası (haritada yalnızca DM görür; isterseniz oyunculara açabilirsiniz).${Z.gizliKapi.length || Z.tuzaklar.length ? ` Sarı kesikli kare: gizli kapı (${Z.gizliKapi.length}), ⚠: koridor tuzağı (${Z.tuzaklar.length}); oyunculara görünmezler.` : ''}</small><p class="zn-not-ipucu">✎ Oda notlarına tıklayıp kendi notunuzu yazabilir ya da değiştirebilirsiniz; haritaya uygulayınca bunlar kullanılır.</p><ol class="zn-icerik">${Z.odalar.map((o, i) => { const x = (Z.icerik || [])[i]; return `<li><b>${i ? i : 'G'}</b><textarea data-zn-not="${i}" rows="1" maxlength="600" placeholder="${i ? 'Oda ' + i : 'Giriş'} için not yazın…" aria-label="${i ? 'Oda ' + i : 'Giriş'} notu">${esc((x && x.metin) || '')}</textarea></li>`; }).join('')}</ol>` : '<p class="bilgi">Seçenekleri ayarlayıp <b>Zindan üret</b> düğmesine basın. Beğenmezseniz yeniden üretin; beğendiğinizi haritaya uygulayın.</p>'}</div></div>`;
 }
-function znAc() { if (!ZN.son) znUretVeCiz(); modalAc(znPanelHTML()); const k = document.querySelector('#modal .modal-kutu'); if (k) k.classList.add('zn-modal'); }
+function znAc() { if (!ZN.son || (ZN.son.bina || 'zindan') !== mkTur()) znUretVeCiz(); modalAc(znPanelHTML()); const k = document.querySelector('#modal .modal-kutu'); if (k) k.classList.add('zn-modal'); }
 function znYenile() { const ic = document.getElementById('modal-icerik'); if (ic && document.querySelector('.zn-duzen')) ic.innerHTML = znPanelHTML(); }
 function znUretVeCiz() {
+  if (mkTur() !== 'zindan') { mkUretVeCiz(); return; }
   const tohum = (Math.random() * 1e9) >>> 0, S = znSecenek(), R = znRastgele(tohum ^ 0x2b7);
   const Z = znUret(S, tohum); if (!Z) { alert('Bu seçeneklerle oda yerleştirilemedi; oda boyutunu küçültün ya da zindanı büyütün.'); return; }
   Z.katlar = [Z]; ZN.bak = 0;
@@ -398,19 +401,20 @@ function znUygula() {
   const Z = ZN.son; if (!Z) return;
   const H = hxDm();
   const B0 = (H.bekleyen || []).length, esk = ((H.zindan || {}).altlar || []).filter(id => shListe().some(s => s.id === id && s.h && s.h.zindan) && id !== dm.sahneAktif);
-  if ((H.resimId || H.esyalar.length || H.cizimler.length || H.isaretler.length || (H.igneler || []).length || (H.duvarlar || []).length || B0) && !confirm(`Mevcut haritanın resmi, duvarları, eşyaları, çizimleri, işaretleri ve iğneleri${B0 ? ` ile beklemedeki ${B0} yaratık` : ''}${esk.length ? ` ve bu zindanın ${esk.length} alt katı` : ''} silinip yerine bu zindan konsun mu? (Saklamak için önce sahne olarak kaydedin.)`)) return;
+  if ((H.resimId || H.esyalar.length || H.cizimler.length || H.isaretler.length || (H.igneler || []).length || (H.duvarlar || []).length || B0) && !confirm(`Mevcut haritanın resmi, duvarları, eşyaları, çizimleri, işaretleri ve iğneleri${B0 ? ` ile beklemedeki ${B0} yaratık` : ''}${esk.length ? ` ve bağlı ${esk.length} katı` : ''} silinip yerine ${Z.bina ? `“${Z.ad}”` : 'bu zindan'} konsun mu? (Saklamak için önce sahne olarak kaydedin.)`)) return;
   if (esk.length) { dm.sahneler = shListe().filter(s => !esk.includes(s.id)); Object.keys(dm.kisiSahne || {}).forEach(k => { if (esk.includes(dm.kisiSahne[k])) delete dm.kisiSahne[k]; }); }
   const id = 'z' + Date.now().toString(36);
-  const yalin = znCiz(Z, false); // oda numaraları resme değil ayrı katmana
+  const yalin = Z.bina ? mkCiz(Z, true) : znCiz(Z, false); // oda numaraları resme değil ayrı katmana
   HR.resim = yalin.veri; HR.resimId = id;
-  const { bekSay, dolu } = znKur(Z, H, id, yalin); let top = bekSay;
+  mkKisiSil(H); const { bekSay, dolu } = znKur(Z, H, id, yalin); let top = bekSay;
   if (HR.dmKok) HR.dmKok._g = null;
-  if (Z.katlar.length > 1) top += znKatlar(Z, H);
-  try { hrResimSakla(id, yalin.veri); } catch (e) { alert('Zindan resmi tarayıcı belleğine sığmadı: bu oturumda kullanılabilir ama sayfa yenilenince yeniden üretmeniz gerekir.'); }
+  { const A = shAktif(); if (!Z.bina && A && A.mk) { if (A.mk === A.ad) A.ad = 'Zindan'; delete A.mk; } } // önceki binanın adı zindanda kalmasın
+  if (Z.bina) { top += mkKatlar(Z, H); mkNotYaz(Z, H); } else if (Z.katlar.length > 1) top += znKatlar(Z, H);
+  try { hrResimSakla(id, yalin.veri); } catch (e) { alert('Harita resmi tarayıcı belleğine sığmadı: bu oturumda kullanılabilir ama sayfa yenilenince yeniden üretmeniz gerekir.'); }
   znYerles(Z, H, dolu);
   dm.masaPop = ''; // yeni harita pencerenin altında kalmasın
   document.getElementById('modal').hidden = true;
-  kayitEkle({ kim: 'DM', ne: '🏰 Rastgele zindan haritaya uygulandı', detay: `${Z.katlar.length > 1 ? Z.katlar.length + ' kat, ' : ''}${Z.katlar.reduce((a, q) => a + q.odalar.length, 0)} oda, ${Z.katlar.reduce((a, q) => a + q.kapiSay, 0)} kapı${top ? `, ${top} yaratık odalarında bekliyor` : ''}`, toplam: '🗺' });
+  kayitEkle({ kim: 'DM', ne: Z.bina ? `${MK_TUR[Z.bina][0]} ${Z.ad} haritaya kondu` : '🏰 Rastgele zindan haritaya uygulandı', detay: `${Z.katlar.length > 1 ? Z.katlar.length + ' kat, ' : ''}${Z.katlar.reduce((a, q) => a + q.odalar.length, 0)} oda, ${Z.katlar.reduce((a, q) => a + q.kapiSay, 0)} kapı${top ? `, ${top} yaratık odalarında bekliyor` : ''}`, toplam: '🗺' });
   dmKaydet(); if (dm.sekme !== 'masa' && dm.sekme !== 'harita') dm.sekme = 'masa'; ciz();
 }
 /* öteki katlar: her biri bağlı ayrı sahne; merdivenler iki kata da konur */
@@ -436,7 +440,7 @@ function znKur(Z, H, id, yalin) {
   const zk = Z.gizliZk || 13;
   (Z.gizliKapi || []).forEach(([x, y]) => H.isaretler.push({ id: iid(), t: 'gkapi', x, y, w: 1, h: 1, gizli: true, not: `Bilgelik (Algı) KZ ${zk} ile fark edilir (aktif aramada otomatik).` }));
   (Z.tuzaklar || []).forEach(t => H.isaretler.push({ id: iid(), t: 'tuzak', x: t.x, y: t.y, w: 1, h: 1, gizli: true, not: t.metin || '', tet: t.tet && Object.assign({}, t.tet) }));
-  const R2 = znRastgele(Z.tohum ^ 0x77); const dolu = new Set([...(Z.cukur || []), Z.inis, Z.cikis].filter(Boolean).map(c => c.join()));
+  const R2 = znRastgele(Z.tohum ^ 0x77); const dolu = new Set([...(Z.cukur || []), Z.inis, Z.cikis].filter(Boolean).map(c => c.join())); if (Z.bina) mkKur(Z, H, dolu);
   const esyaKoy = (t, c, ek) => { H.esyalar.push(Object.assign({ id: iid(), t, x: c[0], y: c[1], w: 1, h: 1, r: 0 }, ek)); dolu.add(c[0] + ',' + c[1]); };
   (Z.icerik || []).forEach((x, i) => {
     const o = Z.odalar[i]; if (!o || !o.hucre.length) return;
@@ -451,7 +455,7 @@ function znKur(Z, H, id, yalin) {
   });
   /* meşaleler: odanın duvar dibine; simgesini yalnızca DM görür, ışığını herkes */
   const isik = znSecenek().isik; const duvarDibi = ([x, y]) => agKomsu(x, y, Z.alti ? 'r' : '', true).some(([a, b]) => !(Z.G[b] && Z.G[b][a]));
-  if (isik !== 'yok') Z.odalar.forEach((o, i) => {
+  if (isik !== 'yok' && !Z.bina) Z.odalar.forEach((o, i) => {
     let n = isik === 'cok' ? Math.min(3, 1 + Math.floor(o.hucre.length / 30)) : i === 0 || R2() < 0.35 ? 1 : 0;
     const L = o.hucre.filter(c => duvarDibi(c) && !dolu.has(c[0] + ',' + c[1])); const kon = [];
     while (n-- > 0 && L.length && H.esyalar.length < 75) {
@@ -461,29 +465,29 @@ function znKur(Z, H, id, yalin) {
   });
   /* odaların yaratıkları: savaşa girmeden kendi odasında bekler */
   const bekSay = dm.zindanBekle !== false ? znBeklet(Z, H, dolu, R2) : 0;
-  znDose(Z, H, dolu, znSecenek());
-  if (dm.zindanNot !== false && Z.icerik && Z.icerik.length && typeof dfYeni === 'function') {
+  if (!Z.bina) znDose(Z, H, dolu, znSecenek());
+  if (!Z.bina && dm.zindanNot !== false && Z.icerik && Z.icerik.length && typeof dfYeni === 'function') {
     const satir = Z.icerik.map((x, i) => `${i ? 'Oda ' + i : 'G (giriş)'}: ${x.metin}`);
     const tz = (Z.tuzaklar || []).map(t => '• ' + t.metin);
     const df = dfYeni('yer', `Zindan #${Z.tohum % 10000}`, satir.join('\n') + (Z.gizliKapi.length ? `\n\nGizli kapı: ${Z.gizliKapi.length} (haritada sarı kesikli; yalnızca DM görür).` : '') + (tz.length ? '\n\nKoridor tuzakları:\n' + tz.join('\n') : ''));
     H.zindan.defter = df.id;
   }
-  H.sisA = []; H.sis = dm.zindanSis !== false; H.gorusModu = dm.zindanHat !== false ? 'hat' : 'oda';
+  H.sisA = []; H.sis = dm.zindanSis !== false; H.gorusModu = Z.bina || dm.zindanHat !== false ? 'hat' : 'oda';
   if (typeof HS !== 'undefined') { HS.sonKonum = ''; HS.gorA = ''; HS.arr = null; }
   return { bekSay, dolu };
 }
 /* açık haritadaki jetonlar: oyuncular girişe, ötekiler diğer odalara */
 function znYerles(Z, H, dolu) {
   if (dm.zindanYerlestir !== false) {
-    const bk = new Set(H.bekleyen.map(x => x.ad)); let J; try { window.KS_HEP = true; J = hrDmJetonlar().filter(j => !bk.has(j.ad)); } finally { window.KS_HEP = false; } J.forEach(j => { delete H.konum[j.ad]; });
+    const bk = new Set(H.bekleyen.map(x => x.ad).concat((H.npcJeton || []).filter(n => n.mk).map(n => n.ad))); let J; try { window.KS_HEP = true; J = hrDmJetonlar().filter(j => !bk.has(j.ad)); } finally { window.KS_HEP = false; } J.forEach(j => { delete H.konum[j.ad]; });
     const yerles = (j, odalar) => {
       const b = j.boy || 1;
       for (const o of odalar) for (const [x, y] of o.hucre) {
-        const K = agKare(x, y, b, agT(H)); if (K.every(([X, Y]) => Z.G[Y] && Z.G[Y][X] === 1 && !dolu.has(X + ',' + Y))) { K.forEach(c => dolu.add(c.join())); H.konum[j.ad] = [x, y]; return; }
+        const K = agKare(x, y, b, agT(H)); if (K.every(([X, Y]) => Z.G[Y] && (Z.G[Y][X] === 1 || Z.G[Y][X] === 4) && !dolu.has(X + ',' + Y))) { K.forEach(c => dolu.add(c.join())); H.konum[j.ad] = [x, y]; return; }
       }
     };
     const diger = Z.odalar.slice(1);
-    J.filter(j => j.oyuncu).forEach(j => yerles(j, [Z.odalar[0], ...diger]));
+    J.filter(j => j.oyuncu).forEach(j => yerles(j, [Z.baslangic || Z.odalar[0], ...diger]));
     J.filter(j => !j.oyuncu).forEach((j, i) => { const s = diger.length ? (i * 7 + 3) % diger.length : 0; yerles(j, diger.length ? [...diger.slice(s), ...diger.slice(0, s)] : Z.odalar); });
   }
 }
@@ -493,8 +497,8 @@ document.addEventListener('click', e => {
   const s = e.target.closest('[data-zn]');
   if (s) {
     const S = znSecenek(); const k = s.dataset.zn, v = s.dataset.v;
-    if (ZN_SECENEK[k].coklu) { const L = S[k].includes(v) ? S[k].filter(x => x !== v) : [...S[k], v]; S[k] = L.length ? L : [v]; } else S[k] = v;
-    dm.zindanSecenek = S; dmKaydet(); if (!['isik', 'doseme'].includes(k) && !(ZN.son && ZN.son.katlar.some(q => q.elle))) znUretVeCiz(); else znYenile(); return; // notları elle yazılmış zindan korunur
+    if (ZN_SECENEK[k] && ZN_SECENEK[k].coklu) { const L = S[k].includes(v) ? S[k].filter(x => x !== v) : [...S[k], v]; S[k] = L.length ? L : [v]; } else S[k] = v;
+    dm.zindanSecenek = S; dmKaydet(); if (k === 'cati' && ZN.son && ZN.son.bina) { if (v !== 'rast') ZN.son.catiTur = v; znYenile(); return; } if (k === 'mekan') { if (ZN.son && (ZN.son.bina || 'zindan') === v) znYenile(); else znUretVeCiz(); return; } if (!['isik', 'doseme'].includes(k) && !(ZN.son && ZN.son.katlar.some(q => q.elle))) znUretVeCiz(); else znYenile(); return; // notları elle yazılmış zindan korunur
   }
   const kt = e.target.closest('[data-zn-kat]'); if (kt) { ZN.bak = +kt.dataset.znKat; znYenile(); return; }
   const a = e.target.closest('[data-zn-eylem]');

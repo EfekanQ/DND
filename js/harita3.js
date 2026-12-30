@@ -73,7 +73,7 @@ function hsKaranlikGorus(c) {
   } catch (e) { return 0; }
 }
 function hsYaricap(H, j) {
-  const gunduz = !H.zindan && typeof hvEvre === 'function' && ['Gündüz', 'Şafak'].includes(hvEvre(hvZaman(H.zaman).dk).ad);
+  const gunduz = (!H.zindan || (H.zindan.bina && !H.zindan.bodrum)) && typeof hvEvre === 'function' && ['Gündüz', 'Şafak'].includes(hvEvre(hvZaman(H.zaman).dk).ad);
   if (gunduz) return 24;
   const k = (dm.karakterler || []).find(k => k.ch && k.ch.ad === j.ad);
   const yr = !k && j.yoldas && typeof yaratikBul === 'function' ? yaratikBul(j.yad) : null; const kg = yr && /karanlık görüş\s*(\d+)/i.exec(yr.duyu || '');

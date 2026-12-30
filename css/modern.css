@@ -1041,3 +1041,14 @@ html .ic-seg.ic-turler button[aria-pressed="true"] { border-color: var(--y-vurgu
   :root:root:root #sekmeler:not(.tel-acik) > .ag-sag { display: none; } :root:root:root #sekmeler.tel-acik > .ag-sag { order: 4 !important; flex: 1 0 100%; flex-wrap: wrap !important; justify-content: flex-start; }
   :root:root:root #sekmeler.tel-acik > .ag-sag > a.dugme { padding-inline: 6px; }
 }
+/* rastgele mekân: ev ve han */
+@media screen {
+  .mk-tur { margin: 4px 0 12px; } .mk-tur button { font-size: 15px; font-weight: 600; padding: 9px 6px; } .mk-tur button span { font-size: 18px; margin-right: 4px; }
+  .mk-ad { margin: 0 0 8px; font-size: 17px; }
+  .mk-on { position: relative; container-type: inline-size; border-radius: 8px; overflow: hidden; box-shadow: 0 3px 12px rgba(0,0,0,.4); }
+  .zn-onizleme .mk-on img { display: block; width: 100%; height: 100%; border-radius: 0; box-shadow: none; }
+  .mk-on > span { position: absolute; } .mk-esya b { position: absolute; left: 50%; top: 50%; font-weight: 400; display: grid; place-items: center; font-size: calc(var(--mk-kare) * .75); line-height: 1; } .mk-esya .he-svg { width: 100%; height: 100%; display: block; }
+  .mk-kisi, .mk-no { display: grid; place-items: center; } .mk-kisi i, .mk-no i { display: grid; place-items: center; border-radius: 50%; font-style: normal; font-weight: 700; line-height: 1; color: #fff; }
+  .mk-kisi i { width: 84%; height: 84%; background: #35628a; border: 1.5px solid #dbe9f5; font-size: calc(var(--mk-kare) * .46); } .mk-no i { width: 74%; height: 74%; background: rgba(139,30,30,.92); font-size: calc(var(--mk-kare) * .44); } .mk-no.g i { background: rgba(47,107,47,.95); }
+}
+@media screen { .hr-esya > span:has(> .he-svg) { filter: none; } } /* çizimlerin gölgesi kendi içinde */

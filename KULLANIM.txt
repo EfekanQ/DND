@@ -634,6 +634,7 @@ DM PANELİ
   * "Sürpriz" düğmesi Gizlilik zarını pasif Algı ile karşılaştırır.
   * Harita penceresinden Foundry ve Dungeondraft haritaları duvarlarıyla alınabilir.
   * Aynı adla katılan ikinci karakterin adına numara eklenir.
+  * Rastgele ev ve han: Harita > Rastgele mekân penceresinde. Eşyalı, katlı, çatılı bina; kişileri ya da düşmanlarıyla gelir.
   * Rastgele zindan: yaratıklar odalarında beklemede, meşaleler ve su sesiyle hazır gelir.
   * Haritada boş yere basılı tutunca o nokta herkesin ekranında yanıp söner.
   * "Gizli mesaj" (DM) ve "DM'e yaz" (oyuncu): yalnızca ikisinin gördüğü yazışma.

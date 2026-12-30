@@ -239,7 +239,7 @@ function isPoly(H, I) {
   const sonuc = kesik ? P : ''; if (ISP.size > 400) ISP.clear(); ISP.set(anahtar, sonuc); return sonuc;
 }
 function isGonder(H, dmMi) {
-  const evre = !H.zindan && H.isikEtki !== false && typeof hvEvre === 'function' ? hvEvre(hvZaman(H.zaman).dk).ad : ''; const gunduz = ['Gündüz', 'Şafak'].includes(evre);
+  const evre = (!H.zindan || (H.zindan.bina && !H.zindan.bodrum)) && H.isikEtki !== false && typeof hvEvre === 'function' ? hvEvre(hvZaman(H.zaman).dk).ad : ''; const gunduz = ['Gündüz', 'Şafak'].includes(evre);
   return isListe(H).filter(I => dmMi || (!I.gizli && (!H.sis || hsAlanAcik(H, ...(agT(H) ? agAralik(I.cx - I.r, I.cy - I.r, I.r * 2, I.r * 2, agT(H)) : [Math.max(0, I.x - I.r), Math.max(0, I.y - I.r), I.r * 2 + 1, I.r * 2 + 1]))))).slice(0, 80).map(I => {
     const o = { x: I.cx, y: I.cy, r: I.a.r, l: I.a.l, c: I.a.c, g: Math.round(I.a.g * (gunduz && !I.ozel ? 0.4 : 1)) }; if (I.a.s) { o.s = I.a.s; o.h = I.a.h; }
     const p = isPoly(H, I); if (p) o.p = p; return o;
